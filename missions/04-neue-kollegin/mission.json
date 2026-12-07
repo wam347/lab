@@ -1,0 +1,24 @@
+{
+  "points": 15,
+  "title": { "de": "Neue Kollegin Lisa", "uk": "Нова колега Ліза" },
+  "story": {
+    "de": "Lisa fängt morgen in der Buchhaltung an. Damit sie arbeiten kann, braucht sie ein eigenes Benutzerkonto auf dem Server.",
+    "uk": "Ліза завтра починає працювати в бухгалтерії. Щоб вона могла працювати, їй потрібен власний обліковий запис на сервері."
+  },
+  "task": {
+    "de": "Lege den Benutzer **lisa** mit Home-Verzeichnis an. Lege die Gruppe **buchhaltung** an und mache lisa zum Mitglied dieser Gruppe.",
+    "uk": "Створи користувача **lisa** з домашньою папкою. Створи групу **buchhaltung** і додай lisa до цієї групи."
+  },
+  "commands": ["sudo", "useradd -m", "groupadd", "usermod -aG", "id"],
+  "hints": [
+    { "cost": 2,
+      "de": "Benutzer und Gruppen darf nur der Administrator anlegen. Schreib `sudo` vor den Befehl.",
+      "uk": "Користувачів і групи може створювати тільки адміністратор. Пиши `sudo` перед командою." },
+    { "cost": 3,
+      "de": "`sudo useradd -m lisa` legt lisa mit Home-Ordner an. `sudo groupadd buchhaltung` legt die Gruppe an.",
+      "uk": "`sudo useradd -m lisa` створює lisa з домашньою папкою. `sudo groupadd buchhaltung` створює групу." },
+    { "cost": 3,
+      "de": "`sudo usermod -aG buchhaltung lisa` fügt lisa zur Gruppe hinzu. Prüfen mit `id lisa`.",
+      "uk": "`sudo usermod -aG buchhaltung lisa` додає lisa до групи. Перевірити: `id lisa`." }
+  ]
+}

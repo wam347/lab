@@ -1,0 +1,23 @@
+#!/bin/bash
+# Kurzübersicht der wichtigsten Befehle (Deutsch / Українська)
+cat <<'TXT'
+
+  Befehl                  Was es macht                     Що робить
+  ─────────────────────── ──────────────────────────────── ─────────────────────────────
+  pwd                     Wo bin ich?                      Де я зараз?
+  ls  /  ls -la           Inhalt anzeigen (auch versteckt) Показати вміст (і приховані)
+  cd ordner  /  cd ..     Ordner wechseln / zurück         Перейти в папку / назад
+  mkdir name              Ordner anlegen                   Створити папку
+  cat datei               Datei anzeigen                   Показати файл
+  nano datei              Datei bearbeiten                 Редагувати файл
+                          (Speichern: Strg+O, Enter        (Зберегти: Ctrl+O, Enter
+                           Beenden:   Strg+X)               Вийти:     Ctrl+X)
+  echo "text" > datei     Text in Datei schreiben          Записати текст у файл
+  chmod 600 datei         Rechte ändern                    Змінити права
+  sudo befehl             Als Administrator ausführen      Виконати як адміністратор
+  befehl --help           Hilfe zu einem Befehl            Довідка до команди
+
+  Tipp: Mit der Tab-Taste werden Namen automatisch ergänzt.
+  Порада: клавіша Tab автоматично доповнює назви.
+
+TXT

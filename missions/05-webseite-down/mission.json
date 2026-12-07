@@ -1,0 +1,24 @@
+{
+  "points": 20,
+  "title": { "de": "Die Webseite ist down!", "uk": "Вебсайт не працює!" },
+  "story": {
+    "de": "Die Bäckerei Sonnenschein ruft an: Ihre Webseite ist nicht erreichbar! Ein Praktikant hat gestern an der Konfiguration des Webservers herumgespielt.",
+    "uk": "Дзвонить пекарня Sonnenschein: їхній вебсайт недоступний! Учора практикант щось змінював у налаштуваннях вебсервера."
+  },
+  "task": {
+    "de": "Bring den Webserver **nginx** wieder zum Laufen. Die Seite muss unter **http://localhost** erreichbar sein. Testen kannst du mit `curl http://localhost`",
+    "uk": "Знову запусти вебсервер **nginx**. Сторінка має бути доступна за адресою **http://localhost**. Перевірити можна так: `curl http://localhost`"
+  },
+  "commands": ["curl http://localhost", "sudo nginx -t", "sudo nano", "sudo service nginx start"],
+  "hints": [
+    { "cost": 3,
+      "de": "`sudo nginx -t` prüft die Konfiguration und zeigt dir Datei und Zeile des Fehlers.",
+      "uk": "`sudo nginx -t` перевіряє налаштування і показує файл та рядок з помилкою." },
+    { "cost": 4,
+      "de": "Der Fehler steckt in `/etc/nginx/sites-enabled/baeckerei` – ein Wort ist falsch geschrieben. Öffnen mit `sudo nano /etc/nginx/sites-enabled/baeckerei`",
+      "uk": "Помилка у файлі `/etc/nginx/sites-enabled/baeckerei` – одне слово написане неправильно. Відкрити: `sudo nano /etc/nginx/sites-enabled/baeckerei`" },
+    { "cost": 3,
+      "de": "Richtig heißt es `listen 80;`. Nach dem Speichern starten mit `sudo service nginx start`",
+      "uk": "Правильно: `listen 80;`. Після збереження запусти: `sudo service nginx start`" }
+  ]
+}

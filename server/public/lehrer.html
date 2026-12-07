@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Live-Lab – Lehreransicht</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand">Live-<span>Lab</span> · Lehreransicht</div>
+    <div class="spacer"></div>
+    <a href="beamer.html" target="_blank">Rangliste für den Beamer ↗</a>
+  </div>
+
+  <div class="center hidden" id="loginbox" style="min-height:70vh">
+    <form class="card login" id="lf">
+      <h2 style="margin-top:0">Anmelden</h2>
+      <label>Lehrerpasswort</label>
+      <input type="password" id="pw" autofocus>
+      <div style="margin-top:16px"><button style="width:100%">Anmelden</button></div>
+      <div class="err" id="lerr"></div>
+    </form>
+  </div>
+
+  <div class="wrap hidden" id="main">
+    <div class="row" style="margin-bottom:14px">
+      <div id="stats" class="small"></div>
+      <div class="spacer"></div>
+      <button class="danger" id="cleanup">Stundenende: alle Teams + Server löschen</button>
+    </div>
+    <div class="card" id="imgwarn" style="border-color:var(--red);margin-bottom:14px" hidden></div>
+    <div class="card" style="overflow-x:auto">
+      <table>
+        <thead><tr id="head"></tr></thead>
+        <tbody id="body"></tbody>
+      </table>
+    </div>
+    <p class="small">Aktualisiert sich alle 5 Sekunden. Grün = gelöst (mit Uhrzeit), Zahl in Klammern = genutzte Hinweise.
+      „Server neu“ setzt nur den Container des Teams zurück, die Punkte bleiben.</p>
+  </div>
+
+<script src="common.js"></script>
+<script>
+  let token = sessionStorage.getItem('lab-teacher');
+  const H = () => ({ 'x-teacher-token': token });
+
+  function show(loggedIn) {
+    document.getElementById('loginbox').classList.toggle('hidden', loggedIn);
+    document.getElementById('main').classList.toggle('hidden', !loggedIn);
+  }
+
+  document.getElementById('lf').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    try {
+      const r = await api('POST', '/api/teacher/login', { password: document.getElementById('pw').value });
+      token = r.token;
+      sessionStorage.setItem('lab-teacher', token);
+      show(true);
+      refresh();
+    } catch (ex) {
+      document.getElementById('lerr').textContent = ex.message;
+    }
+  });
+
+  function time(ts) {
+    return new Date(ts).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+  }
+
+  async function refresh() {
+    if (!token) return show(false);
+    let d;
+    try { d = await api('GET', '/api/teacher/teams', null, H()); } catch (e) {
+      if (e.status === 401) { token = null; sessionStorage.removeItem('lab-teacher'); show(false); }
+      return;
+    }
+    show(true);
+    const warn = document.getElementById('imgwarn');
+    warn.hidden = d.imageOk;
+    warn.innerHTML = `⚠️ Das Image <code>${esc(d.image)}</code> fehlt. Bitte den Stack in Portainer neu bereitstellen (siehe README).`;
+
+    document.getElementById('stats').textContent =
+      `${d.teams.length} Teams · ${d.teams.filter((t) => t.container === 'running').length} Server laufen`;
+    document.getElementById('head').innerHTML = '<th>Team</th><th>PIN</th>'
+      + d.missions.map((m, i) => `<th title="${esc(m.title.de)}">${i + 1}. ${esc(m.title.de)}</th>`).join('')
+      + '<th>Punkte</th><th>Server</th><th></th>';
+    d.teams.sort((a, b) => b.score - a.score);
+    document.getElementById('body').innerHTML = d.teams.map((t) => `
+      <tr>
+        <td><b>${esc(t.name)}</b></td>
+        <td class="mono">${esc(t.pin)}</td>
+        ${d.missions.map((m) => {
+          const s = t.solved[m.id]; const h = (t.hints && t.hints[m.id]) || 0;
+          return `<td>${s ? `<span style="color:var(--green)">✓ ${time(s)}</span>` : '–'}${h ? ` <span class="small">(${h})</span>` : ''}</td>`;
+        }).join('')}
+        <td><b>${t.score}</b></td>
+        <td class="small">${esc(t.container)}</td>
+        <td class="row" style="flex-wrap:nowrap">
+          <button class="secondary" data-reset="${esc(t.id)}">Server neu</button>
+          <button class="danger" data-del="${esc(t.id)}" data-name="${esc(t.name)}">Löschen</button>
+        </td>
+      </tr>`).join('') || '<tr><td colspan="12" class="small">Noch keine Teams.</td></tr>';
+
+    document.querySelectorAll('[data-reset]').forEach((b) => b.onclick = async () => {
+      b.disabled = true; b.textContent = '…';
+      await api('POST', `/api/teacher/teams/${b.dataset.reset}/reset`, null, H()).catch((e) => alert(e.message));
+      refresh();
+    });
+    document.querySelectorAll('[data-del]').forEach((b) => b.onclick = async () => {
+      if (!confirm(`Team „${b.dataset.name}“ samt Server und Punkten löschen?`)) return;
+      await api('DELETE', `/api/teacher/teams/${b.dataset.del}`, null, H()).catch((e) => alert(e.message));
+      refresh();
+    });
+  }
+
+  document.getElementById('cleanup').onclick = async () => {
+    if (!confirm('Wirklich ALLE Teams, Punkte und Server löschen?')) return;
+    const r = await api('POST', '/api/teacher/cleanup', null, H()).catch((e) => alert(e.message));
+    if (r) alert(`${r.removed} Server gelöscht.`);
+    refresh();
+  };
+
+  refresh();
+  setInterval(refresh, 5000);
+</script>
+</body>
+</html>

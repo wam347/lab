@@ -1,0 +1,21 @@
+{
+  "points": 10,
+  "title": { "de": "Der versteckte Zugangscode", "uk": "Прихований код доступу" },
+  "story": {
+    "de": "Ein Kollege hat den Zugangscode für das Kundenportal im Ordner archiv gespeichert – aber als versteckte Datei. Jetzt findet ihn niemand mehr.",
+    "uk": "Колега зберіг код доступу до порталу клієнтів у папці archiv – але як прихований файл. Тепер його ніхто не може знайти."
+  },
+  "task": {
+    "de": "Finde den gültigen Code im Ordner **/home/azubi/archiv** und schreibe ihn in die Datei **/home/azubi/code.txt**.",
+    "uk": "Знайди дійсний код у папці **/home/azubi/archiv** і запиши його у файл **/home/azubi/code.txt**."
+  },
+  "commands": ["cd", "ls -a", "cat", "echo"],
+  "hints": [
+    { "cost": 2,
+      "de": "Versteckte Dateien beginnen mit einem Punkt. `ls` zeigt sie nur mit `ls -a` an.",
+      "uk": "Приховані файли починаються з крапки. `ls` показує їх тільки з `ls -a`." },
+    { "cost": 3,
+      "de": "`cat archiv/.zugangscode` zeigt den Code. Dann: `echo CODE > code.txt` (CODE durch den echten Code ersetzen).",
+      "uk": "`cat archiv/.zugangscode` показує код. Потім: `echo CODE > code.txt` (замість CODE впиши справжній код)." }
+  ]
+}

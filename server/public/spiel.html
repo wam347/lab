@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Live-Lab</title>
+  <link rel="stylesheet" href="/vendor/xterm/css/xterm.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand">Live-<span>Lab</span></div>
+    <div class="teamtag" id="teamname">…</div>
+    <div class="scorebox"><div class="bar"><div id="bar"></div></div><b id="score">0</b></div>
+    <div class="spacer"></div>
+    <div class="langswitch" id="langswitch">
+      <button data-l="de">DE</button><button data-l="both">DE+УКР</button><button data-l="uk">УКР</button>
+    </div>
+    <button class="secondary" id="logout"></button>
+  </div>
+
+  <div class="game">
+    <div class="side">
+      <div class="tabs" id="tabs"></div>
+      <div class="card" id="mission"></div>
+      <div class="solvedbanner hidden" id="alldone"></div>
+    </div>
+    <div class="termwrap">
+      <div class="termbar">
+        <span class="dot" id="dot"></span>
+        <span id="termtitle"></span>
+        <div class="spacer"></div>
+        <button class="secondary" id="reconnect"></button>
+        <button class="warn" id="reset"></button>
+      </div>
+      <div id="terminal"></div>
+    </div>
+  </div>
+
+<script src="/vendor/xterm/lib/xterm.js"></script>
+<script src="/vendor/addon-fit/lib/addon-fit.js"></script>
+<script src="common.js"></script>
+<script>
+(() => {
+  const token = localStorage.getItem('lab-token');
+  if (!token) { location.href = 'index.html'; return; }
+  const H = { 'x-team-token': token };
+
+  let lang = getLang();
+  let team = null;
+  let current = 0;
+  const feedback = {}; // letzte Rückmeldung je Mission
+
+  // ---------- Terminal ----------
+  const TermCls = window.Terminal.Terminal || window.Terminal;
+  const FitCls = window.FitAddon.FitAddon || window.FitAddon;
+  const term = new TermCls({
+    fontSize: 16, cursorBlink: true, scrollback: 3000,
+    fontFamily: '"Cascadia Mono", Consolas, "DejaVu Sans Mono", monospace',
+    theme: { background: '#0b141c', foreground: '#e8eef3', cursor: '#4fd18b', selectionBackground: '#2b4256' },
+  });
+  const fit = new FitCls();
+  term.loadAddon(fit);
+  term.open(document.getElementById('terminal'));
+  fit.fit();
+
+  let ws = null;
+  const dot = document.getElementById('dot');
+  function connect() {
+    if (ws) { try { ws.close(); } catch {} }
+    term.reset();
+    const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+    ws = new WebSocket(`${proto}//${location.host}/ws/term?token=${encodeURIComponent(token)}&cols=${term.cols}&rows=${term.rows}`);
+    ws.binaryType = 'arraybuffer';
+    ws.onopen = () => { dot.classList.add('on'); sendResize(); term.focus(); };
+    ws.onclose = () => dot.classList.remove('on');
+    ws.onmessage = (e) => term.write(typeof e.data === 'string' ? e.data : new Uint8Array(e.data));
+  }
+  function sendResize() {
+    if (ws && ws.readyState === 1) ws.send('\x00' + JSON.stringify({ type: 'resize', cols: term.cols, rows: term.rows }));
+  }
+  term.onData((d) => { if (ws && ws.readyState === 1) ws.send(d); });
+  new ResizeObserver(() => { try { fit.fit(); sendResize(); } catch {} }).observe(document.getElementById('terminal'));
+
+  // ---------- Missionen ----------
+  function renderAll() {
+    document.getElementById('teamname').textContent = team.name;
+    document.getElementById('score').textContent = `${team.score} / ${team.maxScore}`;
+    document.getElementById('bar').style.width = `${(100 * team.score) / team.maxScore}%`;
+    document.getElementById('logout').innerHTML = ui('logout', lang);
+    document.getElementById('reconnect').innerHTML = ui('reconnect', lang);
+    document.getElementById('reset').innerHTML = ui('reset', lang);
+    document.getElementById('termtitle').innerHTML = ui('terminal', lang);
+    document.querySelectorAll('#langswitch button').forEach((b) => b.classList.toggle('active', b.dataset.l === lang));
+
+    const tabs = document.getElementById('tabs');
+    tabs.innerHTML = '';
+    team.missions.forEach((m, i) => {
+      const b = document.createElement('button');
+      b.className = 'tab' + (i === current ? ' active' : '') + (m.solved ? ' solved' : '');
+      b.textContent = m.solved ? '✓' : i + 1;
+      b.title = m.title.de;
+      b.onclick = () => { current = i; renderAll(); };
+      tabs.appendChild(b);
+    });
+
+    const m = team.missions[current];
+    const fb = feedback[m.id];
+    const hintBtn = m.hints.length < m.hintsTotal
+      ? `<button class="secondary" id="hintbtn">💡 ${ui('hint', lang)} (−${m.nextHintCost} ${ui('hintCost', lang)})</button>`
+      : (m.hintsTotal ? `<button class="secondary" disabled>${ui('noHints', lang)}</button>` : '');
+
+    document.getElementById('mission').innerHTML = `
+      <h2>${i18nNum(current)} ${tr(m.title, lang)}</h2>
+      <div class="pts">${m.solved ? `${m.earned} / ` : ''}${m.points} ${ui('points', lang)}</div>
+      <div class="story">${tr(m.story, lang)}</div>
+      <div class="task">${tr(m.task, lang)}</div>
+      ${m.commands.length ? `<div class="small" style="margin-top:12px">${ui('commands', lang)}</div>
+        <div class="chips">${m.commands.map((c) => `<button class="chip" data-cmd="${esc(c)}">${esc(c)}</button>`).join('')}</div>` : ''}
+      ${m.solved ? `<div class="solvedbanner">✅ ${ui('solved', lang)}</div>` : ''}
+      <div class="actions">
+        <button id="checkbtn">✓ ${ui('check', lang)}</button>
+        ${hintBtn}
+      </div>
+      ${fb ? `<div class="feedback ${fb.ok ? 'ok' : 'no'}">${tr({ de: fb.message, uk: fb.messageUk }, lang, esc)}</div>` : ''}
+      ${m.hints.map((h, i) => `<div class="hint">💡 ${i + 1}: ${tr(h, lang)}</div>`).join('')}
+    `;
+
+    const done = team.missions.every((x) => x.solved);
+    const ad = document.getElementById('alldone');
+    ad.classList.toggle('hidden', !done);
+    ad.innerHTML = `🏆 ${ui('allDone', lang)}`;
+
+    document.getElementById('checkbtn').onclick = check;
+    const hb = document.getElementById('hintbtn');
+    if (hb) hb.onclick = hint;
+    document.querySelectorAll('.chip').forEach((c) => {
+      c.onclick = () => { if (ws && ws.readyState === 1) ws.send(c.dataset.cmd + ' '); term.focus(); };
+    });
+  }
+  function i18nNum(i) { return `${i + 1}.`; }
+
+  async function load() {
+    try {
+      team = await api('GET', '/api/me', null, H);
+      renderAll();
+    } catch (e) {
+      if (e.status === 401) { localStorage.removeItem('lab-token'); location.href = 'index.html'; }
+    }
+  }
+
+  async function check() {
+    const m = team.missions[current];
+    const btn = document.getElementById('checkbtn');
+    btn.disabled = true;
+    btn.innerHTML = ui('checking', lang);
+    try {
+      const r = await api('POST', `/api/check/${m.id}`, null, H);
+      feedback[m.id] = r;
+      if (r.team) team = r.team;
+    } catch (e) {
+      feedback[m.id] = { ok: false, message: (e.data && e.data.message) || e.message, messageUk: e.data && e.data.messageUk };
+    }
+    renderAll();
+  }
+
+  async function hint() {
+    const m = team.missions[current];
+    team = await api('POST', `/api/hint/${m.id}`, null, H);
+    renderAll();
+  }
+
+  document.querySelectorAll('#langswitch button').forEach((b) => {
+    b.onclick = () => { lang = b.dataset.l; setLang(lang); renderAll(); };
+  });
+  document.getElementById('reconnect').onclick = connect;
+  document.getElementById('reset').onclick = async () => {
+    if (!confirm(UI.de.resetConfirm + '\n\n' + UI.uk.resetConfirm)) return;
+    term.reset();
+    term.write('\x1b[33mServer wird neu aufgesetzt … / Сервер перезапускається …\x1b[0m\r\n');
+    try { await api('POST', '/api/reset', null, H); } catch (e) { term.write(`\r\n${e.message}\r\n`); }
+    connect();
+  };
+  document.getElementById('logout').onclick = () => { localStorage.removeItem('lab-token'); location.href = 'index.html'; };
+
+  load().then(connect);
+  setInterval(load, 15000); // Fortschritt des Partners übernehmen
+})();
+</script>
+</body>
+</html>

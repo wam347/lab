@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Live-Lab – Anmelden</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="center">
+    <div class="card login">
+      <h1>Live-<span style="color:var(--green)">Lab</span></h1>
+      <p class="small">Löst echte Aufgaben auf eurem eigenen Linux-Server.<br>
+        <span class="uk">Виконуйте справжні завдання на власному Linux-сервері.</span></p>
+
+      <form id="f">
+        <label>Teamname <span class="uk small">/ Назва команди</span></label>
+        <input id="name" maxlength="24" autocomplete="off" required>
+
+        <label>Team-PIN (4 Ziffern) <span class="uk small">/ PIN команди (4 цифри)</span></label>
+        <input id="pin" inputmode="numeric" pattern="\d{4}" maxlength="4" autocomplete="off" required>
+        <p class="small">Neues Team: PIN selbst ausdenken. Partner/in meldet sich mit gleichem Namen + PIN an.<br>
+          <span class="uk">Нова команда: придумайте PIN. Партнер входить з тією ж назвою і PIN.</span></p>
+
+        <label>Klassencode <span class="uk small">/ Код класу</span></label>
+        <input id="code" autocomplete="off">
+
+        <div style="margin-top:18px"><button type="submit" style="width:100%">Los geht's! / Почнімо!</button></div>
+        <div class="err" id="err"></div>
+      </form>
+    </div>
+  </div>
+<script src="common.js"></script>
+<script>
+  try { if (localStorage.getItem('lab-token')) location.href = 'spiel.html'; } catch {}
+  document.getElementById('f').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const err = document.getElementById('err');
+    err.textContent = '';
+    try {
+      const r = await api('POST', '/api/join', {
+        name: document.getElementById('name').value,
+        pin: document.getElementById('pin').value,
+        classCode: document.getElementById('code').value,
+      });
+      localStorage.setItem('lab-token', r.token);
+      location.href = 'spiel.html';
+    } catch (ex) {
+      err.innerHTML = esc(ex.message) + (ex.data && ex.data.errorUk ? `<br><span class="uk">${esc(ex.data.errorUk)}</span>` : '');
+    }
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+# Live-Lab – Stack für Portainer (Repository: wam347/lab)
+# Umgebungsvariablen in Portainer setzen: TEACHER_PASSWORD, CLASS_CODE (optional LAB_PORT)
+#
+# Nach Code-Änderungen die Versionsnummern der Images unten erhöhen (z. B. :1 -> :2),
+# damit Portainer beim Neu-Bereitstellen neu baut.
+
+services:
+  # Baut nur das Image für die Team-Server und beendet sich dann (Status "exited" ist normal)
+  lab-image:
+    build: ./lab-image
+    image: lab-azubi:1
+    command: ["true"]
+    restart: "no"
+
+  lab:
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    image: lab-server:1
+    depends_on:
+      lab-image:
+        condition: service_completed_successfully
+    ports:
+      - "${LAB_PORT:-8080}:3000"
+    environment:
+      TEACHER_PASSWORD: ${TEACHER_PASSWORD:-lehrer}
+      CLASS_CODE: ${CLASS_CODE:-}
+      LAB_IMAGE: lab-azubi:1
+      MAX_TEAMS: ${MAX_TEAMS:-20}
+      LAB_MEMORY_MB: ${LAB_MEMORY_MB:-256}
+      LAB_CPUS: ${LAB_CPUS:-0.5}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - lab-data:/data
+    restart: unless-stopped
+
+volumes:
+  lab-data:

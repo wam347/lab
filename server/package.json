@@ -1,0 +1,17 @@
+{
+  "name": "lab-server",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Live-Lab: Linux-Missionen im Browser für die Berufsschule",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js"
+  },
+  "dependencies": {
+    "@xterm/addon-fit": "^0.11.0",
+    "@xterm/xterm": "^6.0.0",
+    "dockerode": "^5.0.1",
+    "express": "^5.3.0",
+    "ws": "^8.23.1"
+  }
+}

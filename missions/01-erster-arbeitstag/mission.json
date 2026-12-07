@@ -1,0 +1,21 @@
+{
+  "points": 10,
+  "title": { "de": "Erster Arbeitstag", "uk": "Перший робочий день" },
+  "story": {
+    "de": "Willkommen bei Bergblick IT! Dein Chef gibt dir den ersten Auftrag: Für den Kunden Müller soll eine Notiz auf dem Server angelegt werden.",
+    "uk": "Ласкаво просимо до Bergblick IT! Твій керівник дає тобі перше завдання: для клієнта Мюллера потрібно створити нотатку на сервері."
+  },
+  "task": {
+    "de": "Lege in deinem Home-Ordner (/home/azubi) den Ordner **kunden** an. Erstelle darin die Datei **mueller.txt** mit dem Text: **Auftrag angenommen**",
+    "uk": "Створи у своїй домашній папці (/home/azubi) папку **kunden**. Створи в ній файл **mueller.txt** з текстом: **Auftrag angenommen**"
+  },
+  "commands": ["pwd", "ls", "mkdir", "cd", "echo", "cat", "nano"],
+  "hints": [
+    { "cost": 2,
+      "de": "Ordner anlegen: `mkdir kunden` – danach mit `ls` prüfen, ob er da ist.",
+      "uk": "Створити папку: `mkdir kunden` – потім перевір командою `ls`, чи вона є." },
+    { "cost": 3,
+      "de": "Datei mit Text anlegen: `echo \"Auftrag angenommen\" > kunden/mueller.txt` – prüfen mit `cat kunden/mueller.txt`",
+      "uk": "Створити файл з текстом: `echo \"Auftrag angenommen\" > kunden/mueller.txt` – перевірити: `cat kunden/mueller.txt`" }
+  ]
+}
