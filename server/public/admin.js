@@ -14,6 +14,7 @@ async function api(p, body) {
     ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {});
   const j = await r.json().catch(() => ({}));
   if (r.status === 401) { me = null; renderLogin(); throw new Error('Bitte anmelden'); }
+  if (r.status === 403 && j.mustChange) { me = await api('/me'); renderForceChange(); throw new Error('Bitte anmelden'); }
   if (!r.ok) throw new Error(j.error || 'Fehler');
   return j;
 }
@@ -23,7 +24,11 @@ const barColor = (p) => (p < 40 ? 'var(--red)' : p < 70 ? 'var(--amber)' : 'var(
 const srv = (s) => `<span class="srv ${esc(s)}"></span>${s === 'running' ? 'läuft' : s === 'exited' ? 'angehalten' : 'aus'}`;
 
 async function boot() {
-  try { me = await api('/me'); go(st.view); } catch { /* Login wird angezeigt */ }
+  try {
+    me = await api('/me');
+    if (me.mustChange) return renderForceChange();
+    go(st.view);
+  } catch { /* Login wird angezeigt */ }
 }
 function go(view, extra = {}) { Object.assign(st, { view }, extra); render(); window.scrollTo(0, 0); }
 function render() {
@@ -35,15 +40,31 @@ function renderLogin() {
   clearInterval(refreshTimer);
   app.innerHTML = `<h1>Live-<span style="color:var(--green)">Lab</span> · Lehrkräfte</h1><div class="box" style="max-width:420px">
     <form id="f"><label>Benutzername</label><input name="login" autocomplete="username" autocapitalize="off"><label>Passwort</label><input name="password" type="password" autocomplete="current-password"><div id="m"></div><button class="btn" style="margin-top:14px">Anmelden</button></form>
-    <p class="mute">Erste Anmeldung: Benutzername <b>admin</b>, Passwort aus der Umgebungsvariable ADMIN_PASSWORD des Stacks.</p></div><p><a href="/">Zur Schülerseite</a></p>`;
+    <p class="mute">Allererste Anmeldung: Benutzername <b>admin</b>, Passwort <b>lehrer</b>. Danach musst du ein eigenes Passwort festlegen.</p></div><p><a href="/">Zur Schülerseite</a></p>`;
   $('#f').onsubmit = async (ev) => { ev.preventDefault(); try { await api('/login', Object.fromEntries(new FormData(ev.target))); await boot(); } catch (e) { err($('#m'), e); } };
+}
+
+// Pflicht: Startpasswort sofort durch ein eigenes ersetzen
+function renderForceChange() {
+  clearInterval(refreshTimer);
+  app.innerHTML = `<h1>Live-<span style="color:var(--green)">Lab</span> · Lehrkräfte</h1><div class="box" style="max-width:460px">
+    <h2>🔒 Eigenes Passwort festlegen</h2>
+    <p>Hallo ${esc(me.name)}! Du meldest dich mit einem Startpasswort an. Bitte lege jetzt ein eigenes Passwort fest – vorher geht es nicht weiter.</p>
+    <form id="f"><label>Neues Passwort (ab 6 Zeichen)</label><input type="password" id="n1" autocomplete="new-password">
+    <label>Wiederholen</label><input type="password" id="n2" autocomplete="new-password"><div id="m"></div>
+    <button class="btn" style="margin-top:14px">Speichern und weiter</button> <button type="button" class="btn ghost" id="lo">Abmelden</button></form></div>`;
+  $('#lo').onclick = async () => { await api('/logout', {}).catch(() => {}); me = null; renderLogin(); };
+  $('#f').onsubmit = async (ev) => {
+    ev.preventDefault();
+    if ($('#n1').value !== $('#n2').value) return err($('#m'), new Error('Die Passwörter stimmen nicht überein.'));
+    try { await api('/password', { new: $('#n1').value }); await boot(); } catch (e) { err($('#m'), e); }
+  };
 }
 
 function header() {
   return `<div class="hdr"><div class="grow"><h1 style="margin:0">Live-<span style="color:var(--green)">Lab</span> · Lehrkräfte</h1><div class="mute">Angemeldet: ${esc(me.name)}${me.admin ? ' (Administrator)' : ''}</div></div>
     <button class="btn small ${st.view === 'teachers' ? 'ghost' : 'alt'}" id="nvC">Klassen</button><button class="btn small ${st.view === 'teachers' ? 'alt' : 'ghost'}" id="nvT">Lehrkräfte</button>
-    <button class="btn small ghost" id="pw">Passwort ändern</button><button class="btn small ghost" id="lo">Abmelden</button></div>
-    ${me.defaultPw ? '<div class="warn">Achtung: Das Administrator-Konto nutzt noch das Standardpasswort. Bitte gleich ändern oder ADMIN_PASSWORD im Stack setzen!</div>' : ''}`;
+    <button class="btn small ghost" id="pw">Passwort ändern</button><button class="btn small ghost" id="lo">Abmelden</button></div>`;
 }
 function bindHeader() {
   $('#nvC').onclick = () => go('classes'); $('#nvT').onclick = () => go('teachers');
@@ -100,7 +121,7 @@ async function renderClasses() {
 async function renderTeachers() {
   const list = await api('/teachers');
   app.innerHTML = header() + (me.admin ? `
-    <div class="box"><h2>Neue Lehrkraft</h2><div class="row"><div class="grow"><label>Name (wie er angezeigt wird)</label><input id="tn" placeholder="z. B. Hr. Müller"></div><div class="grow"><label>Benutzername</label><input id="tl" autocapitalize="off"></div><div class="grow"><label>Startpasswort (ab 6 Zeichen)</label><input id="tp"></div></div>
+    <div class="box"><h2>Neue Lehrkraft</h2><div class="row"><div class="grow"><label>Name (wie er angezeigt wird)</label><input id="tn" placeholder="z. B. Hr. Müller"></div><div class="grow"><label>Benutzername</label><input id="tl" autocapitalize="off"></div><div class="grow"><label>Startpasswort (ab 6 Zeichen, muss bei der 1. Anmeldung geändert werden)</label><input id="tp"></div></div>
     <label class="check"><input type="checkbox" id="ta"><span>Administrator (darf Lehrkräfte verwalten und sieht alle Klassen)</span></label><div id="m"></div><button class="btn" id="ad">Anlegen</button></div>` : '<p class="mute">Neue Lehrkräfte legt ein Administrator an.</p>') + `
     <div class="box"><h2>Lehrkräfte</h2><table class="rank"><tr><th>Name</th>${me.admin ? '<th>Benutzername</th>' : ''}<th>Rolle</th><th>Klassen</th>${me.admin ? '<th></th>' : ''}</tr>
     ${list.map((t) => `<tr><td>${esc(t.name)}</td>${me.admin ? `<td>${esc(t.login)}</td>` : ''}<td>${t.admin ? 'Administrator' : 'Lehrkraft'}</td><td>${t.classNames && t.classNames.length ? esc(t.classNames.join(', ')) : `<span class="mute">${t.classes || '–'}</span>`}</td>
@@ -108,7 +129,7 @@ async function renderTeachers() {
   bindHeader();
   if (!me.admin) return;
   $('#ad').onclick = async () => { try { await api('/teachers', { name: $('#tn').value, login: $('#tl').value, password: $('#tp').value, admin: $('#ta').checked }); render(); } catch (e) { err($('#m'), e); } };
-  app.querySelectorAll('[data-pw]').forEach((b) => { b.onclick = () => act(async () => { const pw = prompt('Neues Passwort (ab 6 Zeichen):'); if (pw) { await api(`/teachers/${b.dataset.pw}/password`, { password: pw }); alert('Passwort gesetzt.'); } }); });
+  app.querySelectorAll('[data-pw]').forEach((b) => { b.onclick = () => act(async () => { const pw = prompt('Neues Startpasswort (ab 6 Zeichen). Die Lehrkraft muss es bei der nächsten Anmeldung ändern:'); if (pw) { await api(`/teachers/${b.dataset.pw}/password`, { password: pw }); alert('Passwort gesetzt.'); } }); });
   app.querySelectorAll('[data-ad]').forEach((b) => { b.onclick = () => act(async () => { await api(`/teachers/${b.dataset.ad}/admin`, {}); render(); }); });
   app.querySelectorAll('[data-del]').forEach((b) => { b.onclick = () => act(async () => { if (confirm('Lehrkraft löschen? Ihre Klassen gehen an dich über.')) { await api(`/teachers/${b.dataset.del}/delete`, {}); render(); } }); });
 }

@@ -1,5 +1,5 @@
 # Live-Lab – Stack für Portainer (Repository: wam347/lab)
-# Umgebungsvariable in Portainer setzen: ADMIN_PASSWORD (erste Anmeldung unter /admin als "admin")
+# Erste Anmeldung unter /admin: Benutzer admin, Passwort lehrer – danach muss ein eigenes Passwort festgelegt werden
 
 services:
   # Baut nur das Image für die Schüler-Server und beendet sich dann (Status "exited" ist normal)
@@ -23,7 +23,6 @@ services:
     ports:
       - "${LAB_PORT:-8080}:3000"
     environment:
-      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-bitte-aendern}
       TZ: Europe/Berlin
       LAB_IMAGE: lab-azubi:latest
       TEAM_MAX: ${TEAM_MAX:-2}              # max. Personen pro Team

@@ -6,7 +6,9 @@ const crypto = require('crypto');
 
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, '..', 'data');
 const DB_FILE = path.join(DATA_DIR, 'db.json');
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || process.env.TEACHER_PASSWORD || 'bitte-aendern';
+// Startzugang für die allererste Anmeldung – muss danach sofort geändert werden
+const START_LOGIN = 'admin';
+const START_PASSWORD = 'lehrer';
 
 fs.mkdirSync(DATA_DIR, { recursive: true });
 let db = { teachers: [], classes: [], users: [], teams: [], progress: {}, sessions: {} };
@@ -43,10 +45,17 @@ function checkPw(pw, u) {
 }
 const norm = (s) => String(s || '').trim().toLowerCase();
 
-// Erstes Lehrer-Konto (Administrator)
+// Erstes Lehrer-Konto (Administrator): admin / lehrer, Passwortwechsel ist Pflicht
 if (!db.teachers.length) {
-  db.teachers.push(Object.assign({ id: id(), name: 'Administrator', login: 'admin', admin: true, created: Date.now() }, hashPw(ADMIN_PASSWORD)));
+  db.teachers.push(Object.assign({ id: id(), name: 'Administrator', login: START_LOGIN, admin: true, mustChange: true, created: Date.now() }, hashPw(START_PASSWORD)));
   save();
+}
+// Admin-Konto aus der Vorversion, dessen Passwort nie geändert wurde: auf den Startzugang zurücksetzen
+for (const t of db.teachers) {
+  if (t.login === START_LOGIN && !t.pwChanged && !t.mustChange) {
+    Object.assign(t, hashPw(START_PASSWORD), { mustChange: true });
+    save();
+  }
 }
 
 // ---------- Sitzungen (Cookies, Schüler und Lehrkraft getrennt) ----------
@@ -79,6 +88,6 @@ setInterval(() => { const now = Date.now(); let n = 0; for (const [k, v] of Obje
 
 module.exports = {
   get db() { return db; },
-  save, flush, id, code, hashPw, checkPw, norm, ADMIN_PASSWORD,
+  save, flush, id, code, hashPw, checkPw, norm, START_LOGIN, START_PASSWORD,
   cookies, newSession, sessionOf, endSession, dropSessions,
 };

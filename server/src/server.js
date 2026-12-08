@@ -266,5 +266,4 @@ wss.on('connection', async (sock, req) => {
 server.listen(PORT, async () => {
   console.log(`Live-Lab läuft auf Port ${PORT} – Lehrerbereich unter /admin`);
   if (!(await lab.imageExists())) console.warn(`ACHTUNG: Image ${lab.LAB_IMAGE} fehlt – bitte lab-image bauen (siehe README).`);
-  if (store.ADMIN_PASSWORD === 'bitte-aendern') console.warn('ACHTUNG: Standard-Adminpasswort – bitte ADMIN_PASSWORD setzen!');
 });

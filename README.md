@@ -20,16 +20,15 @@ Linux-Missionen im Browser für die Berufsschule. Jeder Schüler (oder jedes fre
 
 1. Portainer → **Stacks → Add stack → Repository**
 2. Repository-URL `https://github.com/wam347/lab`, Branch `main`, Compose-Pfad `docker-compose.yml`
-3. Umgebungsvariable **`ADMIN_PASSWORD`** setzen (Passwort für den Benutzer `admin`)
-   Optional: `LAB_PORT` (8080), `TEAM_MAX` (2), `LAB_MEMORY_MB` (256), `LAB_CPUS` (0.5), `LAB_IDLE_MINUTES` (45)
+3. Optionale Umgebungsvariablen: `LAB_PORT` (8080), `TEAM_MAX` (2), `LAB_MEMORY_MB` (256), `LAB_CPUS` (0.5), `LAB_IDLE_MINUTES` (45)
 4. **Deploy**. Der Dienst `lab-image` baut nur das Image für die Schüler-Server und beendet sich danach – Status „exited“ ist richtig so.
 
 Updates: „Pull and redeploy“ – beide Images werden aus dem Git-Stand neu gebaut (`pull_policy: build`). Die Daten liegen im Volume `lab-data` (`/data/db.json`) und bleiben erhalten. Laufende Schüler-Server nutzen das neue Image erst nach „Server neu“ bzw. „Alle löschen“.
 
 ## Lehrkräfte
 
-- Erste Anmeldung unter `/admin` mit Benutzername `admin` und dem Passwort aus `ADMIN_PASSWORD`. Danach das Passwort ändern.
-- Administratoren legen weitere Lehrkräfte an, setzen Passwörter zurück und vergeben Admin-Rechte.
+- Erste Anmeldung unter `/admin` mit Benutzername **`admin`** und Passwort **`lehrer`**. Danach muss sofort ein eigenes Passwort festgelegt werden – vorher geht nichts anderes.
+- Administratoren legen weitere Lehrkräfte an, setzen Passwörter zurück und vergeben Admin-Rechte. Auch neue Lehrkräfte und zurückgesetzte Passwörter müssen bei der nächsten Anmeldung geändert werden.
 - Jede Lehrkraft legt eigene Klassen an (Bezeichnung + Schuljahr) und kann weitere Lehrkräfte dazunehmen.
 - Je Klasse:
   - **Übersicht**: Teams/Schüler × Missionen mit Uhrzeit, Hinweisen und Fehlversuchen (live). Klick auf einen Namen → Mission zum Wiederholen freigeben, Server neu
@@ -84,5 +83,5 @@ missions/06-meine-mission/
 ```bash
 docker build -t lab-azubi:latest lab-image
 cd server && npm install
-ADMIN_PASSWORD=test node src/server.js   # http://localhost:3000, Lehrer: /admin
+node src/server.js   # http://localhost:3000, Lehrer: /admin (admin / lehrer)
 ```

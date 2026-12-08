@@ -5,7 +5,7 @@ const store = require('./db');
 const lab = require('./labdocker');
 const G = require('./game');
 
-const { norm, hashPw, checkPw, id, code, ADMIN_PASSWORD } = store;
+const { norm, hashPw, checkPw, id, code } = store;
 const db = () => store.db;
 const missions = G.missions;
 const r = express.Router();
@@ -35,6 +35,10 @@ r.use((req, res, next) => {
   const me = s && db().teachers.find((t) => t.id === s.teacherId);
   if (!me) return send(res, 401, { error: 'Bitte als Lehrkraft anmelden.' });
   req.me = me;
+  // Startpasswort: erst ändern, vorher geht nichts anderes
+  if (me.mustChange && !['/me', '/password', '/logout'].includes(req.path)) {
+    return send(res, 403, { error: 'Bitte zuerst ein eigenes Passwort festlegen.', mustChange: true });
+  }
   req.visible = (c) => me.admin || c.ownerId === me.id || (c.teacherIds || []).includes(me.id);
   next();
 });
@@ -42,14 +46,18 @@ const cleanTids = (list, ownerId) => [...new Set((Array.isArray(list) ? list : [
 
 r.get('/me', (req, res) => {
   const me = req.me;
-  send(res, 200, { id: me.id, name: me.name, login: me.login, admin: !!me.admin,
-    defaultPw: me.login === 'admin' && ADMIN_PASSWORD === 'bitte-aendern' && checkPw(ADMIN_PASSWORD, me) });
+  send(res, 200, { id: me.id, name: me.name, login: me.login, admin: !!me.admin, mustChange: !!me.mustChange });
 });
 r.post('/password', (req, res) => {
   const b = req.body || {};
-  if (!checkPw(String(b.old || ''), req.me)) return send(res, 400, { error: 'Altes Passwort stimmt nicht.' });
-  if (String(b.new || '').length < 6) return send(res, 400, { error: 'Neues Passwort ab 6 Zeichen.' });
-  Object.assign(req.me, hashPw(String(b.new))); store.save();
+  const me = req.me;
+  // beim Pflichtwechsel direkt nach der Anmeldung kein altes Passwort nötig
+  if (!me.mustChange && !checkPw(String(b.old || ''), me)) return send(res, 400, { error: 'Altes Passwort stimmt nicht.' });
+  const nw = String(b.new || '');
+  if (nw.length < 6) return send(res, 400, { error: 'Neues Passwort ab 6 Zeichen.' });
+  if (checkPw(nw, me)) return send(res, 400, { error: 'Das neue Passwort muss sich vom bisherigen unterscheiden.' });
+  if (me.login === store.START_LOGIN && nw === store.START_PASSWORD) return send(res, 400, { error: 'Bitte nicht das Startpasswort verwenden.' });
+  Object.assign(me, hashPw(nw), { mustChange: false, pwChanged: Date.now() }); store.save();
   send(res, 200, { ok: true });
 });
 
@@ -66,7 +74,7 @@ r.post('/teachers', (req, res) => {
   if (!name || login.length < 2 || pw.length < 6) return send(res, 400, { error: 'Name, Benutzername (ab 2) und Passwort (ab 6 Zeichen) angeben.' });
   if (db().teachers.some((t) => t.login === login)) return send(res, 400, { error: 'Diesen Benutzernamen gibt es schon.' });
   if (db().teachers.some((t) => norm(t.name) === norm(name))) return send(res, 400, { error: 'Eine Lehrkraft mit diesem Namen gibt es schon.' });
-  db().teachers.push(Object.assign({ id: id(), name, login, admin: !!b.admin, created: Date.now() }, hashPw(pw))); store.save();
+  db().teachers.push(Object.assign({ id: id(), name, login, admin: !!b.admin, mustChange: true, created: Date.now() }, hashPw(pw))); store.save();
   send(res, 200, { ok: true });
 });
 r.post('/teachers/:tid/:action', (req, res) => {
@@ -76,7 +84,7 @@ r.post('/teachers/:tid/:action', (req, res) => {
   const t = db().teachers.find((x) => x.id === req.params.tid); if (!t) return send(res, 404, { error: 'Lehrkraft nicht gefunden.' });
   const b = req.body || {};
   const a = req.params.action;
-  if (a === 'password') { if (String(b.password || '').length < 6) return send(res, 400, { error: 'Passwort ab 6 Zeichen.' }); Object.assign(t, hashPw(String(b.password))); }
+  if (a === 'password') { if (String(b.password || '').length < 6) return send(res, 400, { error: 'Passwort ab 6 Zeichen.' }); Object.assign(t, hashPw(String(b.password)), { mustChange: true }); }
   if (a === 'admin') { if (t.id === me.id) return send(res, 400, { error: 'Eigene Rechte nicht änderbar.' }); t.admin = !t.admin; }
   if (a === 'delete') {
     if (t.id === me.id) return send(res, 400, { error: 'Du kannst dich nicht selbst löschen.' });
