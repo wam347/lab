@@ -1,0 +1,77 @@
+{
+  "points": 10,
+  "title": {
+    "de": "Die erste Bestellung",
+    "uk": "Перше замовлення",
+    "tr": "İlk sipariş"
+  },
+  "story": {
+    "de": "Das Telefon klingelt: Tisch 7 bestellt zwei Pizza Margherita. Mario ruft: „Schreib das sofort auf den Server, damit die Küche es sieht!“",
+    "uk": "Дзвонить телефон: столик 7 замовляє дві піци «Маргарита». Маріо кричить: «Запиши це одразу на сервер, щоб кухня побачила!»",
+    "tr": "Telefon çalıyor: 7 numaralı masa iki Margherita pizza sipariş ediyor. Mario bağırıyor: „Hemen sunucuya yaz ki mutfak görsün!“"
+  },
+  "task": {
+    "de": "Lege im Ordner **/home/azubi/bestellungen** die Datei **tisch7.txt** mit dem Text **2x Margherita** an. (Gibt es den Ordner noch nicht, lege ihn zuerst an.)",
+    "uk": "Створи в папці **/home/azubi/bestellungen** файл **tisch7.txt** з текстом **2x Margherita**. (Якщо папки ще немає, спочатку створи її.)",
+    "tr": "**/home/azubi/bestellungen** klasöründe **2x Margherita** metniyle **tisch7.txt** dosyasını oluştur. (Klasör yoksa önce onu oluştur.)"
+  },
+  "commands": [
+    "cd bestellungen",
+    "echo \"2x Margherita\" > tisch7.txt",
+    "nano tisch7.txt",
+    "cat tisch7.txt"
+  ],
+  "learn": {
+    "intro": {
+      "de": "Es gibt zwei Wege, eine Textdatei zu schreiben: schnell mit **echo** oder bequem mit dem Editor **nano**.",
+      "uk": "Є два способи написати текстовий файл: швидко через **echo** або зручно в редакторі **nano**.",
+      "tr": "Bir metin dosyası yazmanın iki yolu var: **echo** ile hızlıca veya **nano** düzenleyicisiyle rahatça."
+    },
+    "items": [
+      {
+        "cmd": "echo \"text\" > datei",
+        "abbr": "echo = Echo, > = umleiten",
+        "what": {
+          "de": "Schreibt den Text in die Datei. Achtung: `>` überschreibt den alten Inhalt, `>>` hängt hinten an.",
+          "uk": "Записує текст у файл. Увага: `>` перезаписує старий вміст, `>>` додає в кінець.",
+          "tr": "Metni dosyaya yazar. Dikkat: `>` eski içeriğin üzerine yazar, `>>` sona ekler."
+        },
+        "ex": "echo \"2x Margherita\" > tisch7.txt"
+      },
+      {
+        "cmd": "nano datei",
+        "abbr": "Editor",
+        "what": {
+          "de": "Öffnet einen einfachen Editor. Speichern: Strg+O, dann Enter. Beenden: Strg+X.",
+          "uk": "Відкриває простий редактор. Зберегти: Ctrl+O, потім Enter. Вийти: Ctrl+X.",
+          "tr": "Basit bir düzenleyici açar. Kaydet: Ctrl+O, sonra Enter. Çık: Ctrl+X."
+        },
+        "ex": "nano tisch7.txt"
+      },
+      {
+        "cmd": "cat datei",
+        "abbr": "concatenate",
+        "what": {
+          "de": "Zum Kontrollieren: zeigt, was jetzt in der Datei steht.",
+          "uk": "Для перевірки: показує, що тепер у файлі.",
+          "tr": "Kontrol için: dosyada şimdi ne yazdığını gösterir."
+        },
+        "ex": "cat tisch7.txt"
+      }
+    ]
+  },
+  "hints": [
+    {
+      "cost": 2,
+      "de": "Erst in den Ordner wechseln: `cd bestellungen` (oder `mkdir bestellungen`, falls er fehlt).",
+      "uk": "Спочатку перейди в папку: `cd bestellungen` (або `mkdir bestellungen`, якщо її немає).",
+      "tr": "Önce klasöre geç: `cd bestellungen` (yoksa `mkdir bestellungen`)."
+    },
+    {
+      "cost": 3,
+      "de": "`echo \"2x Margherita\" > tisch7.txt` – prüfen mit `cat tisch7.txt`",
+      "uk": "`echo \"2x Margherita\" > tisch7.txt` – перевірити: `cat tisch7.txt`",
+      "tr": "`echo \"2x Margherita\" > tisch7.txt` – kontrol: `cat tisch7.txt`"
+    }
+  ]
+}

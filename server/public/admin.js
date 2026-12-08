@@ -21,6 +21,9 @@ async function api(p, body) {
 const err = (el, e) => { el.innerHTML = `<div class="err">${esc(e.message)}</div>`; };
 async function act(fn) { try { await fn(); } catch (e) { if (e.message !== 'Bitte anmelden') alert(e.message); } }
 const barColor = (p) => (p < 40 ? 'var(--red)' : p < 70 ? 'var(--amber)' : 'var(--green)');
+// Missionsnummer wie bei den Schülern (Mission 0 = Terminal-Führerschein)
+let zeroBased = false;
+const mnr = (i) => (zeroBased ? i : i + 1);
 const srv = (s) => `<span class="srv ${esc(s)}"></span>${s === 'running' ? 'läuft' : s === 'exited' ? 'angehalten' : 'aus'}`;
 
 async function boot() {
@@ -143,6 +146,7 @@ function cellHtml(x) {
 
 async function renderClass() {
   const d = await api('/class/' + st.classId);
+  zeroBased = !!(d.missions[0] && d.missions[0].id.startsWith('00'));
   const c = d.class; const P = `/class/${c.id}`;
   const canDelete = me.admin || c.ownerId === me.id;
   const running = d.matrix.filter((w) => w.server === 'running').length;
@@ -152,14 +156,14 @@ async function renderClass() {
   if (st.tab === 'matrix') {
     body = `<p class="mute">Jede Zeile ist ein Team oder ein Schüler ohne Team. Klick auf den Namen zeigt Details (Wiederholen freigeben, Server neu). Aktualisiert sich alle 10 Sekunden.</p>
       <div class="legend"><span class="cell-ok">✓ Uhrzeit = gelöst</span><span class="cell-try">✗ n = Prüfversuche ohne Erfolg</span><span>💡 = genutzte Hinweise</span><span>· = noch nichts gemacht</span></div>
-      <div class="box matrix"><table><tr><th style="text-align:left">Team / Schüler</th>${d.missions.map((m, i) => `<th title="${esc(m.title)}">${i + 1}. ${esc(m.title)}</th>`).join('')}<th>Punkte</th><th>Server</th></tr>
+      <div class="box matrix"><table><tr><th style="text-align:left">Team / Schüler</th>${d.missions.map((m, i) => `<th title="${esc(m.title)}">${mnr(i)}. ${esc(m.title)}</th>`).join('')}<th>Punkte</th><th>Server</th></tr>
       ${d.matrix.map((w) => `<tr><td class="name"><a href="#" data-ws="${w.id}">${w.kind === 'team' ? '👥 ' : ''}${esc(w.name)}</a>${w.kind === 'team' ? `<div class="mute">${esc(w.members.join(', ')) || 'leer'}</div>` : ''}</td>
         ${w.cells.map(cellHtml).join('')}<td><b>${w.score}</b></td><td class="mute">${srv(w.server)}</td></tr>`).join('') || `<tr><td colspan="${d.missions.length + 3}" class="mute">Noch niemand registriert. Klassencode: <span class="code">${esc(c.code)}</span></td></tr>`}
       </table></div>`;
   }
   if (st.tab === 'stats') {
     body = `<div class="box"><p class="mute">Anteil der Teams/Schüler, die eine Mission gelöst haben – so siehst du, welche Themen im Unterricht noch einmal aufgegriffen werden sollten.</p>
-      ${d.stats.map((s, i) => `<div class="statrow"><div>${i + 1}. ${esc(s.title)} <span class="mute">(${s.points} P.)</span></div>
+      ${d.stats.map((s, i) => `<div class="statrow"><div>${mnr(i)}. ${esc(s.title)} <span class="mute">(${s.points} P.)</span></div>
         <div class="statbar">${s.pct !== null ? `<i style="width:${s.pct}%;background:${barColor(s.pct)}"></i>` : ''}</div>
         <div><b>${s.pct !== null ? s.pct + ' %' : '–'}</b></div><div class="mute">${s.solved}/${s.n} · Ø ${String(s.avgHints).replace('.', ',')} 💡 · Ø ${String(s.avgAttempts).replace('.', ',')} Versuche</div></div>`).join('')}</div>`;
   }
@@ -180,7 +184,7 @@ async function renderClass() {
     const all = await api('/teachers');
     const rel = c.release;
     body = `<div class="box"><h2>Freigabe der Missionen</h2><p class="mute">Nur angehakte Missionen können die Schüler dieser Klasse öffnen. Bereits gelöste bleiben sichtbar.</p>
-      ${c.missions.map((m, i) => `<label class="check"><input type="checkbox" data-rel="${m.id}" ${rel.missions.includes(m.id) ? 'checked' : ''}><span>${i + 1}. ${esc(m.title)} <span class="mute">(${m.points} P.)</span></span></label>`).join('')}
+      ${c.missions.map((m, i) => `<label class="check"><input type="checkbox" data-rel="${m.id}" ${rel.missions.includes(m.id) ? 'checked' : ''}><span>${mnr(i)}. ${esc(m.title)} <span class="mute">(${m.points} P.)</span></span></label>`).join('')}
       <label class="check" style="margin-top:8px"><input type="checkbox" id="relSeq" ${rel.seq ? 'checked' : ''}><span><b>Reihenfolge einhalten</b> – eine Mission öffnet sich erst, wenn die vorherige gelöst ist</span></label>
       <div class="row" style="margin-top:8px"><button class="btn" id="svRel">Speichern</button><button class="btn small ghost" id="relAllSeq">Alle frei – nacheinander</button><button class="btn small ghost" id="relAllFree">Alle frei – beliebig</button><button class="btn small ghost" id="relNone">Alle sperren</button></div></div>
       <div class="box"><h2>Server der Klasse</h2><p>${running} von ${d.matrix.length} Servern laufen gerade.</p>
@@ -230,7 +234,7 @@ function wsDetail(d, wsId) {
   modal(`<h2>${w.kind === 'team' ? '👥 ' : ''}${esc(w.name)} – ${w.score} Punkte</h2>
     ${w.kind === 'team' ? `<p class="mute">Mitglieder: ${esc(w.members.join(', '))} · Teamcode ${esc(w.teamCode)}</p>` : ''}
     <table class="rank"><tr><th>Mission</th><th>Stand</th><th class="n">Punkte</th><th class="n">💡</th><th class="n">Versuche</th><th></th></tr>
-    ${d.missions.map((m, i) => { const x = w.cells[i]; return `<tr><td>${i + 1}. ${esc(m.title)}</td>
+    ${d.missions.map((m, i) => { const x = w.cells[i]; return `<tr><td>${mnr(i)}. ${esc(m.title)}</td>
       <td>${x.solved ? `<span style="color:var(--green)">✓ ${esc(x.solved.by)}, ${dateTime(x.solved.at)}</span>` : '<span class="mute">offen</span>'}</td>
       <td class="n">${x.points}/${m.points}</td><td class="n">${x.hints}/${m.hints}</td><td class="n">${x.attempts}</td>
       <td>${x.solved || x.hints || x.attempts ? `<button class="btn small ghost" data-reopen="${m.id}">Wiederholen freigeben</button>` : ''}</td></tr>`; }).join('')}</table>

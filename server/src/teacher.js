@@ -251,7 +251,7 @@ r.post('/class/:cid/ws/:wsId/reset-server', wrap(async (req, res) => {
 r.post('/class/:cid/ws/:wsId/reopen', (req, res) => {
   const w = wsOfClass(req.cls, req.params.wsId); if (!w) return send(res, 404, { error: 'Nicht gefunden.' });
   const mid = String((req.body || {}).mission || '');
-  delete w.prog.solved[mid]; delete w.prog.hints[mid]; delete w.prog.attempts[mid];
+  delete w.prog.solved[mid]; delete w.prog.hints[mid]; delete w.prog.attempts[mid]; if (w.prog.steps) delete w.prog.steps[mid];
   store.save(); send(res, 200, { ok: true });
 });
 

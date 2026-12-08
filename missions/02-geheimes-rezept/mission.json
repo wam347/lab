@@ -1,0 +1,75 @@
+{
+  "points": 10,
+  "title": {
+    "de": "Das geheime Rezept",
+    "uk": "Секретний рецепт",
+    "tr": "Gizli tarif"
+  },
+  "story": {
+    "de": "Marios Tomatensoße ist berühmt. Das Rezept liegt im Tresor – und den Tresor-Code hat Mario im Ordner rezepte versteckt. Jetzt hat er vergessen, wo genau …",
+    "uk": "Томатний соус Маріо знаменитий. Рецепт лежить у сейфі, а код від сейфа Маріо сховав у папці rezepte. Тепер він забув, де саме …",
+    "tr": "Mario'nun domates sosu meşhur. Tarif kasada – kasa kodunu da Mario rezepte klasörüne saklamış. Şimdi tam olarak nerede olduğunu unuttu …"
+  },
+  "task": {
+    "de": "Finde den gültigen Tresor-Code im Ordner **/home/azubi/rezepte** und schreibe ihn in die Datei **/home/azubi/code.txt**.",
+    "uk": "Знайди дійсний код сейфа в папці **/home/azubi/rezepte** і запиши його у файл **/home/azubi/code.txt**.",
+    "tr": "**/home/azubi/rezepte** klasöründe geçerli kasa kodunu bul ve **/home/azubi/code.txt** dosyasına yaz."
+  },
+  "commands": [
+    "ls -a rezepte",
+    "ls -la",
+    "cat"
+  ],
+  "learn": {
+    "intro": {
+      "de": "Dateien, deren Name mit einem **Punkt** beginnt (z. B. `.geheim`), sind versteckt. Ein normales `ls` zeigt sie nicht an.",
+      "uk": "Файли, назва яких починається з **крапки** (напр. `.geheim`), приховані. Звичайна команда `ls` їх не показує.",
+      "tr": "Adı **nokta** ile başlayan dosyalar (örn. `.geheim`) gizlidir. Normal `ls` onları göstermez."
+    },
+    "items": [
+      {
+        "cmd": "ls -a",
+        "abbr": "-a = all",
+        "what": {
+          "de": "Zeigt **alle** Dateien, auch die versteckten.",
+          "uk": "Показує **всі** файли, також приховані.",
+          "tr": "Gizliler dahil **tüm** dosyaları gösterir."
+        },
+        "ex": "ls -a rezepte"
+      },
+      {
+        "cmd": "ls -la",
+        "abbr": "-l = long",
+        "what": {
+          "de": "Zeigt alle Dateien als ausführliche Liste (mit Rechten, Besitzer, Größe, Datum).",
+          "uk": "Показує всі файли докладним списком (права, власник, розмір, дата).",
+          "tr": "Tüm dosyaları ayrıntılı liste olarak gösterir (izinler, sahip, boyut, tarih)."
+        },
+        "ex": "ls -la rezepte"
+      },
+      {
+        "cmd": "cat datei",
+        "abbr": "concatenate",
+        "what": {
+          "de": "Zeigt den Inhalt – auch von versteckten Dateien.",
+          "uk": "Показує вміст – також прихованих файлів.",
+          "tr": "İçeriği gösterir – gizli dosyalarınkini de."
+        }
+      }
+    ]
+  },
+  "hints": [
+    {
+      "cost": 2,
+      "de": "Versteckte Dateien beginnen mit einem Punkt. `ls -a rezepte` zeigt sie.",
+      "uk": "Приховані файли починаються з крапки. `ls -a rezepte` їх показує.",
+      "tr": "Gizli dosyalar nokta ile başlar. `ls -a rezepte` onları gösterir."
+    },
+    {
+      "cost": 3,
+      "de": "`cat rezepte/.tresor` zeigt den Code. Dann: `echo CODE > code.txt` (CODE durch den echten Code ersetzen).",
+      "uk": "`cat rezepte/.tresor` показує код. Потім: `echo CODE > code.txt` (замість CODE впиши справжній код).",
+      "tr": "`cat rezepte/.tresor` kodu gösterir. Sonra: `echo KOD > code.txt` (KOD yerine gerçek kodu yaz)."
+    }
+  ]
+}

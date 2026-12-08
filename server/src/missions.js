@@ -19,7 +19,13 @@ function loadMissions() {
       const meta = JSON.parse(fs.readFileSync(path.join(base, 'mission.json'), 'utf8'));
       const setup = fs.existsSync(path.join(base, 'setup.sh'))
         ? fs.readFileSync(path.join(base, 'setup.sh'), 'utf8') : '';
-      const check = fs.readFileSync(path.join(base, 'check.sh'), 'utf8');
+      // Geführte Missionen haben Schritte (step-1.sh, step-2.sh …), sonst ein check.sh
+      if (Array.isArray(meta.steps) && meta.steps.length) {
+        meta.steps = meta.steps.map((st, i) => ({ ...st, check: fs.readFileSync(path.join(base, `step-${i + 1}.sh`), 'utf8') }));
+      }
+      const checkFile = path.join(base, 'check.sh');
+      const check = fs.existsSync(checkFile) ? fs.readFileSync(checkFile, 'utf8') : '';
+      if (!check && !meta.steps) throw new Error('check.sh fehlt');
       missions.push({ id: dir, ...meta, setup, check });
     } catch (e) {
       console.error(`Mission ${dir} übersprungen: ${e.message}`);

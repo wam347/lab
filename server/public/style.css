@@ -38,7 +38,7 @@ input {
 }
 input:focus { outline: 2px solid var(--blue); border-color: transparent; }
 label { display: block; font-weight: 600; margin: 14px 0 6px; }
-.small { font-size: .88em; color: var(--muted); }
+.small:not(button) { font-size: .88em; color: var(--muted); }
 .uk, .x2 { color: #ffd36e; }
 .x2s { color: #ffd36e; font-weight: 400; font-size: .86em; }
 button .x2s { color: inherit; opacity: .7; }
@@ -148,3 +148,24 @@ tr.mine td { background: #5aa9ff22; }
   .termwrap { height: 75vh; }
   .row2 { grid-template-columns: 1fr; }
 }
+
+/* ---------- Lernkarten & Schritte ---------- */
+.vswitch { display: flex; gap: 6px; margin: 12px 0 4px; }
+.vswitch button { flex: 1; background: var(--panel2); color: var(--muted); border: 1px solid var(--line); padding: 8px 10px; }
+.vswitch button.active { background: var(--blue); color: #08131b; border-color: var(--blue); }
+.learnintro { margin: 12px 0; padding: 12px 14px; border-radius: 10px; background: #5aa9ff14; border-left: 4px solid var(--blue); }
+.lcard { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; margin: 8px 0; }
+.lhead { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; }
+.lcmd { font-size: 1.05em; padding: 2px 8px; }
+.abbr { color: var(--amber); font-style: italic; font-size: .9em; }
+.lex { margin-top: 6px; font-size: .92em; color: var(--muted); }
+.lex .chip { margin-left: 4px; }
+.steps { list-style: none; padding: 0; margin: 14px 0 0; }
+.steps li { display: flex; gap: 12px; padding: 10px 12px; border-radius: 10px; margin: 6px 0; border: 1px solid var(--line); background: var(--panel2); }
+.steps li.done { opacity: .7; border-color: var(--green); }
+.steps li.cur { border-color: var(--blue); box-shadow: 0 0 0 3px #5aa9ff22; }
+.steps li.todo { opacity: .45; }
+.stepnr { flex: 0 0 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; background: #0b141c; border: 1px solid var(--line); }
+.steps li.done .stepnr { background: var(--green); color: #08131b; border-color: var(--green); }
+.stepform { display: flex; gap: 8px; margin-top: 10px; }
+.stepform input { flex: 1; }

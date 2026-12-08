@@ -17,6 +17,7 @@ const UI = {
     teamLeaveConfirm: 'Team wirklich verlassen? Du arbeitest dann wieder auf deinem eigenen Server.',
     teamNote: 'Achtung: Im Team gibt es einen neuen, gemeinsamen Server. Eure Einzel-Punkte bleiben gespeichert.',
     close: 'Schließen', ranking: 'Rangliste', you: 'du', font: 'Schriftgröße', ok: 'OK',
+    learnTab: 'Lernen', taskTab: 'Auftrag', understood: 'Verstanden – zum Auftrag', example: 'Beispiel', tryIt: 'ins Terminal', answer: 'Deine Antwort', step: 'Schritt',
   },
   uk: {
     points: 'Бали', check: 'Перевірити', hint: 'Підказка', hintCost: 'балів', noHints: 'Більше підказок немає',
@@ -31,6 +32,7 @@ const UI = {
     teamLeaveConfirm: 'Справді вийти з команди? Тоді ти знову працюєш на власному сервері.',
     teamNote: 'Увага: у команді буде новий спільний сервер. Твої власні бали збережуться.',
     close: 'Закрити', ranking: 'Рейтинг', you: 'ти', font: 'Розмір шрифту', ok: 'OK',
+    learnTab: 'Вчитися', taskTab: 'Завдання', understood: 'Зрозуміло – до завдання', example: 'Приклад', tryIt: 'у термінал', answer: 'Твоя відповідь', step: 'Крок',
   },
   tr: {
     points: 'Puan', check: 'Kontrol et', hint: 'İpucu', hintCost: 'puan', noHints: 'Başka ipucu yok',
@@ -45,6 +47,7 @@ const UI = {
     teamLeaveConfirm: 'Takımdan gerçekten ayrılmak istiyor musun? O zaman yine kendi sunucunda çalışırsın.',
     teamNote: 'Dikkat: Takımda yeni, ortak bir sunucu olur. Kendi puanların kayıtlı kalır.',
     close: 'Kapat', ranking: 'Sıralama', you: 'sen', font: 'Yazı boyutu', ok: 'Tamam',
+    learnTab: 'Öğren', taskTab: 'Görev', understood: 'Anladım – göreve geç', example: 'Örnek', tryIt: 'terminale', answer: 'Cevabın', step: 'Adım',
   },
 };
 

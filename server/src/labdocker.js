@@ -144,9 +144,10 @@ async function listManaged(classId) {
   return docker.listContainers({ all: true, filters: { label } });
 }
 
-async function checkMission(ws, mission, missions) {
+// Prüfskript (check.sh oder step-N.sh) im Container ausführen; extraEnv z. B. LAB_ANSWER
+async function checkMission(ws, mission, missions, script = mission.check, extraEnv = []) {
   const c = await ensureContainer(ws, missions);
-  return runScript(c, mission.check, [`LAB_SECRET=${ws.secrets[mission.id] || ''}`], 15000);
+  return runScript(c, script, [`LAB_SECRET=${ws.secrets[mission.id] || ''}`, ...extraEnv], 15000);
 }
 
 // Interaktive Shell als Benutzer "azubi" für das Browser-Terminal

@@ -146,25 +146,45 @@ function splitMsg(line, fallback) {
   return { message: p[0] || fallback[0], messageUk: p[1] || fallback[1], messageTr: p[2] || fallback[2] };
 }
 
-app.post('/api/check/:mid', requireUser, async (req, res) => {
+// Gemeinsame Prüf-Logik für normale Missionen (check.sh) und geführte Schritte (step-N.sh)
+async function runCheck(req, res, stepMode) {
   const m = missions.find((x) => x.id === req.params.mid);
   if (!m) return res.status(404).json({ error: 'Mission unbekannt.' });
   const ws = G.workspaceOf(req.user);
   if (G.lockOf(m, ws.prog, req.cls)) return fail(res, 403, 'Diese Mission ist noch gesperrt.', 'Ця місія ще заблокована.', 'Bu görev henüz kilitli.');
+  if (stepMode !== !!m.steps) return res.status(400).json({ error: 'Falsche Prüfart.' });
+  if (ws.prog.solved[m.id]) return res.json({ ok: true, message: 'Schon gelöst.', messageUk: 'Вже виконано.', messageTr: 'Zaten çözüldü.', me: meView(req.user) });
   const now = Date.now();
-  if (now - (lastCheck.get(ws.id) || 0) < 2000) {
+  if (now - (lastCheck.get(ws.id) || 0) < 1500) {
     return res.status(429).json({ ok: false, message: 'Kurz warten …', messageUk: 'Зачекай трохи …', messageTr: 'Biraz bekle …' });
   }
   lastCheck.set(ws.id, now);
   try {
-    const r = await lab.checkMission(ws, m, missions);
+    let script = m.check;
+    const env = [];
+    let stepIdx = null;
+    if (stepMode) {
+      stepIdx = ws.prog.steps[m.id] || 0;
+      const st = m.steps[stepIdx];
+      script = st.check;
+      // Antwort aus dem Eingabefeld: eine Zeile, begrenzt, als Umgebungsvariable (kein Einbau ins Skript)
+      const answer = String((req.body || {}).answer || '').replace(/[\r\n\0]/g, ' ').slice(0, 120);
+      env.push(`LAB_ANSWER=${answer}`);
+    }
+    const r = await lab.checkMission(ws, m, missions, script, env);
     const ok = r.exitCode === 0;
     ws.prog.attempts[m.id] = (ws.prog.attempts[m.id] || 0) + 1;
-    if (ok && !ws.prog.solved[m.id]) ws.prog.solved[m.id] = { at: now, by: G.fullName(req.user), byId: req.user.id };
+    let finished = ok;
+    if (stepMode && ok) {
+      ws.prog.steps[m.id] = stepIdx + 1;
+      finished = stepIdx + 1 >= m.steps.length;
+    }
+    if (finished && !ws.prog.solved[m.id]) ws.prog.solved[m.id] = { at: now, by: G.fullName(req.user), byId: req.user.id };
     store.save();
     const last = r.output.split('\n').filter(Boolean).pop();
     res.json({
       ok,
+      finished,
       ...splitMsg(last, ok ? ['Geschafft!', 'Виконано!', 'Başardın!'] : ['Noch nicht gelöst.', 'Ще не виконано.', 'Henüz çözülmedi.']),
       me: meView(req.user),
     });
@@ -172,7 +192,9 @@ app.post('/api/check/:mid', requireUser, async (req, res) => {
     console.error('Prüfung fehlgeschlagen:', e);
     res.status(500).json({ ok: false, message: 'Prüfung fehlgeschlagen – Lehrkraft fragen.', messageUk: 'Перевірка не вдалася – зверніться до вчителя.', messageTr: 'Kontrol başarısız – öğretmene sor.' });
   }
-});
+}
+app.post('/api/check/:mid', requireUser, (req, res) => runCheck(req, res, false));
+app.post('/api/step/:mid', requireUser, (req, res) => runCheck(req, res, true));
 
 app.post('/api/hint/:mid', requireUser, (req, res) => {
   const m = missions.find((x) => x.id === req.params.mid);

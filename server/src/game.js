@@ -19,8 +19,9 @@ const membersOf = (team) => db().users.filter((u) => u.teamId === team.id);
 // Fortschritt je Arbeitsbereich (wsId = "t-<teamId>" oder "u-<userId>")
 function progressOf(wsId) {
   const P = db().progress;
-  if (!P[wsId]) { P[wsId] = { solved: {}, hints: {}, attempts: {}, secrets: {} }; store.save(); }
+  if (!P[wsId]) { P[wsId] = { solved: {}, hints: {}, attempts: {}, secrets: {}, steps: {} }; store.save(); }
   const p = P[wsId];
+  if (!p.steps) p.steps = {};
   let changed = false;
   for (const m of missions) if (!p.secrets[m.id]) { p.secrets[m.id] = makeSecret(); changed = true; }
   if (changed) store.save();
@@ -79,10 +80,14 @@ function publicMission(m, prog, cls) {
   const lock = lockOf(m, prog, cls);
   const base = { id: m.id, points: m.points, title: m.title, lock, solved: !!prog.solved[m.id], earned: missionScore(m, prog) };
   if (lock) return base;
+  const stepsDone = prog.steps[m.id] || 0;
   return {
     ...base,
     story: m.story,
     task: m.task,
+    learn: m.learn || null,
+    steps: m.steps ? m.steps.map((st, i) => ({ text: st.text, input: !!st.input, done: !!prog.solved[m.id] || i < stepsDone })) : null,
+    stepsDone: prog.solved[m.id] && m.steps ? m.steps.length : stepsDone,
     commands: m.commands || [],
     hintsTotal: (m.hints || []).length,
     hints: (m.hints || []).slice(0, used),

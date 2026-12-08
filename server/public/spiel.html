@@ -49,6 +49,12 @@
   let me = null;
   let current = 0;
   const feedback = {}; // letzte Rückmeldung je Mission
+  let keepAnswer = '';  // Eingabe im Antwortfeld über Neuzeichnen hinweg behalten
+  const VIEW_KEY = 'lab-views';
+  let views = {};
+  try { views = JSON.parse(localStorage.getItem(VIEW_KEY) || '{}'); } catch { views = {}; }
+  const viewOf = (m) => views[m.id] || (m.learn && !m.solved ? 'learn' : 'task');
+  const setView = (m, v) => { views[m.id] = v; try { localStorage.setItem(VIEW_KEY, JSON.stringify(views)); } catch { /* egal */ } };
   let wsKey = null;    // welcher Server gerade verbunden ist (Team oder allein)
 
   // ---------- Terminal ----------
@@ -114,33 +120,74 @@
     me.missions.forEach((m, i) => {
       const b = document.createElement('button');
       b.className = 'tab' + (i === current ? ' active' : '') + (m.solved ? ' solved' : '') + (m.lock ? ' locked' : '');
-      b.textContent = m.solved ? '✓' : m.lock ? '🔒' : i + 1;
+      const zeroBased = me.missions[0] && me.missions[0].id.startsWith('00');
+      b.textContent = m.solved ? '✓' : m.lock ? '🔒' : zeroBased ? i : i + 1;
       b.title = m.title.de;
-      b.onclick = () => { current = i; renderAll(); };
+      b.onclick = () => { current = i; keepAnswer = ''; renderAll(); };
       tabs.appendChild(b);
     });
 
     const m = me.missions[current];
+    const nr = me.missions[0] && me.missions[0].id.startsWith('00') ? current : current + 1;
+    const head = `<h2>${nr}. ${tr(m.title, lang)}</h2>`;
     if (m.lock) {
-      $('#mission').innerHTML = `<h2>${current + 1}. ${tr(m.title, lang)}</h2><div class="pts">${m.points} ${ui('points', lang)}</div>
-        <div class="lockbox">🔒 ${tr({ de: UI.de[m.lock === 'seq' ? 'lockSeq' : 'lockRelease'], uk: UI.uk[m.lock === 'seq' ? 'lockSeq' : 'lockRelease'], tr: UI.tr[m.lock === 'seq' ? 'lockSeq' : 'lockRelease'] }, lang, esc)}</div>`;
+      const k = m.lock === 'seq' ? 'lockSeq' : 'lockRelease';
+      $('#mission').innerHTML = `${head}<div class="pts">${m.points} ${ui('points', lang)}</div>
+        <div class="lockbox">🔒 ${tr({ de: UI.de[k], uk: UI.uk[k], tr: UI.tr[k] }, lang, esc)}</div>`;
     } else {
+      const view = viewOf(m);
       const fb = feedback[m.id];
-      const hintBtn = m.hints.length < m.hintsTotal
-        ? `<button class="secondary" id="hintbtn">💡 ${ui('hint', lang)} (−${m.nextHintCost})</button>`
-        : (m.hintsTotal ? `<button class="secondary" disabled>${ui('noHints', lang)}</button>` : '');
-      $('#mission').innerHTML = `
-        <h2>${current + 1}. ${tr(m.title, lang)}</h2>
-        <div class="pts">${m.solved ? `${m.earned} / ` : ''}${m.points} ${ui('points', lang)}</div>
-        <div class="story">${tr(m.story, lang)}</div>
-        <div class="task">${tr(m.task, lang)}</div>
-        ${m.commands.length ? `<div class="small" style="margin-top:12px">${ui('commands', lang)}</div>
-          <div class="chips">${m.commands.map((c) => `<button class="chip" data-cmd="${esc(c)}">${esc(c)}</button>`).join('')}</div>` : ''}
-        ${m.solved ? `<div class="solvedbanner">✅ ${ui('solved', lang)}</div>` : ''}
-        <div class="actions"><button id="checkbtn">✓ ${ui('check', lang)}</button>${hintBtn}</div>
-        ${fb ? `<div class="feedback ${fb.ok ? 'ok' : 'no'}">${tr({ de: fb.message, uk: fb.messageUk, tr: fb.messageTr }, lang, esc)}</div>` : ''}
-        ${m.hints.map((h, i) => `<div class="hint">💡 ${i + 1}: ${tr(h, lang)}</div>`).join('')}`;
-      $('#checkbtn').onclick = check;
+      const fbHtml = fb ? `<div class="feedback ${fb.ok ? 'ok' : 'no'}">${tr({ de: fb.message, uk: fb.messageUk, tr: fb.messageTr }, lang, esc)}</div>` : '';
+      const hasLearn = !!m.learn;
+      const switcher = hasLearn ? `<div class="vswitch">
+          <button class="${view === 'learn' ? 'active' : ''}" data-view="learn">📘 ${ui('learnTab', lang)}</button>
+          <button class="${view === 'task' ? 'active' : ''}" data-view="task">🛠 ${ui('taskTab', lang)}</button></div>` : '';
+      let bodyHtml = '';
+      if (view === 'learn' && hasLearn) {
+        bodyHtml = `<div class="learn">
+          <div class="learnintro">${tr(m.learn.intro, lang)}</div>
+          ${m.learn.items.map((it) => `<div class="lcard">
+            <div class="lhead"><code class="lcmd">${esc(it.cmd)}</code>${it.abbr ? `<span class="abbr">${esc(it.abbr)}</span>` : ''}</div>
+            <div>${tr(it.what, lang)}</div>
+            ${it.ex ? `<div class="lex">${ui('example', lang)}: <button class="chip" data-cmd="${esc(it.ex)}" title="${esc(UI.de.tryIt)}">${esc(it.ex)}</button></div>` : ''}
+          </div>`).join('')}
+          <div class="actions"><button id="gotask">${ui('understood', lang)} →</button></div></div>`;
+      } else {
+        const hintBtn = m.hints.length < m.hintsTotal
+          ? `<button class="secondary" id="hintbtn">💡 ${ui('hint', lang)} (−${m.nextHintCost})</button>`
+          : (m.hintsTotal ? `<button class="secondary" disabled>${ui('noHints', lang)}</button>` : '');
+        let work = '';
+        if (m.steps) {
+          work = `<ol class="steps">${m.steps.map((st, i) => {
+            const cur = i === m.stepsDone && !m.solved;
+            return `<li class="${st.done ? 'done' : cur ? 'cur' : 'todo'}"><span class="stepnr">${st.done ? '✓' : i + 1}</span><div>${tr(st.text, lang)}
+              ${cur ? `<form class="stepform" id="stepform">${st.input ? `<input id="answer" autocomplete="off" placeholder="${esc(UI.de.answer)}${lang !== 'de' ? ' · ' + esc(UI[lang].answer) : ''}">` : ''}
+                <button id="checkbtn">✓ ${ui('check', lang)}</button></form>
+                ${fbHtml}` : ''}</div></li>`;
+          }).join('')}</ol>
+          <div class="actions">${hintBtn}</div>`;
+        } else {
+          work = `${m.commands.length ? `<div class="small" style="margin-top:12px">${ui('commands', lang)}</div>
+            <div class="chips">${m.commands.map((c) => `<button class="chip" data-cmd="${esc(c)}">${esc(c)}</button>`).join('')}</div>` : ''}
+            <div class="actions"><button id="checkbtn">✓ ${ui('check', lang)}</button>${hintBtn}</div>`;
+        }
+        bodyHtml = `<div class="story">${tr(m.story, lang)}</div>
+          <div class="task">${tr(m.task, lang)}</div>
+          ${m.solved ? `<div class="solvedbanner">✅ ${ui('solved', lang)}</div>` : ''}
+          ${work}
+          ${m.steps && !m.solved ? (fb && fb.ok ? fbHtml : '') : fbHtml}
+          ${m.hints.map((h, i) => `<div class="hint">💡 ${i + 1}: ${tr(h, lang)}</div>`).join('')}`;
+      }
+      $('#mission').innerHTML = `${head}<div class="pts">${m.solved ? `${m.earned} / ` : ''}${m.points} ${ui('points', lang)}</div>${switcher}${bodyHtml}`;
+
+      document.querySelectorAll('[data-view]').forEach((b) => { b.onclick = () => { setView(m, b.dataset.view); renderAll(); }; });
+      if ($('#gotask')) $('#gotask').onclick = () => { setView(m, 'task'); renderAll(); };
+      if ($('#stepform')) {
+        const cur = document.querySelector('.steps li.cur');
+        if (cur) cur.scrollIntoView({ block: 'nearest' });
+        $('#stepform').onsubmit = (e) => { e.preventDefault(); check(); };
+        if ($('#answer') && keepAnswer) { $('#answer').value = keepAnswer; }
+      } else if ($('#checkbtn')) $('#checkbtn').onclick = check;
       if ($('#hintbtn')) $('#hintbtn').onclick = hint;
       document.querySelectorAll('.chip').forEach((c) => {
         c.onclick = () => { if (sock && sock.readyState === 1) sock.send(c.dataset.cmd + ' '); term.focus(); };
@@ -156,6 +203,8 @@
     const key = me.team ? `t:${me.team.name}` : 'solo';
     if (wsKey !== null && key !== wsKey) connect(); // Team gewechselt -> anderer Server
     wsKey = key;
+    // nicht neu zeichnen, während jemand ins Antwortfeld tippt
+    if (document.activeElement && document.activeElement.id === 'answer') return;
     renderAll();
   }
 
@@ -169,9 +218,13 @@
     const btn = $('#checkbtn');
     btn.disabled = true;
     btn.innerHTML = ui('checking', lang);
+    const answer = $('#answer') ? $('#answer').value : '';
     try {
-      const r = await api('POST', `/api/check/${m.id}`);
+      const r = m.steps
+        ? await api('POST', `/api/step/${m.id}`, { answer })
+        : await api('POST', `/api/check/${m.id}`);
       feedback[m.id] = r;
+      keepAnswer = r.ok ? '' : answer;
       if (r.me) me = r.me;
     } catch (e) {
       const d = e.data || {};

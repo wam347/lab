@@ -70,13 +70,19 @@ missions/06-meine-mission/
 - Die Skripte liegen nicht im Container; Schüler können sie also auch mit `sudo` nicht lesen.
 - In `mission.json` funktionieren `**fett**` und `` `code` ``. Vorlage: eine vorhandene Mission kopieren.
 
-## Missionen (Stufe 1, für TAI)
+## Missionen (Stufe 1, für TAI) – Szenario „Marios Pizza“
 
-1. **Erster Arbeitstag** – Ordner und Datei anlegen (10 P.)
-2. **Der versteckte Zugangscode** – versteckte Dateien finden (10 P.)
-3. **Geheime Gehaltsliste** – Dateirechte mit `chmod` (15 P.)
-4. **Neue Kollegin Lisa** – Benutzer und Gruppen mit `sudo` (15 P.)
-5. **Die Webseite ist down!** – nginx-Konfiguration reparieren und starten (20 P.)
+Jede Mission beginnt mit einer **Lernkarte** (📘 Lernen): Befehl, englische Herkunft (z. B. `ls` = list), Erklärung und Beispiel zum Anklicken – auf Deutsch plus Ukrainisch oder Türkisch. Danach kommt der Auftrag (🛠).
+
+0. **Terminal-Führerschein** – geführt in 4 Schritten: `pwd`, `ls`, `cd`, `cat`, `mkdir` (10 P.)
+1. **Die erste Bestellung** – Datei mit `echo` / `nano` anlegen (10 P.)
+2. **Das geheime Rezept** – versteckte Dateien mit `ls -a` finden (10 P.)
+3. **Die Lohnliste** – Dateirechte mit `ls -l` und `chmod` (15 P.)
+4. **Neue Kollegin an der Kasse** – Benutzer und Gruppen mit `sudo` (15 P.)
+5. **Die Bestellseite ist down!** – nginx-Konfiguration reparieren und starten (20 P.)
+
+Geführte Missionen: In `mission.json` ein Feld `"steps"` (Text je Sprache, `"input": true` für ein Antwortfeld) und je Schritt ein Prüfskript `step-1.sh`, `step-2.sh` … Die Antwort steht im Skript in `$LAB_ANSWER`.
+Lernkarte: Feld `"learn"` mit `"intro"` und `"items"` (`cmd`, `abbr`, `what`, optional `ex`).
 
 ## Lokal entwickeln
 

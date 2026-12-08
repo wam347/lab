@@ -1,0 +1,134 @@
+{
+  "points": 10,
+  "title": {
+    "de": "Terminal-Führerschein",
+    "uk": "Посвідчення термінала",
+    "tr": "Terminal ehliyeti"
+  },
+  "story": {
+    "de": "Willkommen bei Marios Pizza! Mario hat einen eigenen Linux-Server für Bestellungen und Rezepte. Bevor du dort arbeiten darfst, machst du den Terminal-Führerschein.",
+    "uk": "Ласкаво просимо до Marios Pizza! У Маріо є власний Linux-сервер для замовлень і рецептів. Перш ніж працювати на ньому, ти отримаєш «посвідчення термінала».",
+    "tr": "Marios Pizza'ya hoş geldin! Mario'nun siparişler ve tarifler için kendi Linux sunucusu var. Orada çalışmadan önce terminal ehliyetini alacaksın."
+  },
+  "task": {
+    "de": "Erledige die Schritte der Reihe nach. Tippe die Befehle **im Terminal rechts** und drücke Enter. Wenn eine Frage kommt, schreib die Antwort ins Feld.",
+    "uk": "Виконуй кроки по черзі. Вводь команди **в терміналі праворуч** і натискай Enter. Якщо є питання, напиши відповідь у поле.",
+    "tr": "Adımları sırayla yap. Komutları **sağdaki terminale** yaz ve Enter'a bas. Bir soru gelirse cevabı kutuya yaz."
+  },
+  "commands": [
+    "pwd",
+    "ls",
+    "cd rezepte",
+    "cat margherita.txt",
+    "cd ..",
+    "mkdir bestellungen"
+  ],
+  "learn": {
+    "intro": {
+      "de": "Das Terminal ist ein Fenster, in das du Befehle tippst. Der Computer führt sie aus, sobald du **Enter** drückst. Links vom Cursor steht der Prompt: `azubi@server:~$` – das heißt: Benutzer **azubi** auf dem Rechner **server**, im Ordner **~** (dein Home-Ordner /home/azubi).",
+      "uk": "Термінал – це вікно, у яке ти вводиш команди. Комп’ютер виконує їх, коли ти натискаєш **Enter**. Ліворуч від курсора – запрошення: `azubi@server:~$` – це означає: користувач **azubi** на комп’ютері **server**, у папці **~** (твоя домашня папка /home/azubi).",
+      "tr": "Terminal, komut yazdığın bir penceredir. **Enter**'a bastığında bilgisayar komutu çalıştırır. İmlecin solunda komut istemi var: `azubi@server:~$` – yani: **server** bilgisayarında **azubi** kullanıcısı, **~** klasöründe (ev klasörün /home/azubi)."
+    },
+    "items": [
+      {
+        "cmd": "pwd",
+        "abbr": "print working directory",
+        "what": {
+          "de": "Zeigt, in welchem Ordner du gerade bist.",
+          "uk": "Показує, в якій папці ти зараз.",
+          "tr": "Şu anda hangi klasörde olduğunu gösterir."
+        }
+      },
+      {
+        "cmd": "ls",
+        "abbr": "list",
+        "what": {
+          "de": "Listet Dateien und Ordner im aktuellen Ordner auf.",
+          "uk": "Показує файли й папки в поточній папці.",
+          "tr": "Bulunduğun klasördeki dosya ve klasörleri listeler."
+        }
+      },
+      {
+        "cmd": "cd ordner",
+        "abbr": "change directory",
+        "what": {
+          "de": "Wechselt in einen Ordner. `cd ..` geht eine Ebene zurück, `cd` allein springt nach Hause.",
+          "uk": "Переходить у папку. `cd ..` – на рівень вище, просто `cd` – додому.",
+          "tr": "Bir klasöre geçer. `cd ..` bir üst seviyeye çıkar, sadece `cd` eve döner."
+        },
+        "ex": "cd rezepte"
+      },
+      {
+        "cmd": "cat datei",
+        "abbr": "concatenate",
+        "what": {
+          "de": "Zeigt den Inhalt einer Textdatei an.",
+          "uk": "Показує вміст текстового файлу.",
+          "tr": "Bir metin dosyasının içeriğini gösterir."
+        },
+        "ex": "cat margherita.txt"
+      },
+      {
+        "cmd": "mkdir name",
+        "abbr": "make directory",
+        "what": {
+          "de": "Legt einen neuen Ordner an.",
+          "uk": "Створює нову папку.",
+          "tr": "Yeni bir klasör oluşturur."
+        },
+        "ex": "mkdir bestellungen"
+      },
+      {
+        "cmd": "Tab ⇥",
+        "abbr": "",
+        "what": {
+          "de": "Tippe die ersten Buchstaben und drücke Tab – der Name wird ergänzt. Spart Tipparbeit und Tippfehler!",
+          "uk": "Введи перші літери й натисни Tab – назва доповниться. Менше друку й помилок!",
+          "tr": "İlk harfleri yaz ve Tab'a bas – ad tamamlanır. Daha az yazı ve hata!"
+        }
+      }
+    ]
+  },
+  "steps": [
+    {
+      "input": true,
+      "text": {
+        "de": "Tippe `pwd` und drücke Enter. **In welchem Ordner bist du?** Schreib den Pfad ins Feld.",
+        "uk": "Введи `pwd` і натисни Enter. **У якій папці ти зараз?** Напиши шлях у поле.",
+        "tr": "`pwd` yaz ve Enter'a bas. **Hangi klasördesin?** Yolu kutuya yaz."
+      }
+    },
+    {
+      "input": true,
+      "text": {
+        "de": "Tippe `ls`. Du siehst die Ordner auf dem Server. **Welcher Ordner hat mit Pizza-Rezepten zu tun?**",
+        "uk": "Введи `ls`. Ти бачиш папки на сервері. **Яка папка стосується рецептів піци?**",
+        "tr": "`ls` yaz. Sunucudaki klasörleri görürsün. **Hangi klasör pizza tarifleriyle ilgili?**"
+      }
+    },
+    {
+      "input": true,
+      "text": {
+        "de": "Wechsle mit `cd rezepte` in den Ordner, schau mit `ls` hinein und öffne mit `cat margherita.txt` das Rezept. **Wie viel Gramm Mozzarella braucht man?** (nur die Zahl)",
+        "uk": "Перейди в папку командою `cd rezepte`, подивись `ls` і відкрий рецепт `cat margherita.txt`. **Скільки грамів моцарели потрібно?** (лише число)",
+        "tr": "`cd rezepte` ile klasöre geç, `ls` ile içine bak ve `cat margherita.txt` ile tarifi aç. **Kaç gram mozzarella gerekiyor?** (sadece sayı)"
+      }
+    },
+    {
+      "input": false,
+      "text": {
+        "de": "Geh mit `cd ..` zurück in deinen Home-Ordner und lege mit `mkdir bestellungen` den Ordner **bestellungen** an. Dann klick auf Prüfen.",
+        "uk": "Повернися командою `cd ..` у домашню папку і створи папку **bestellungen** командою `mkdir bestellungen`. Потім натисни «Перевірити».",
+        "tr": "`cd ..` ile ev klasörüne dön ve `mkdir bestellungen` ile **bestellungen** klasörünü oluştur. Sonra Kontrol et'e tıkla."
+      }
+    }
+  ],
+  "hints": [
+    {
+      "cost": 1,
+      "de": "Achte auf die genaue Schreibweise: Linux unterscheidet Groß- und Kleinbuchstaben.",
+      "uk": "Зверни увагу на точне написання: Linux розрізняє великі й малі літери.",
+      "tr": "Yazılışa dikkat et: Linux büyük ve küçük harfleri ayırt eder."
+    }
+  ]
+}

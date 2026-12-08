@@ -1,0 +1,90 @@
+{
+  "points": 20,
+  "title": {
+    "de": "Die Bestellseite ist down!",
+    "uk": "Сайт замовлень не працює!",
+    "tr": "Sipariş sitesi çöktü!"
+  },
+  "story": {
+    "de": "Freitagabend, Hochbetrieb – und niemand kann online bestellen! Marios Neffe hat gestern „nur kurz“ an der Konfiguration des Webservers herumgespielt.",
+    "uk": "П’ятниця ввечері, повно клієнтів – і ніхто не може замовити онлайн! Племінник Маріо вчора «лише трохи» змінював налаштування вебсервера.",
+    "tr": "Cuma akşamı, yoğunluk var – ve kimse online sipariş veremiyor! Mario'nun yeğeni dün web sunucusunun ayarlarıyla „sadece biraz“ oynamış."
+  },
+  "task": {
+    "de": "Bring den Webserver **nginx** wieder zum Laufen. Die Bestellseite muss unter **http://localhost** erreichbar sein. Testen kannst du mit `curl http://localhost`",
+    "uk": "Знову запусти вебсервер **nginx**. Сайт замовлень має бути доступний за адресою **http://localhost**. Перевірити можна так: `curl http://localhost`",
+    "tr": "**nginx** web sunucusunu yeniden çalıştır. Sipariş sitesi **http://localhost** adresinden açılmalı. Şununla test edebilirsin: `curl http://localhost`"
+  },
+  "commands": [
+    "curl http://localhost",
+    "sudo nginx -t",
+    "sudo nano",
+    "sudo service nginx start"
+  ],
+  "learn": {
+    "intro": {
+      "de": "Ein **Webserver** liefert Webseiten aus. Auf Marios Server ist das **nginx**. Seine Einstellungen stehen in Textdateien – ein Tippfehler reicht, und er startet nicht mehr.",
+      "uk": "**Вебсервер** видає вебсторінки. На сервері Маріо це **nginx**. Його налаштування зберігаються в текстових файлах – одна помилка, і він більше не запускається.",
+      "tr": "Bir **web sunucusu** web sayfalarını sunar. Mario'nun sunucusunda bu **nginx**'tir. Ayarları metin dosyalarındadır – tek bir yazım hatası yeter ve artık başlamaz."
+    },
+    "items": [
+      {
+        "cmd": "curl adresse",
+        "abbr": "client URL",
+        "what": {
+          "de": "Ruft eine Webseite im Terminal ab – wie ein Browser ohne Bilder.",
+          "uk": "Завантажує вебсторінку в терміналі – як браузер без зображень.",
+          "tr": "Bir web sayfasını terminalde açar – resimsiz bir tarayıcı gibi."
+        },
+        "ex": "curl http://localhost"
+      },
+      {
+        "cmd": "sudo nginx -t",
+        "abbr": "-t = test",
+        "what": {
+          "de": "Prüft die nginx-Konfiguration und zeigt Datei und Zeile eines Fehlers.",
+          "uk": "Перевіряє налаштування nginx і показує файл та рядок з помилкою.",
+          "tr": "nginx ayarlarını kontrol eder ve hatanın olduğu dosyayı ve satırı gösterir."
+        }
+      },
+      {
+        "cmd": "sudo nano datei",
+        "abbr": "Editor als Admin",
+        "what": {
+          "de": "Systemdateien darf nur der Admin ändern – deshalb `sudo` vor `nano`.",
+          "uk": "Системні файли може змінювати тільки адміністратор – тому `sudo` перед `nano`.",
+          "tr": "Sistem dosyalarını sadece yönetici değiştirebilir – bu yüzden `nano`'dan önce `sudo`."
+        }
+      },
+      {
+        "cmd": "sudo service nginx start",
+        "abbr": "Dienst starten",
+        "what": {
+          "de": "Startet den Dienst. Statt `start` gehen auch `stop`, `restart` und `status`.",
+          "uk": "Запускає службу. Замість `start` можна `stop`, `restart` і `status`.",
+          "tr": "Servisi başlatır. `start` yerine `stop`, `restart` ve `status` de olur."
+        }
+      }
+    ]
+  },
+  "hints": [
+    {
+      "cost": 3,
+      "de": "`sudo nginx -t` prüft die Konfiguration und zeigt dir Datei und Zeile des Fehlers.",
+      "uk": "`sudo nginx -t` перевіряє налаштування і показує файл та рядок з помилкою.",
+      "tr": "`sudo nginx -t` ayarları kontrol eder ve hatanın olduğu dosyayı ve satırı gösterir."
+    },
+    {
+      "cost": 4,
+      "de": "Der Fehler steckt in `/etc/nginx/sites-enabled/marios-pizza` – ein Wort ist falsch geschrieben. Öffnen mit `sudo nano /etc/nginx/sites-enabled/marios-pizza`",
+      "uk": "Помилка у файлі `/etc/nginx/sites-enabled/marios-pizza` – одне слово написане неправильно. Відкрити: `sudo nano /etc/nginx/sites-enabled/marios-pizza`",
+      "tr": "Hata `/etc/nginx/sites-enabled/marios-pizza` dosyasında – bir kelime yanlış yazılmış. Açmak için: `sudo nano /etc/nginx/sites-enabled/marios-pizza`"
+    },
+    {
+      "cost": 3,
+      "de": "Richtig heißt es `listen 80;`. Nach dem Speichern starten mit `sudo service nginx start`",
+      "uk": "Правильно: `listen 80;`. Після збереження запусти: `sudo service nginx start`",
+      "tr": "Doğrusu `listen 80;`. Kaydettikten sonra başlat: `sudo service nginx start`"
+    }
+  ]
+}

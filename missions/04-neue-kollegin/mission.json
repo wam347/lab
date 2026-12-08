@@ -1,45 +1,103 @@
 {
   "points": 15,
   "title": {
-    "de": "Neue Kollegin Lisa",
-    "uk": "Нова колега Ліза",
-    "tr": "Yeni çalışma arkadaşı Lisa"
+    "de": "Neue Kollegin an der Kasse",
+    "uk": "Нова колега на касі",
+    "tr": "Kasada yeni çalışma arkadaşı"
   },
   "story": {
-    "de": "Lisa fängt morgen in der Buchhaltung an. Damit sie arbeiten kann, braucht sie ein eigenes Benutzerkonto auf dem Server.",
-    "uk": "Ліза завтра починає працювати в бухгалтерії. Щоб вона могла працювати, їй потрібен власний обліковий запис на сервері.",
-    "tr": "Lisa yarın muhasebede işe başlıyor. Çalışabilmesi için sunucuda kendi kullanıcı hesabına ihtiyacı var."
+    "de": "Giulia fängt morgen an der Kasse an. Damit sie die Kassenprogramme benutzen kann, braucht sie ein eigenes Benutzerkonto und muss zur Gruppe kasse gehören.",
+    "uk": "Джулія завтра починає працювати на касі. Щоб користуватися касовими програмами, їй потрібен власний обліковий запис і членство в групі kasse.",
+    "tr": "Giulia yarın kasada işe başlıyor. Kasa programlarını kullanabilmesi için kendi kullanıcı hesabına ihtiyacı var ve kasse grubuna üye olmalı."
   },
   "task": {
-    "de": "Lege den Benutzer **lisa** mit Home-Verzeichnis an. Lege die Gruppe **buchhaltung** an und mache lisa zum Mitglied dieser Gruppe.",
-    "uk": "Створи користувача **lisa** з домашньою папкою. Створи групу **buchhaltung** і додай lisa до цієї групи.",
-    "tr": "**lisa** kullanıcısını ev klasörüyle oluştur. **buchhaltung** grubunu oluştur ve lisa'yı bu gruba üye yap."
+    "de": "Lege den Benutzer **giulia** mit Home-Ordner an. Lege die Gruppe **kasse** an und mache giulia zum Mitglied dieser Gruppe.",
+    "uk": "Створи користувача **giulia** з домашньою папкою. Створи групу **kasse** і додай giulia до цієї групи.",
+    "tr": "**giulia** kullanıcısını ev klasörüyle oluştur. **kasse** grubunu oluştur ve giulia'yı bu gruba üye yap."
   },
   "commands": [
     "sudo",
     "useradd -m",
     "groupadd",
     "usermod -aG",
-    "id"
+    "id giulia"
   ],
+  "learn": {
+    "intro": {
+      "de": "Benutzer und Gruppen darf nur der **Administrator** (root) anlegen. Mit `sudo` vor einem Befehl führst du ihn mit Admin-Rechten aus.",
+      "uk": "Користувачів і групи може створювати тільки **адміністратор** (root). Команда `sudo` перед іншою командою виконує її з правами адміністратора.",
+      "tr": "Kullanıcıları ve grupları sadece **yönetici** (root) oluşturabilir. Bir komutun önüne `sudo` yazarsan onu yönetici haklarıyla çalıştırırsın."
+    },
+    "items": [
+      {
+        "cmd": "sudo befehl",
+        "abbr": "superuser do",
+        "what": {
+          "de": "Führt einen Befehl als Administrator aus. Vorsicht: damit kann man auch viel kaputt machen!",
+          "uk": "Виконує команду як адміністратор. Обережно: так можна багато чого зламати!",
+          "tr": "Bir komutu yönetici olarak çalıştırır. Dikkat: bununla çok şey bozulabilir!"
+        }
+      },
+      {
+        "cmd": "useradd -m name",
+        "abbr": "user add, -m = make home",
+        "what": {
+          "de": "Legt einen Benutzer an, `-m` erstellt auch seinen Home-Ordner.",
+          "uk": "Створює користувача, `-m` також створює його домашню папку.",
+          "tr": "Bir kullanıcı oluşturur, `-m` ev klasörünü de oluşturur."
+        },
+        "ex": "sudo useradd -m tobi"
+      },
+      {
+        "cmd": "groupadd name",
+        "abbr": "group add",
+        "what": {
+          "de": "Legt eine neue Gruppe an.",
+          "uk": "Створює нову групу.",
+          "tr": "Yeni bir grup oluşturur."
+        },
+        "ex": "sudo groupadd kueche"
+      },
+      {
+        "cmd": "usermod -aG gruppe name",
+        "abbr": "user modify, -a = append, -G = groups",
+        "what": {
+          "de": "Fügt einen Benutzer zu einer Gruppe hinzu (ohne ihn aus anderen zu entfernen).",
+          "uk": "Додає користувача до групи (не видаляючи з інших).",
+          "tr": "Bir kullanıcıyı bir gruba ekler (diğerlerinden çıkarmadan)."
+        },
+        "ex": "sudo usermod -aG kueche tobi"
+      },
+      {
+        "cmd": "id name",
+        "abbr": "identity",
+        "what": {
+          "de": "Zeigt die Benutzernummer und alle Gruppen eines Benutzers.",
+          "uk": "Показує номер і всі групи користувача.",
+          "tr": "Bir kullanıcının numarasını ve tüm gruplarını gösterir."
+        },
+        "ex": "id tobi"
+      }
+    ]
+  },
   "hints": [
     {
       "cost": 2,
-      "de": "Benutzer und Gruppen darf nur der Administrator anlegen. Schreib `sudo` vor den Befehl.",
-      "uk": "Користувачів і групи може створювати тільки адміністратор. Пиши `sudo` перед командою.",
-      "tr": "Kullanıcı ve grupları sadece yönetici oluşturabilir. Komutun önüne `sudo` yaz."
+      "de": "Ohne `sudo` kommt „Permission denied“. Schreib `sudo` vor den Befehl.",
+      "uk": "Без `sudo` з’являється «Permission denied». Пиши `sudo` перед командою.",
+      "tr": "`sudo` olmadan „Permission denied“ çıkar. Komutun önüne `sudo` yaz."
     },
     {
       "cost": 3,
-      "de": "`sudo useradd -m lisa` legt lisa mit Home-Ordner an. `sudo groupadd buchhaltung` legt die Gruppe an.",
-      "uk": "`sudo useradd -m lisa` створює lisa з домашньою папкою. `sudo groupadd buchhaltung` створює групу.",
-      "tr": "`sudo useradd -m lisa` lisa'yı ev klasörüyle oluşturur. `sudo groupadd buchhaltung` grubu oluşturur."
+      "de": "`sudo useradd -m giulia` und `sudo groupadd kasse`",
+      "uk": "`sudo useradd -m giulia` і `sudo groupadd kasse`",
+      "tr": "`sudo useradd -m giulia` ve `sudo groupadd kasse`"
     },
     {
       "cost": 3,
-      "de": "`sudo usermod -aG buchhaltung lisa` fügt lisa zur Gruppe hinzu. Prüfen mit `id lisa`.",
-      "uk": "`sudo usermod -aG buchhaltung lisa` додає lisa до групи. Перевірити: `id lisa`.",
-      "tr": "`sudo usermod -aG buchhaltung lisa` lisa'yı gruba ekler. Kontrol: `id lisa`."
+      "de": "`sudo usermod -aG kasse giulia` – prüfen mit `id giulia`",
+      "uk": "`sudo usermod -aG kasse giulia` – перевірити: `id giulia`",
+      "tr": "`sudo usermod -aG kasse giulia` – kontrol: `id giulia`"
     }
   ]
 }

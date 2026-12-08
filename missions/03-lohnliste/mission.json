@@ -1,0 +1,74 @@
+{
+  "points": 15,
+  "title": {
+    "de": "Die Lohnliste",
+    "uk": "Список зарплат",
+    "tr": "Maaş listesi"
+  },
+  "story": {
+    "de": "Marios Buchhalterin ist entsetzt: Die Datei mit den Löhnen aller Mitarbeiter darf gerade JEDER auf dem Server lesen und ändern – auch die Pizzaboten!",
+    "uk": "Бухгалтерка Маріо в жаху: файл із зарплатами всіх працівників зараз може читати й змінювати БУДЬ-ХТО на сервері – навіть кур’єри!",
+    "tr": "Mario'nun muhasebecisi dehşet içinde: Tüm çalışanların maaşlarının olduğu dosyayı şu anda sunucudaki HERKES okuyup değiştirebiliyor – kuryeler bile!"
+  },
+  "task": {
+    "de": "Ändere die Rechte von **/home/azubi/buero/loehne.csv**: Nur der Besitzer (azubi) darf lesen und schreiben. Gruppe und Andere dürfen gar nichts. Ziel: **rw-------**",
+    "uk": "Зміни права файлу **/home/azubi/buero/loehne.csv**: тільки власник (azubi) може читати й писати. Група та інші – нічого. Мета: **rw-------**",
+    "tr": "**/home/azubi/buero/loehne.csv** dosyasının izinlerini değiştir: Sadece sahibi (azubi) okuyup yazabilsin. Grup ve diğerleri hiçbir şey yapamasın. Hedef: **rw-------**"
+  },
+  "commands": [
+    "ls -l buero",
+    "chmod"
+  ],
+  "learn": {
+    "intro": {
+      "de": "Jede Datei hat Rechte für drei Gruppen: **Besitzer – Gruppe – Andere**. `ls -l` zeigt sie so an: `-rw-r--r--`",
+      "uk": "Кожен файл має права для трьох груп: **власник – група – інші**. `ls -l` показує їх так: `-rw-r--r--`",
+      "tr": "Her dosyanın üç grup için izni vardır: **sahip – grup – diğerleri**. `ls -l` bunları şöyle gösterir: `-rw-r--r--`"
+    },
+    "items": [
+      {
+        "cmd": "r  w  x",
+        "abbr": "read, write, execute",
+        "what": {
+          "de": "r = lesen (4), w = schreiben (2), x = ausführen (1). Pro Gruppe zählt man zusammen: rw = 4+2 = 6.",
+          "uk": "r = читати (4), w = писати (2), x = виконувати (1). Для кожної групи додаємо: rw = 4+2 = 6.",
+          "tr": "r = okuma (4), w = yazma (2), x = çalıştırma (1). Her grup için toplanır: rw = 4+2 = 6."
+        }
+      },
+      {
+        "cmd": "ls -l",
+        "abbr": "-l = long",
+        "what": {
+          "de": "Zeigt die Rechte. Beispiel `-rw-r-----`: Besitzer rw, Gruppe r, Andere nichts.",
+          "uk": "Показує права. Приклад `-rw-r-----`: власник rw, група r, інші нічого.",
+          "tr": "İzinleri gösterir. Örnek `-rw-r-----`: sahip rw, grup r, diğerleri hiçbir şey."
+        },
+        "ex": "ls -l buero"
+      },
+      {
+        "cmd": "chmod 640 datei",
+        "abbr": "change mode",
+        "what": {
+          "de": "Setzt die Rechte mit drei Ziffern: Besitzer – Gruppe – Andere. 640 = rw- r-- ---",
+          "uk": "Встановлює права трьома цифрами: власник – група – інші. 640 = rw- r-- ---",
+          "tr": "İzinleri üç rakamla ayarlar: sahip – grup – diğerleri. 640 = rw- r-- ---"
+        },
+        "ex": "chmod 640 notiz.txt"
+      }
+    ]
+  },
+  "hints": [
+    {
+      "cost": 3,
+      "de": "Mit `ls -l buero` siehst du die Rechte. Gerade steht dort `rw-rw-rw-` – also Besitzer, Gruppe und Andere.",
+      "uk": "Командою `ls -l buero` побачиш права. Зараз там `rw-rw-rw-` – тобто власник, група та інші.",
+      "tr": "`ls -l buero` ile izinleri görürsün. Şu anda orada `rw-rw-rw-` yazıyor – yani sahip, grup ve diğerleri."
+    },
+    {
+      "cost": 5,
+      "de": "Besitzer rw = 6, Gruppe = 0, Andere = 0 → `chmod 600 buero/loehne.csv`",
+      "uk": "Власник rw = 6, група = 0, інші = 0 → `chmod 600 buero/loehne.csv`",
+      "tr": "Sahip rw = 6, grup = 0, diğerleri = 0 → `chmod 600 buero/loehne.csv`"
+    }
+  ]
+}
