@@ -1,0 +1,91 @@
+{
+  "block": 9,
+  "points": 40,
+  "title": {
+    "de": "Challenge: Der Eindringling",
+    "uk": "Челендж: Зловмисник",
+    "tr": "Görev: Davetsiz misafir"
+  },
+  "story": {
+    "de": "Erinnerst du dich an die Angriffe aus dem Protokoll (Mission 9.4)? Ganz unten steht: Einmal hat es geklappt! Seitdem läuft auf deinem Server etwas, das da nicht hingehört. Und in **~/downloads** liegen zwei Kassen-Updates – nur eins ist echt.",
+    "uk": "Пам’ятаєш атаки з журналу (місія 9.4)? У самому низу написано: одного разу вдалося! Відтоді на твоєму сервері працює щось, чого там не має бути. А в **~/downloads** лежать два оновлення каси – лише одне справжнє.",
+    "tr": "Kayıttaki saldırıları hatırlıyor musun (görev 9.4)? En altta yazıyor: Bir kez başarılı olmuş! O zamandan beri sunucunda olmaması gereken bir şey çalışıyor. Ve **~/downloads** içinde iki kasa güncellemesi var – sadece biri gerçek."
+  },
+  "task": {
+    "de": "Ohne Anleitung:\n• Finde den verdächtigen Prozess und beende ihn\n• Finde heraus, wie er sich bei jedem Login neu startet (Autostart), und entferne diesen Eintrag\n• Lösche das versteckte Programm des Eindringlings\n• Prüfe die beiden Updates mit der Prüfsumme in **~/downloads/SHA256SUMS**. Verschiebe das gefälschte nach **~/quarantaene** und entziehe ihm alle Rechte\n• Schreibe in **~/vorfall.txt** die IP-Adresse des Angreifers und die Uhrzeit des erfolgreichen Logins",
+    "uk": "Без інструкції:\n• Знайди підозрілий процес і заверши його\n• З’ясуй, як він перезапускається при кожному вході (автозапуск), і видали цей запис\n• Видали приховану програму зловмисника\n• Перевір обидва оновлення за контрольною сумою в **~/downloads/SHA256SUMS**. Перенеси підроблене в **~/quarantaene** і забери в нього всі права\n• Запиши в **~/vorfall.txt** IP-адресу нападника і час успішного входу",
+    "tr": "Talimatsız:\n• Şüpheli süreci bul ve sonlandır\n• Her girişte nasıl yeniden başladığını (otomatik başlatma) bul ve bu kaydı sil\n• Davetsiz misafirin gizli programını sil\n• İki güncellemeyi **~/downloads/SHA256SUMS** içindeki sağlama toplamıyla kontrol et. Sahte olanı **~/quarantaene** klasörüne taşı ve tüm izinlerini kaldır\n• **~/vorfall.txt** dosyasına saldırganın IP adresini ve başarılı girişin saatini yaz"
+  },
+  "commands": [
+    "ps aux",
+    "top",
+    "kill",
+    "cat ~/.bashrc",
+    "nano ~/.bashrc",
+    "ls -la /tmp",
+    "rm -r",
+    "sha256sum",
+    "chmod 000",
+    "sudo tail /var/log/pizza/server.log"
+  ],
+  "learn": {
+    "intro": {
+      "de": "Warnsignale für Schadsoftware: **unbekannte Prozesse** mit seltsamen Namen, Programme in **versteckten Ordnern** (Punkt am Anfang), **hohe Auslastung** ohne Grund und **neue Autostart-Einträge**. Unter Linux startet alles, was in **~/.bashrc** steht, bei jedem Öffnen der Shell.",
+      "uk": "Ознаки шкідливого ПЗ: **невідомі процеси** з дивними назвами, програми в **прихованих папках** (крапка на початку), **високе навантаження** без причини і **нові записи автозапуску**. У Linux усе, що є в **~/.bashrc**, запускається при кожному відкритті оболонки.",
+      "tr": "Kötü amaçlı yazılım işaretleri: tuhaf adlı **bilinmeyen süreçler**, **gizli klasörlerdeki** programlar (başında nokta), sebepsiz **yüksek yük** ve **yeni otomatik başlatma kayıtları**. Linux’ta **~/.bashrc** içindeki her şey kabuk her açıldığında başlar."
+    },
+    "items": [
+      {
+        "cmd": "ps aux --sort=-%cpu",
+        "abbr": "sort by CPU",
+        "what": {
+          "de": "Prozesse nach CPU-Last sortiert – Verdächtige stehen oben.",
+          "uk": "Процеси, відсортовані за навантаженням CPU – підозрілі вгорі.",
+          "tr": "CPU yüküne göre sıralı süreçler – şüpheliler üstte."
+        }
+      },
+      {
+        "cmd": "~/.bashrc",
+        "abbr": "bash run commands",
+        "what": {
+          "de": "Wird bei jedem Shell-Start ausgeführt – ein beliebter Platz für Autostart.",
+          "uk": "Виконується при кожному запуску оболонки – популярне місце для автозапуску.",
+          "tr": "Her kabuk başlangıcında çalışır – otomatik başlatma için popüler bir yer."
+        }
+      },
+      {
+        "cmd": "sha256sum datei",
+        "abbr": "checksum",
+        "what": {
+          "de": "Berechnet den Fingerabdruck einer Datei. Stimmt er mit dem des Herstellers überein, ist die Datei echt.",
+          "uk": "Обчислює відбиток файлу. Якщо він збігається з відбитком виробника, файл справжній.",
+          "tr": "Bir dosyanın parmak izini hesaplar. Üreticininkiyle aynıysa dosya gerçektir."
+        },
+        "ex": "sha256sum ~/downloads/*.sh"
+      },
+      {
+        "cmd": "Quarantäne",
+        "abbr": "",
+        "what": {
+          "de": "Verdächtige Dateien nicht öffnen oder ausführen: isolieren, Rechte entziehen (chmod 000), der IT melden.",
+          "uk": "Підозрілі файли не відкривати й не запускати: ізолювати, забрати права (chmod 000), повідомити IT.",
+          "tr": "Şüpheli dosyaları açma veya çalıştırma: yalıt, izinleri kaldır (chmod 000), BT’ye bildir."
+        }
+      }
+    ]
+  },
+  "hints": [
+    {
+      "cost": 4,
+      "de": "Der Prozess läuft aus einem versteckten Ordner in /tmp. Schau mit cat ~/.bashrc ganz ans Ende.",
+      "uk": "Процес запускається з прихованої папки в /tmp. Подивись у самий кінець через cat ~/.bashrc.",
+      "tr": "Süreç /tmp içindeki gizli bir klasörden çalışıyor. cat ~/.bashrc ile en sona bak."
+    },
+    {
+      "cost": 4,
+      "de": "sha256sum ~/downloads/*.sh und mit cat ~/downloads/SHA256SUMS vergleichen. Die IP steht in der letzten Zeile von server.log.",
+      "uk": "sha256sum ~/downloads/*.sh і порівняй з cat ~/downloads/SHA256SUMS. IP – в останньому рядку server.log.",
+      "tr": "sha256sum ~/downloads/*.sh ve cat ~/downloads/SHA256SUMS ile karşılaştır. IP server.log son satırında."
+    }
+  ]
+}

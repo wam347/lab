@@ -1,0 +1,102 @@
+{
+  "block": 1,
+  "points": 15,
+  "title": {
+    "de": "Was will mir die Shell sagen?",
+    "uk": "Що мені каже оболонка?",
+    "tr": "Kabuk bana ne söylüyor?"
+  },
+  "story": {
+    "de": "Rosa tippt drei Befehle und bekommt drei rote Fehlermeldungen. Sie ist verzweifelt. Dabei verraten Fehlermeldungen meistens genau, was schiefgelaufen ist!",
+    "uk": "Роза вводить три команди й отримує три повідомлення про помилку. Вона у відчаї. Але повідомлення про помилки зазвичай точно кажуть, що пішло не так!",
+    "tr": "Rosa üç komut yazıyor ve üç hata mesajı alıyor. Çaresiz. Oysa hata mesajları çoğunlukla neyin yanlış gittiğini tam olarak söyler!"
+  },
+  "task": {
+    "de": "Tippe Rosas Befehle nach, lies die Meldungen und ordne die Ursache zu.",
+    "uk": "Повтори команди Рози, прочитай повідомлення і визнач причину.",
+    "tr": "Rosa’nın komutlarını yaz, mesajları oku ve nedeni bul."
+  },
+  "commands": [
+    "lss",
+    "cat rezepte/hawaii.txt",
+    "cat /etc/shadow"
+  ],
+  "learn": {
+    "intro": {
+      "de": "Fast jede Fehlermeldung gehört zu einer von drei Ursachen: **Tippfehler im Befehl**, **falscher Pfad** oder **fehlende Rechte**. Englische Meldung lesen → Ursache erkennen → Befehl korrigieren.",
+      "uk": "Майже кожне повідомлення про помилку має одну з трьох причин: **помилка в команді**, **неправильний шлях** або **немає прав**. Прочитай англійське повідомлення → знайди причину → виправ команду.",
+      "tr": "Neredeyse her hata mesajı üç nedenden birine aittir: **komutta yazım hatası**, **yanlış yol** veya **eksik izin**. İngilizce mesajı oku → nedeni bul → komutu düzelt."
+    },
+    "items": [
+      {
+        "cmd": "command not found",
+        "abbr": "Befehl nicht gefunden",
+        "what": {
+          "de": "Den Befehl gibt es nicht – meist ein Tippfehler.",
+          "uk": "Такої команди немає – зазвичай описка.",
+          "tr": "Böyle bir komut yok – genelde yazım hatası."
+        }
+      },
+      {
+        "cmd": "No such file or directory",
+        "abbr": "Datei/Ordner nicht vorhanden",
+        "what": {
+          "de": "Pfad oder Name falsch – mit ls nachschauen, Tab-Taste nutzen.",
+          "uk": "Неправильний шлях або назва – перевір через ls, користуйся Tab.",
+          "tr": "Yol veya ad yanlış – ls ile bak, Tab tuşunu kullan."
+        }
+      },
+      {
+        "cmd": "Permission denied",
+        "abbr": "Zugriff verweigert",
+        "what": {
+          "de": "Dir fehlen die Rechte – ist das wirklich deine Datei? Sonst sudo.",
+          "uk": "Бракує прав – це справді твій файл? Інакше sudo.",
+          "tr": "İznin yok – gerçekten senin dosyan mı? Değilse sudo."
+        }
+      }
+    ]
+  },
+  "steps": [
+    {
+      "input": true,
+      "text": {
+        "de": "Tippe `lss`. **Welche Meldung erscheint?**",
+        "uk": "Введи `lss`. **Яке повідомлення з’являється?**",
+        "tr": "`lss` yaz. **Hangi mesaj çıkıyor?**"
+      }
+    },
+    {
+      "input": true,
+      "text": {
+        "de": "Tippe `cat rezepte/hawaii.txt`. **Welche Meldung erscheint?**",
+        "uk": "Введи `cat rezepte/hawaii.txt`. **Яке повідомлення з’являється?**",
+        "tr": "`cat rezepte/hawaii.txt` yaz. **Hangi mesaj çıkıyor?**"
+      }
+    },
+    {
+      "input": true,
+      "text": {
+        "de": "Tippe `cat /etc/shadow`. **Welche Meldung erscheint?**",
+        "uk": "Введи `cat /etc/shadow`. **Яке повідомлення з’являється?**",
+        "tr": "`cat /etc/shadow` yaz. **Hangi mesaj çıkıyor?**"
+      }
+    },
+    {
+      "input": true,
+      "text": {
+        "de": "Zu welcher Meldung passt die Ursache **„falscher Pfad“**? a) command not found  b) No such file or directory  c) Permission denied",
+        "uk": "Якому повідомленню відповідає причина **«неправильний шлях»**? a) command not found  b) No such file or directory  c) Permission denied",
+        "tr": "**„Yanlış yol“** nedeni hangi mesaja uyar? a) command not found  b) No such file or directory  c) Permission denied"
+      }
+    }
+  ],
+  "hints": [
+    {
+      "cost": 1,
+      "de": "Es reicht, die englische Meldung abzuschreiben.",
+      "uk": "Достатньо переписати англійське повідомлення.",
+      "tr": "İngilizce mesajı yazman yeterli."
+    }
+  ]
+}

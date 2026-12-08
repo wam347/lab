@@ -8,7 +8,7 @@ ENV DEBIAN_FRONTEND=noninteractive LANG=C.UTF-8 LC_ALL=C.UTF-8
 RUN sed -i '/path-exclude.*\/usr\/share\/man/d' /etc/dpkg/dpkg.cfg.d/* \
  && apt-get update \
  && apt-get install -y --no-install-recommends \
-      nginx curl sudo nano less procps iproute2 iputils-ping bind9-dnsutils dnsmasq-base file tree bash-completion ca-certificates man-db manpages \
+      nginx curl sudo nano less procps iproute2 iputils-ping bind9-dnsutils dnsmasq-base acl htop file tree bash-completion ca-certificates man-db manpages \
  && apt-get install -y --no-install-recommends --reinstall coreutils findutils grep sed tar gzip passwd \
  && (mandb -q || true) \
  && rm -rf /var/lib/apt/lists/* \

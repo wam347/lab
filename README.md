@@ -80,9 +80,12 @@ Die Missionen sind nach den Blöcken des Linux-Kurses gegliedert (Namen in `miss
 |---|---|---|---|
 | 1.1 | Orientieren | Terminal-Führerschein (geführt) | `pwd`, `ls`, `cd`, `cat`, `mkdir` |
 | 1.2 | Orientieren | Wege durch den Server (geführt) | absolute und relative Pfade, `..`, `~` |
+| 1.3 | Orientieren | Was will mir die Shell sagen? | `command not found`, `No such file`, `Permission denied` |
 | 2.1 | Dateien und Ordner | Die erste Bestellung | `echo >`, `nano`, `cat` |
 | 2.2 | Dateien und Ordner | Ordnung schaffen | `mkdir`, `mv`, `rm`, Platzhalter `*` |
 | 2.3 | Dateien und Ordner | Das geheime Rezept | versteckte Dateien, `ls -a` |
+| 2.4 | Dateien und Ordner | Rundgang durchs System | `/etc`, `/usr/bin`, `/var/log`, `/boot`, `which` |
+| 2.5 | Dateien und Ordner | Wo ist der Speicher? | `lsblk`, `df -hT`, Einhängepunkte |
 | 3.1 | Hilfe finden | Das Handbuch (geführt) | `--help`, `man`, `apropos`, `which`, `mkdir -p` |
 | 4.1 | Texte auswerten | Der Kassenbericht (geführt) | `head`, `tail`, `wc`, `grep`, `cut`, `sort`, `uniq`, Pipes |
 | 4.2 | Texte auswerten | Fehler sammeln | Umleitung `>` und `2>` |
@@ -90,10 +93,12 @@ Die Missionen sind nach den Blöcken des Linux-Kurses gegliedert (Namen in `miss
 | 5.1 | Benutzer und Gruppen | Wer bin ich? (geführt) | `id`, /etc/passwd, /etc/shadow, `sudo` |
 | 5.2 | Benutzer und Gruppen | Neue Kollegin an der Kasse | `useradd`, `groupadd`, `usermod -aG` |
 | 5.3 | Benutzer und Gruppen | Personalwechsel | `userdel -r`, `useradd -m -s -c`, `passwd` |
+| 5.4 | Benutzer und Gruppen | Umbenennen und wechseln | `usermod -l`, `usermod -d -m`, `gpasswd -d`, `su -` |
 | 6.1 | Rechte und Besitz | Rechte lesen (geführt) | `ls -l` lesen, Zahlen, `chmod o-rx` |
 | 6.2 | Rechte und Besitz | Die Lohnliste | `chmod 600` |
 | 6.3 | Rechte und Besitz | Das Kassenskript | Ausführungsrecht `x`, `./programm` |
 | 6.4 | Rechte und Besitz | Challenge: Neue Abteilungen | Gruppen, Benutzer, `chown`, Sticky Bit (wie Challenge A) |
+| 6.5 | Rechte und Besitz | Challenge: Die Firmenordner | Gruppenordner, nur-lesen, Funktionstest, `setfacl` |
 | 7.1 | Skripte | Das erste Skript | Shebang, `nano`, `chmod u+x`, `./` |
 | 7.2 | Skripte | Der Bestellzettel | Variablen, Anführungszeichen, `$1` `$2` |
 | 7.3 | Skripte | Ist noch genug da? | `$?`, `if [ -f … ]` |
@@ -105,6 +110,9 @@ Die Missionen sind nach den Blöcken des Linux-Kurses gegliedert (Namen in `miss
 | 9.2 | System und Dienste | Der heiße Ofen | `&`, `jobs`, `ps aux`, `top`, `kill` |
 | 9.3 | System und Dienste | Der Systemcheck | `lscpu`, `free -h`, `df -h`, `uname -r` |
 | 9.4 | System und Dienste | Das Protokoll | `sudo tail`, `grep -c`, `sort`, `uniq -c` |
+| 9.5 | System und Dienste | Der sture Drucker | `kill` vs. `kill -9` |
+| 9.6 | System und Dienste | Die Platte ist voll! | `du -sh`, `sort -h`, `truncate`, Swap |
+| 9.7 | System und Dienste | Challenge: Der Eindringling | verdächtige Prozesse, Autostart in `.bashrc`, `sha256sum`, Quarantäne |
 | 10.1 | Netzwerk | Mein Platz im Netz | `ip a`, `ip r`, `/etc/resolv.conf` |
 | 10.2 | Netzwerk | Kein Internet! | `ping -c`, Fehlersuche von innen nach außen, `/etc/hosts` |
 | 10.3 | Netzwerk | Wer ist shop? | `dig`, MX, NXDOMAIN |

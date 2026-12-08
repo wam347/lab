@@ -1,0 +1,95 @@
+{
+  "block": 9,
+  "points": 15,
+  "title": {
+    "de": "Der sture Drucker",
+    "uk": "Упертий принтер",
+    "tr": "İnatçı yazıcı"
+  },
+  "story": {
+    "de": "Das Programm **drucker.sh** hängt sich ständig auf und reagiert auf nichts mehr. Ein normales `kill` ignoriert es einfach. Zeit für den Notausschalter!",
+    "uk": "Програма **drucker.sh** постійно зависає і ні на що не реагує. Звичайний `kill` вона просто ігнорує. Час для аварійного вимикача!",
+    "tr": "**drucker.sh** programı sürekli takılıyor ve hiçbir şeye tepki vermiyor. Normal bir `kill` komutunu görmezden geliyor. Acil kapatma zamanı!"
+  },
+  "task": {
+    "de": "Starte den Drucker, versuche ihn normal zu beenden und erzwinge es dann mit `kill -9`.",
+    "uk": "Запусти принтер, спробуй завершити його звичайно, а потім примусово через `kill -9`.",
+    "tr": "Yazıcıyı başlat, normal şekilde kapatmayı dene, sonra `kill -9` ile zorla."
+  },
+  "commands": [
+    "./drucker.sh &",
+    "ps aux | grep drucker",
+    "kill PID",
+    "kill -9 PID"
+  ],
+  "learn": {
+    "intro": {
+      "de": "Ein **Programm** ist eine Datei auf der Platte. Ein **Prozess** ist das Programm, während es im Arbeitsspeicher läuft. `kill PID` bittet einen Prozess höflich, sich zu beenden (Signal TERM) – das kann er ignorieren. `kill -9 PID` (Signal KILL) beendet ihn sofort. Nicht gespeicherte Daten sind dann weg!",
+      "uk": "**Програма** – це файл на диску. **Процес** – це програма, поки вона працює в оперативній пам’яті. `kill PID` ввічливо просить процес завершитися (сигнал TERM) – він може це ігнорувати. `kill -9 PID` (сигнал KILL) завершує його одразу. Незбережені дані тоді втрачено!",
+      "tr": "**Program** diskteki bir dosyadır. **Süreç**, programın bellekte çalışırken hâlidir. `kill PID` sürece kibarca kapanmasını söyler (TERM sinyali) – bunu görmezden gelebilir. `kill -9 PID` (KILL sinyali) onu hemen bitirir. Kaydedilmemiş veriler o zaman gider!"
+    },
+    "items": [
+      {
+        "cmd": "kill PID",
+        "abbr": "TERM (15)",
+        "what": {
+          "de": "Höflich beenden – das Programm kann noch aufräumen.",
+          "uk": "Ввічливо завершити – програма ще може прибрати за собою.",
+          "tr": "Kibarca bitir – program hâlâ toparlanabilir."
+        }
+      },
+      {
+        "cmd": "kill -9 PID",
+        "abbr": "KILL (9)",
+        "what": {
+          "de": "Sofort beenden – nur, wenn nichts anderes hilft.",
+          "uk": "Завершити одразу – лише якщо ніщо інше не допомагає.",
+          "tr": "Hemen bitir – sadece başka hiçbir şey işe yaramazsa."
+        }
+      },
+      {
+        "cmd": "Systemprozesse",
+        "abbr": "PID 1 …",
+        "what": {
+          "de": "Prozesse von root nie einfach beenden – das System kann abstürzen.",
+          "uk": "Процеси root ніколи просто так не завершуй – система може впасти.",
+          "tr": "root süreçlerini asla öylece bitirme – sistem çökebilir."
+        }
+      }
+    ]
+  },
+  "steps": [
+    {
+      "input": false,
+      "text": {
+        "de": "Starte den Drucker im Hintergrund: `./drucker.sh &`",
+        "uk": "Запусти принтер у фоні: `./drucker.sh &`",
+        "tr": "Yazıcıyı arka planda başlat: `./drucker.sh &`"
+      }
+    },
+    {
+      "input": true,
+      "text": {
+        "de": "Beende ihn mit `kill PID` und schau mit `ps aux | grep drucker` nach. **Läuft er noch?** (ja/nein)",
+        "uk": "Заверши його через `kill PID` і перевір через `ps aux | grep drucker`. **Він ще працює?** (так/ні)",
+        "tr": "`kill PID` ile kapat ve `ps aux | grep drucker` ile bak. **Hâlâ çalışıyor mu?** (evet/hayır)"
+      }
+    },
+    {
+      "input": false,
+      "text": {
+        "de": "Erzwinge das Ende mit `kill -9 PID`.",
+        "uk": "Примусово заверши через `kill -9 PID`.",
+        "tr": "`kill -9 PID` ile zorla bitir."
+      }
+    }
+  ],
+  "hints": [
+    {
+      "cost": 2,
+      "de": "Die PID steht bei ps aux in der zweiten Spalte – oder nach dem Start hinter [1].",
+      "uk": "PID – у другому стовпці ps aux або після запуску за [1].",
+      "tr": "PID, ps aux ikinci sütununda – ya da başlatınca [1] işaretinin arkasında."
+    }
+  ]
+}

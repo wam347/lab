@@ -1,0 +1,149 @@
+{
+  "block": 2,
+  "points": 20,
+  "title": {
+    "de": "Rundgang durchs System",
+    "uk": "Екскурсія системою",
+    "tr": "Sistem turu"
+  },
+  "story": {
+    "de": "Ein Kollege hat auf seinem Rechner „einfach ein paar Ordner gelöscht“ – seitdem geht nichts mehr. Damit dir das nie passiert, lernst du die wichtigsten Systemordner von Linux kennen.",
+    "uk": "Колега на своєму комп’ютері «просто видалив кілька папок» – відтоді нічого не працює. Щоб із тобою такого не сталося, ти вивчиш найважливіші системні папки Linux.",
+    "tr": "Bir meslektaş bilgisayarında „sadece birkaç klasör sildi“ – o zamandan beri hiçbir şey çalışmıyor. Bu senin başına gelmesin diye Linux’un en önemli sistem klasörlerini öğreniyorsun."
+  },
+  "task": {
+    "de": "Erkunde mit `ls /`, `ls /etc` und `which` die Systemordner und beantworte die Fragen.",
+    "uk": "Досліди системні папки через `ls /`, `ls /etc` і `which` та дай відповіді на питання.",
+    "tr": "`ls /`, `ls /etc` ve `which` ile sistem klasörlerini keşfet ve soruları yanıtla."
+  },
+  "commands": [
+    "ls /",
+    "ls /etc",
+    "which ls",
+    "ls /var/log",
+    "ls /boot"
+  ],
+  "learn": {
+    "intro": {
+      "de": "Linux hat **keine Laufwerksbuchstaben**. Alles hängt in einem Baum unter **/** (Wurzel, root). Jeder Systemordner hat eine feste Aufgabe – und gehört root.",
+      "uk": "У Linux **немає літер дисків**. Усе висить в одному дереві під **/** (корінь, root). Кожна системна папка має своє завдання – і належить root.",
+      "tr": "Linux’ta **sürücü harfleri yoktur**. Her şey **/** (kök, root) altında tek bir ağaçtadır. Her sistem klasörünün belirli bir görevi vardır – ve root’a aittir."
+    },
+    "items": [
+      {
+        "cmd": "/etc",
+        "abbr": "et cetera",
+        "what": {
+          "de": "Konfigurationsdateien (Einstellungen) des Systems und der Dienste.",
+          "uk": "Файли конфігурації системи та служб.",
+          "tr": "Sistemin ve servislerin yapılandırma dosyaları."
+        }
+      },
+      {
+        "cmd": "/bin  /usr/bin",
+        "abbr": "binaries",
+        "what": {
+          "de": "Programme für alle Benutzer (ls, cp, nano …).",
+          "uk": "Програми для всіх користувачів (ls, cp, nano …).",
+          "tr": "Tüm kullanıcılar için programlar (ls, cp, nano …)."
+        }
+      },
+      {
+        "cmd": "/sbin  /usr/sbin",
+        "abbr": "system binaries",
+        "what": {
+          "de": "Programme für den Admin (useradd, nginx …).",
+          "uk": "Програми для адміністратора (useradd, nginx …).",
+          "tr": "Yönetici için programlar (useradd, nginx …)."
+        }
+      },
+      {
+        "cmd": "/var  /var/log",
+        "abbr": "variable",
+        "what": {
+          "de": "Daten, die sich ständig ändern – vor allem Logs.",
+          "uk": "Дані, що постійно змінюються – передусім журнали.",
+          "tr": "Sürekli değişen veriler – özellikle kayıtlar."
+        }
+      },
+      {
+        "cmd": "/home  /root",
+        "abbr": "home",
+        "what": {
+          "de": "Persönliche Ordner der Benutzer – /root gehört dem Admin.",
+          "uk": "Особисті папки користувачів – /root належить адміну.",
+          "tr": "Kullanıcıların kişisel klasörleri – /root yöneticinindir."
+        }
+      },
+      {
+        "cmd": "/boot  /dev  /tmp",
+        "abbr": "boot, devices, temporary",
+        "what": {
+          "de": "Systemstart (Kernel) · Geräte (Festplatten, USB) · temporäre Dateien.",
+          "uk": "Запуск системи (ядро) · пристрої (диски, USB) · тимчасові файли.",
+          "tr": "Sistem başlangıcı (çekirdek) · cihazlar (disk, USB) · geçici dosyalar."
+        }
+      },
+      {
+        "cmd": "which befehl",
+        "abbr": "which",
+        "what": {
+          "de": "Zeigt, wo ein Programm liegt.",
+          "uk": "Показує, де лежить програма.",
+          "tr": "Bir programın nerede olduğunu gösterir."
+        },
+        "ex": "which nano"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "input": true,
+      "text": {
+        "de": "Tippe `ls /etc`. **In welchem Ordner liegt die Konfiguration des Webservers nginx?** (ganzer Pfad)",
+        "uk": "Введи `ls /etc`. **У якій папці лежить конфігурація вебсервера nginx?** (повний шлях)",
+        "tr": "`ls /etc` yaz. **nginx web sunucusunun yapılandırması hangi klasörde?** (tam yol)"
+      }
+    },
+    {
+      "input": true,
+      "text": {
+        "de": "**Wo liegt das Programm `cp`?** (`which cp`)",
+        "uk": "**Де лежить програма `cp`?** (`which cp`)",
+        "tr": "**`cp` programı nerede?** (`which cp`)"
+      }
+    },
+    {
+      "input": true,
+      "text": {
+        "de": "**In welchem Ordner sammelt Linux die Protokolle (Logs)?**",
+        "uk": "**У якій папці Linux збирає журнали (логи)?**",
+        "tr": "**Linux kayıtları (log) hangi klasörde topluyor?**"
+      }
+    },
+    {
+      "input": true,
+      "text": {
+        "de": "**Welcher Ordner enthält die Dateien für den Systemstart (Kernel, Bootloader)?**",
+        "uk": "**Яка папка містить файли для запуску системи (ядро, завантажувач)?**",
+        "tr": "**Sistem başlangıcı dosyalarını (çekirdek, önyükleyici) hangi klasör içeriyor?**"
+      }
+    },
+    {
+      "input": true,
+      "text": {
+        "de": "Versuche als azubi: `echo test > /etc/hostname`. **Welche Meldung schützt die Systemdatei?**",
+        "uk": "Спробуй як azubi: `echo test > /etc/hostname`. **Яке повідомлення захищає системний файл?**",
+        "tr": "azubi olarak dene: `echo test > /etc/hostname`. **Hangi mesaj sistem dosyasını koruyor?**"
+      }
+    }
+  ],
+  "hints": [
+    {
+      "cost": 2,
+      "de": "Konfiguration → /etc, Programme → /usr/bin, Logs → /var/log, Start → /boot",
+      "uk": "Конфігурація → /etc, програми → /usr/bin, журнали → /var/log, запуск → /boot",
+      "tr": "Yapılandırma → /etc, programlar → /usr/bin, kayıtlar → /var/log, başlangıç → /boot"
+    }
+  ]
+}

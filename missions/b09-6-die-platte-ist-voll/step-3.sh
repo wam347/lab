@@ -1,0 +1,3 @@
+s=0; [ -f /var/log/pizza/debug.log ] && s=$(stat -c %s /var/log/pizza/debug.log)
+[ $s -lt 1048576 ] && { echo "Platz geschafft! Jetzt kann der Server wieder atmen. Die Ursache (der Sensor) muss trotzdem repariert werden.|Місце звільнено! Тепер сервер знову може дихати. Причину (датчик) все одно треба полагодити.|Yer açıldı! Sunucu yeniden nefes alabiliyor. Asıl neden (sensör) yine de onarılmalı."; exit 0; }
+echo "debug.log ist noch groß. Komprimieren (gzip) oder leeren (truncate -s 0) – mit sudo.|debug.log ще великий. Стисни (gzip) або очисти (truncate -s 0) – з sudo.|debug.log hâlâ büyük. Sıkıştır (gzip) veya boşalt (truncate -s 0) – sudo ile."; exit 1

@@ -1,0 +1,114 @@
+{
+  "block": 6,
+  "points": 40,
+  "title": {
+    "de": "Challenge: Die Firmenordner",
+    "uk": "Челендж: Папки фірми",
+    "tr": "Görev: Şirket klasörleri"
+  },
+  "story": {
+    "de": "Marios Pizza bekommt ein Büro, ein Lager und Azubis. Jede Gruppe braucht ihren eigenen Ordner unter **/firma** – und niemand darf bei den anderen herumschnüffeln.",
+    "uk": "Marios Pizza отримує офіс, склад і учнів. Кожній групі потрібна своя папка в **/firma** – і ніхто не має нишпорити в чужих.",
+    "tr": "Marios Pizza’ya bir ofis, bir depo ve stajyerler geliyor. Her grubun **/firma** altında kendi klasörü olmalı – ve kimse başkalarının klasörüne bakmamalı."
+  },
+  "task": {
+    "de": "Ohne Anleitung:\n• Gruppen **buero**, **lager**, **azubis**\n• Benutzer **anna** (buero), **ben** (lager), **tom** (azubis) – mit Home-Ordner\n• Ordner **/firma/buero**, **/firma/lager**, **/firma/azubis** – Besitzer root, Gruppe wie der Ordner\n• Büro und Lager: Gruppe darf lesen und schreiben\n• Azubis: Gruppe darf **nur lesen**\n• Fremde Gruppen und Andere: **kein Zugriff**\n• Zusatz: Benutzer **chef** darf alle drei Ordner lesen, aber nur im Büro schreiben",
+    "uk": "Без інструкції:\n• Групи **buero**, **lager**, **azubis**\n• Користувачі **anna** (buero), **ben** (lager), **tom** (azubis) – з домашньою папкою\n• Папки **/firma/buero**, **/firma/lager**, **/firma/azubis** – власник root, група як папка\n• Офіс і склад: група може читати й писати\n• Учні: група може **лише читати**\n• Чужі групи та інші: **жодного доступу**\n• Додатково: користувач **chef** може читати всі три папки, але писати лише в офісі",
+    "tr": "Talimatsız:\n• **buero**, **lager**, **azubis** grupları\n• **anna** (buero), **ben** (lager), **tom** (azubis) kullanıcıları – ev klasörüyle\n• **/firma/buero**, **/firma/lager**, **/firma/azubis** klasörleri – sahip root, grup klasörle aynı\n• Ofis ve depo: grup okuyup yazabilir\n• Stajyerler: grup **sadece okuyabilir**\n• Diğer gruplar ve diğerleri: **erişim yok**\n• Ek: **chef** kullanıcısı üç klasörün hepsini okuyabilir ama sadece ofiste yazabilir"
+  },
+  "commands": [
+    "groupadd",
+    "useradd -m -G",
+    "mkdir -p /firma/…",
+    "chown root:gruppe",
+    "chmod 770 / 750",
+    "sudo -u anna touch …",
+    "setfacl -m u:chef:rx",
+    "getfacl"
+  ],
+  "learn": {
+    "intro": {
+      "de": "So gehen Profis vor: **Szenario verstehen → Benutzer und Gruppen → Rechte → testen.** Testen heißt: als jeder Benutzer ausprobieren, ob Erlaubtes klappt und Verbotenes blockiert wird.",
+      "uk": "Так роблять професіонали: **зрозуміти сценарій → користувачі та групи → права → перевірити.** Перевірити – значить спробувати від імені кожного користувача, чи працює дозволене і чи блокується заборонене.",
+      "tr": "Profesyoneller şöyle yapar: **Senaryoyu anla → kullanıcılar ve gruplar → izinler → test et.** Test etmek: her kullanıcı olarak izin verilenin çalıştığını ve yasak olanın engellendiğini denemek."
+    },
+    "items": [
+      {
+        "cmd": "sudo -u anna touch /firma/buero/test",
+        "abbr": "do as user",
+        "what": {
+          "de": "Führt einen Befehl als anna aus – perfekt zum Testen.",
+          "uk": "Виконує команду від імені anna – ідеально для перевірки.",
+          "tr": "Bir komutu anna olarak çalıştırır – test için ideal."
+        }
+      },
+      {
+        "cmd": "chmod 770 / 750",
+        "abbr": "",
+        "what": {
+          "de": "770: Gruppe liest und schreibt · 750: Gruppe liest nur · letzte 0: Andere nichts.",
+          "uk": "770: група читає й пише · 750: група лише читає · остання 0: інші нічого.",
+          "tr": "770: grup okur ve yazar · 750: grup sadece okur · son 0: diğerleri hiçbir şey."
+        }
+      },
+      {
+        "cmd": "setfacl -m u:chef:rx ordner",
+        "abbr": "set file access control list",
+        "what": {
+          "de": "Gibt einer einzelnen Person zusätzliche Rechte – ohne die Gruppe zu ändern.",
+          "uk": "Дає окремій людині додаткові права – без зміни групи.",
+          "tr": "Grubu değiştirmeden tek bir kişiye ek izin verir."
+        }
+      },
+      {
+        "cmd": "getfacl ordner",
+        "abbr": "get ACL",
+        "what": {
+          "de": "Zeigt alle Rechte inklusive ACL. ls -l zeigt dann ein + hinter den Rechten.",
+          "uk": "Показує всі права разом з ACL. ls -l тоді показує + після прав.",
+          "tr": "ACL dahil tüm izinleri gösterir. ls -l izinlerin arkasında + gösterir."
+        }
+      }
+    ]
+  },
+  "steps": [
+    {
+      "input": false,
+      "text": {
+        "de": "Lege die drei Gruppen und die Benutzer anna, ben und tom an.",
+        "uk": "Створи три групи та користувачів anna, ben і tom.",
+        "tr": "Üç grubu ve anna, ben, tom kullanıcılarını oluştur."
+      }
+    },
+    {
+      "input": false,
+      "text": {
+        "de": "Lege die drei Ordner an und setze Besitz und Rechte. Teste selbst mit `sudo -u …` – der Server testet genauso.",
+        "uk": "Створи три папки і задай власника та права. Перевір сам через `sudo -u …` – сервер перевіряє так само.",
+        "tr": "Üç klasörü oluştur, sahiplik ve izinleri ayarla. `sudo -u …` ile kendin test et – sunucu da aynı şekilde test ediyor."
+      }
+    },
+    {
+      "input": false,
+      "text": {
+        "de": "Zusatz: Lege **chef** an. Er darf alle Ordner lesen, aber nur im Büro schreiben.",
+        "uk": "Додатково: створи **chef**. Він може читати всі папки, але писати лише в офісі.",
+        "tr": "Ek: **chef** oluştur. Tüm klasörleri okuyabilir ama sadece ofiste yazabilir."
+      }
+    }
+  ],
+  "hints": [
+    {
+      "cost": 4,
+      "de": "Büro: chown root:buero · chmod 770 — Azubis: chown root:azubis · chmod 750",
+      "uk": "Офіс: chown root:buero · chmod 770 — Учні: chown root:azubis · chmod 750",
+      "tr": "Ofis: chown root:buero · chmod 770 — Stajyerler: chown root:azubis · chmod 750"
+    },
+    {
+      "cost": 4,
+      "de": "Chef: in die Gruppe buero aufnehmen und für Lager und Azubis: setfacl -m u:chef:rx",
+      "uk": "Chef: додати до групи buero, а для складу й учнів: setfacl -m u:chef:rx",
+      "tr": "Chef: buero grubuna ekle, depo ve stajyerler için: setfacl -m u:chef:rx"
+    }
+  ]
+}

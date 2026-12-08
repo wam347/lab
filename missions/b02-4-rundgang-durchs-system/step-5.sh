@@ -1,0 +1,3 @@
+a=$(echo "$LAB_ANSWER" | tr -d ' "' | tr 'A-Z' 'a-z')
+case "$a" in *denied*|*verweigert*) echo "Genau – ohne Admin-Rechte kann niemand Systemdateien kaputt machen. Mit sudo geht es, darum: sudo nur, wenn du weißt, was du tust!|Саме так – без прав адміна ніхто не зламає системні файли. З sudo можна, тому: sudo лише тоді, коли знаєш, що робиш!|Aynen – yönetici izni olmadan kimse sistem dosyalarını bozamaz. sudo ile olur, bu yüzden: sudo sadece ne yaptığını biliyorsan!"; exit 0;; esac
+echo "Lies die Meldung genau – welches Wort steht am Ende?|Уважно прочитай повідомлення – яке слово в кінці?|Mesajı dikkatle oku – sonda hangi kelime var?"; exit 1

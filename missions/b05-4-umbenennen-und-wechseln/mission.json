@@ -1,0 +1,117 @@
+{
+  "block": 5,
+  "points": 20,
+  "title": {
+    "de": "Umbenennen und wechseln",
+    "uk": "Перейменувати й переключитися",
+    "tr": "Yeniden adlandır ve geçiş yap"
+  },
+  "story": {
+    "de": "Die Aushilfe heißt jetzt fest **Luca** – das Konto **aushilfe** soll umbenannt werden, samt Home-Ordner. Und **Lisa** fährt keine Pizza mehr aus, sie bleibt nur an der Theke.",
+    "uk": "Помічник тепер постійно – **Luca**: обліковий запис **aushilfe** треба перейменувати разом із домашньою папкою. А **Lisa** більше не розвозить піцу, вона працює лише за стійкою.",
+    "tr": "Yardımcı artık kalıcı olarak **Luca** – **aushilfe** hesabı ev klasörüyle birlikte yeniden adlandırılmalı. Ve **Lisa** artık pizza dağıtmıyor, sadece tezgâhta kalıyor."
+  },
+  "task": {
+    "de": "Benenne das Konto um, nimm Lisa aus der Gruppe **fahrdienst** und schau dir an, wie man zu einem anderen Benutzer wechselt.",
+    "uk": "Перейменуй обліковий запис, вилучи Лізу з групи **fahrdienst** і подивись, як переключитися на іншого користувача.",
+    "tr": "Hesabı yeniden adlandır, Lisa’yı **fahrdienst** grubundan çıkar ve başka bir kullanıcıya nasıl geçildiğine bak."
+  },
+  "commands": [
+    "sudo usermod -l neu alt",
+    "sudo usermod -d /home/neu -m neu",
+    "groups lisa",
+    "sudo gpasswd -d lisa fahrdienst",
+    "sudo su - lisa",
+    "exit"
+  ],
+  "learn": {
+    "intro": {
+      "de": "Mit **usermod** änderst du ein bestehendes Konto. Wichtig: Der Name ändert sich mit `-l`, der Home-Ordner aber **nicht automatisch** – den verschiebst du extra mit `-d … -m`.",
+      "uk": "Через **usermod** змінюють існуючий обліковий запис. Важливо: ім’я змінюється через `-l`, а домашня папка **не автоматично** – її переносять окремо через `-d … -m`.",
+      "tr": "**usermod** ile mevcut bir hesabı değiştirirsin. Önemli: Ad `-l` ile değişir, ama ev klasörü **otomatik değişmez** – onu ayrıca `-d … -m` ile taşırsın."
+    },
+    "items": [
+      {
+        "cmd": "usermod -l neu alt",
+        "abbr": "login name",
+        "what": {
+          "de": "Benennt das Konto alt in neu um.",
+          "uk": "Перейменовує обліковий запис alt на neu.",
+          "tr": "alt hesabını neu olarak yeniden adlandırır."
+        },
+        "ex": "sudo usermod -l luca aushilfe"
+      },
+      {
+        "cmd": "usermod -d /home/neu -m neu",
+        "abbr": "directory, move",
+        "what": {
+          "de": "Setzt einen neuen Home-Ordner und verschiebt den Inhalt.",
+          "uk": "Задає нову домашню папку й переносить уміст.",
+          "tr": "Yeni ev klasörü belirler ve içeriği taşır."
+        },
+        "ex": "sudo usermod -d /home/luca -m luca"
+      },
+      {
+        "cmd": "groups name",
+        "abbr": "groups",
+        "what": {
+          "de": "Zeigt die Gruppen eines Benutzers.",
+          "uk": "Показує групи користувача.",
+          "tr": "Bir kullanıcının gruplarını gösterir."
+        }
+      },
+      {
+        "cmd": "gpasswd -d name gruppe",
+        "abbr": "delete",
+        "what": {
+          "de": "Nimmt einen Benutzer aus einer Gruppe (Ubuntu auch: deluser name gruppe).",
+          "uk": "Вилучає користувача з групи (в Ubuntu також: deluser name gruppe).",
+          "tr": "Bir kullanıcıyı gruptan çıkarır (Ubuntu’da ayrıca: deluser name gruppe)."
+        }
+      },
+      {
+        "cmd": "su - name",
+        "abbr": "switch user",
+        "what": {
+          "de": "Wechselt zu einem anderen Benutzer – mit - wie bei einer neuen Anmeldung. Zurück mit exit.",
+          "uk": "Переключає на іншого користувача – з - як при новому вході. Назад – exit.",
+          "tr": "Başka bir kullanıcıya geçer – - ile yeni oturum gibi. Geri dönmek için exit."
+        }
+      }
+    ]
+  },
+  "steps": [
+    {
+      "input": false,
+      "text": {
+        "de": "Benenne **aushilfe** in **luca** um und verschiebe den Home-Ordner nach **/home/luca**.",
+        "uk": "Перейменуй **aushilfe** на **luca** і перенеси домашню папку в **/home/luca**.",
+        "tr": "**aushilfe** hesabını **luca** olarak adlandır ve ev klasörünü **/home/luca** konumuna taşı."
+      }
+    },
+    {
+      "input": false,
+      "text": {
+        "de": "Nimm **lisa** aus der Gruppe **fahrdienst**. In der Gruppe **theke** bleibt sie!",
+        "uk": "Вилучи **lisa** з групи **fahrdienst**. У групі **theke** вона залишається!",
+        "tr": "**lisa**'yı **fahrdienst** grubundan çıkar. **theke** grubunda kalıyor!"
+      }
+    },
+    {
+      "input": true,
+      "text": {
+        "de": "Wechsle mit `sudo su - lisa` zu Lisa und tippe `pwd`. **Welcher Ordner erscheint?** (Danach `exit`!)",
+        "uk": "Переключись на Лізу через `sudo su - lisa` і введи `pwd`. **Яка папка з’являється?** (Потім `exit`!)",
+        "tr": "`sudo su - lisa` ile Lisa’ya geç ve `pwd` yaz. **Hangi klasör çıkıyor?** (Sonra `exit`!)"
+      }
+    }
+  ],
+  "hints": [
+    {
+      "cost": 3,
+      "de": "sudo usermod -l luca aushilfe · sudo usermod -d /home/luca -m luca · sudo gpasswd -d lisa fahrdienst",
+      "uk": "sudo usermod -l luca aushilfe · sudo usermod -d /home/luca -m luca · sudo gpasswd -d lisa fahrdienst",
+      "tr": "sudo usermod -l luca aushilfe · sudo usermod -d /home/luca -m luca · sudo gpasswd -d lisa fahrdienst"
+    }
+  ]
+}

@@ -1,0 +1,2 @@
+pgrep -u azubi -f drucker.sh >/dev/null && { echo "Der Drucker läuft immer noch. kill -9 PID!|Принтер усе ще працює. kill -9 PID!|Yazıcı hâlâ çalışıyor. kill -9 PID!"; exit 1; }
+echo "Weg ist er! kill -9 ist der Notausschalter – nur benutzen, wenn kill allein nicht reicht.|Його немає! kill -9 – аварійний вимикач, користуйся лише тоді, коли простого kill недостатньо.|Gitti! kill -9 acil kapatmadır – sadece kill yetmezse kullan."; exit 0

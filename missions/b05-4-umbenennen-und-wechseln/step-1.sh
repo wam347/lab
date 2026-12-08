@@ -1,0 +1,5 @@
+id aushilfe >/dev/null 2>&1 && { echo "Das Konto aushilfe gibt es noch.|Обліковий запис aushilfe ще існує.|aushilfe hesabı hâlâ var."; exit 1; }
+id luca >/dev/null 2>&1 || { echo "Es gibt noch keinen Benutzer luca.|Ще немає користувача luca.|Henüz luca kullanıcısı yok."; exit 1; }
+[ "$(getent passwd luca | cut -d: -f6)" = /home/luca ] || { echo "luca heißt richtig, hat aber noch den alten Home-Ordner – verschiebe ihn mit -d … -m.|luca має правильне ім’я, але ще стару домашню папку – перенеси її через -d … -m.|luca doğru adlandırıldı ama eski ev klasörü duruyor – -d … -m ile taşı."; exit 1; }
+[ -f /home/luca/schichtplan.txt ] || { echo "Der Home-Ordner ist umgestellt, aber der Inhalt fehlt – hast du -m vergessen?|Домашню папку змінено, але вмісту немає – ти забув -m?|Ev klasörü değişti ama içerik yok – -m’yi mi unuttun?"; exit 1; }
+echo "Perfekt! Luca hat sein Konto – samt Schichtplan im neuen Home-Ordner.|Чудово! Luca має свій обліковий запис – разом із графіком у новій домашній папці.|Mükemmel! Luca’nın hesabı hazır – yeni ev klasöründe vardiya planıyla birlikte."; exit 0

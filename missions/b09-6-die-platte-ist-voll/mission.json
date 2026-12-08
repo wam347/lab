@@ -1,0 +1,115 @@
+{
+  "block": 9,
+  "points": 20,
+  "title": {
+    "de": "Die Platte ist voll!",
+    "uk": "Диск заповнений!",
+    "tr": "Disk dolu!"
+  },
+  "story": {
+    "de": "Der Server wird immer langsamer und meldet bald „No space left on device“. Irgendwo in **/var/log** wächst etwas ohne Ende. Finde den Platzfresser!",
+    "uk": "Сервер стає дедалі повільнішим і скоро повідомить «No space left on device». Десь у **/var/log** щось росте без кінця. Знайди пожирача місця!",
+    "tr": "Sunucu giderek yavaşlıyor ve yakında „No space left on device“ diyecek. **/var/log** içinde bir şey durmadan büyüyor. Yer yiyiciyi bul!"
+  },
+  "task": {
+    "de": "Finde mit `du` und `sort -h` die größte Datei, dampfe sie ein und schau dir den Swap an.",
+    "uk": "Знайди через `du` і `sort -h` найбільший файл, стисни його і подивись на swap.",
+    "tr": "`du` ve `sort -h` ile en büyük dosyayı bul, küçült ve swap’a bak."
+  },
+  "commands": [
+    "sudo du -sh /var/log/*",
+    "sort -h",
+    "ls -lh",
+    "sudo gzip",
+    "sudo truncate -s 0",
+    "free -h"
+  ],
+  "learn": {
+    "intro": {
+      "de": "Ist die Platte voll, können Programme nichts mehr speichern und stürzen ab. Ist der **RAM** voll, lagert Linux auf die Platte aus (**Swap**) – das ist viel langsamer. Beides sind typische Gründe für ein langsames, instabiles System.",
+      "uk": "Якщо диск заповнений, програми не можуть нічого зберегти і падають. Якщо заповнена **RAM**, Linux вивантажує дані на диск (**swap**) – це набагато повільніше. Обидва випадки – типові причини повільної, нестабільної системи.",
+      "tr": "Disk doluysa programlar hiçbir şey kaydedemez ve çöker. **RAM** doluysa Linux diske aktarır (**swap**) – bu çok daha yavaştır. İkisi de yavaş ve kararsız bir sistemin tipik nedenleridir."
+    },
+    "items": [
+      {
+        "cmd": "du -sh ordner/*",
+        "abbr": "disk usage, summary",
+        "what": {
+          "de": "Größe jedes Eintrags im Ordner.",
+          "uk": "Розмір кожного запису в папці.",
+          "tr": "Klasördeki her girdinin boyutu."
+        },
+        "ex": "sudo du -sh /var/log/*"
+      },
+      {
+        "cmd": "… | sort -h",
+        "abbr": "human sort",
+        "what": {
+          "de": "Sortiert Größen wie 4K, 12M, 1G richtig – der Größte steht unten.",
+          "uk": "Правильно сортує розміри 4K, 12M, 1G – найбільший унизу.",
+          "tr": "4K, 12M, 1G gibi boyutları doğru sıralar – en büyüğü altta."
+        }
+      },
+      {
+        "cmd": "truncate -s 0 datei",
+        "abbr": "truncate",
+        "what": {
+          "de": "Leert eine Datei, ohne sie zu löschen – gut für laufende Logs.",
+          "uk": "Очищує файл, не видаляючи його – добре для активних журналів.",
+          "tr": "Dosyayı silmeden boşaltır – çalışan kayıtlar için iyi."
+        }
+      },
+      {
+        "cmd": "free -h",
+        "abbr": "free",
+        "what": {
+          "de": "Zeile Swap: Auslagerungsspeicher auf der Platte.",
+          "uk": "Рядок Swap: файл підкачки на диску.",
+          "tr": "Swap satırı: diskteki takas alanı."
+        }
+      }
+    ]
+  },
+  "steps": [
+    {
+      "input": true,
+      "text": {
+        "de": "Tippe `sudo du -sh /var/log/* | sort -h`. **Welcher Eintrag in /var/log ist am größten?**",
+        "uk": "Введи `sudo du -sh /var/log/* | sort -h`. **Який запис у /var/log найбільший?**",
+        "tr": "`sudo du -sh /var/log/* | sort -h` yaz. **/var/log içinde en büyük girdi hangisi?**"
+      }
+    },
+    {
+      "input": true,
+      "text": {
+        "de": "Schau in diesen Ordner hinein (`sudo ls -lh`). **Wie heißt die riesige Datei?**",
+        "uk": "Подивись у цю папку (`sudo ls -lh`). **Як називається величезний файл?**",
+        "tr": "Bu klasörün içine bak (`sudo ls -lh`). **Dev dosyanın adı ne?**"
+      }
+    },
+    {
+      "input": false,
+      "text": {
+        "de": "Mach die Datei klein: entweder mit `sudo gzip` komprimieren oder mit `sudo truncate -s 0` leeren.",
+        "uk": "Зменш файл: стисни через `sudo gzip` або очисти через `sudo truncate -s 0`.",
+        "tr": "Dosyayı küçült: `sudo gzip` ile sıkıştır ya da `sudo truncate -s 0` ile boşalt."
+      }
+    },
+    {
+      "input": true,
+      "text": {
+        "de": "Tippe `free -h`. **Wie heißt die Zeile für den Auslagerungsspeicher auf der Platte?**",
+        "uk": "Введи `free -h`. **Як називається рядок для файлу підкачки на диску?**",
+        "tr": "`free -h` yaz. **Diskteki takas alanı satırının adı ne?**"
+      }
+    }
+  ],
+  "hints": [
+    {
+      "cost": 3,
+      "de": "sudo du -sh /var/log/pizza/* | sort -h  zeigt die Dateien im Ordner nach Größe.",
+      "uk": "sudo du -sh /var/log/pizza/* | sort -h показує файли в папці за розміром.",
+      "tr": "sudo du -sh /var/log/pizza/* | sort -h klasördeki dosyaları boyuta göre gösterir."
+    }
+  ]
+}

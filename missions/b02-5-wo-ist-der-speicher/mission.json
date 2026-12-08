@@ -1,0 +1,113 @@
+{
+  "block": 2,
+  "points": 15,
+  "title": {
+    "de": "Wo ist der Speicher?",
+    "uk": "Де пам’ять?",
+    "tr": "Depolama nerede?"
+  },
+  "story": {
+    "de": "Mario fragt: „Auf welchem Laufwerk liegt eigentlich unser Server – C oder D?“ Unter Linux gibt es keine Laufwerksbuchstaben. Finde heraus, wie Linux Festplatten zeigt.",
+    "uk": "Маріо питає: «На якому диску взагалі наш сервер – C чи D?» У Linux немає літер дисків. З’ясуй, як Linux показує диски.",
+    "tr": "Mario soruyor: „Sunucumuz aslında hangi sürücüde – C mi D mi?“ Linux’ta sürücü harfleri yok. Linux’un diskleri nasıl gösterdiğini bul."
+  },
+  "task": {
+    "de": "Untersuche Festplatten und Speicherorte mit `lsblk` und `df -h`.",
+    "uk": "Досліди диски та місця зберігання через `lsblk` і `df -h`.",
+    "tr": "Diskleri ve depolama yerlerini `lsblk` ve `df -h` ile incele."
+  },
+  "commands": [
+    "lsblk",
+    "df -h",
+    "df -hT /",
+    "ls /dev",
+    "ls /mnt /media"
+  ],
+  "learn": {
+    "intro": {
+      "de": "Festplatten erscheinen als Gerätedateien in **/dev** (z. B. /dev/sda, /dev/nvme0n1). Damit man sie benutzen kann, werden sie an einem Ordner **eingehängt** (mount) – USB-Sticks z. B. unter **/media** oder **/mnt**.",
+      "uk": "Диски з’являються як файли пристроїв у **/dev** (напр. /dev/sda, /dev/nvme0n1). Щоб ними користуватися, їх **монтують** (mount) у папку – USB-флешки, напр., у **/media** або **/mnt**.",
+      "tr": "Diskler **/dev** içinde cihaz dosyaları olarak görünür (örn. /dev/sda, /dev/nvme0n1). Kullanılabilmeleri için bir klasöre **bağlanırlar** (mount) – USB bellekler örn. **/media** veya **/mnt** altına."
+    },
+    "items": [
+      {
+        "cmd": "lsblk",
+        "abbr": "list block devices",
+        "what": {
+          "de": "Zeigt alle Festplatten (TYPE disk) und Partitionen (part) mit Größe.",
+          "uk": "Показує всі диски (TYPE disk) і розділи (part) з розміром.",
+          "tr": "Tüm diskleri (TYPE disk) ve bölümleri (part) boyutlarıyla gösterir."
+        }
+      },
+      {
+        "cmd": "df -h",
+        "abbr": "disk free",
+        "what": {
+          "de": "Zeigt eingehängte Dateisysteme: Größe, belegt, frei, Einhängepunkt.",
+          "uk": "Показує змонтовані файлові системи: розмір, зайнято, вільно, точка монтування.",
+          "tr": "Bağlı dosya sistemlerini gösterir: boyut, dolu, boş, bağlama noktası."
+        }
+      },
+      {
+        "cmd": "df -hT /",
+        "abbr": "type",
+        "what": {
+          "de": "Zusätzlich den Dateisystem-Typ (ext4, overlay …).",
+          "uk": "Додатково тип файлової системи (ext4, overlay …).",
+          "tr": "Ek olarak dosya sistemi türü (ext4, overlay …)."
+        }
+      },
+      {
+        "cmd": "C:  ↔  /",
+        "abbr": "Windows vs. Linux",
+        "what": {
+          "de": "Windows: Laufwerk C:, D: … · Linux: ein Baum ab /, weitere Platten hängen in Ordnern.",
+          "uk": "Windows: диски C:, D: … · Linux: одне дерево від /, інші диски – у папках.",
+          "tr": "Windows: C:, D: sürücüleri … · Linux: / ile başlayan tek ağaç, diğer diskler klasörlerde."
+        }
+      }
+    ]
+  },
+  "steps": [
+    {
+      "input": true,
+      "text": {
+        "de": "Tippe `lsblk`. **Wie heißt die größte Festplatte (TYPE disk)?**",
+        "uk": "Введи `lsblk`. **Як називається найбільший диск (TYPE disk)?**",
+        "tr": "`lsblk` yaz. **En büyük diskin (TYPE disk) adı ne?**"
+      }
+    },
+    {
+      "input": true,
+      "text": {
+        "de": "Tippe `df -hT /`. **Welchen Dateisystem-Typ hat dein Server unter / ?**",
+        "uk": "Введи `df -hT /`. **Який тип файлової системи в / твого сервера?**",
+        "tr": "`df -hT /` yaz. **Sunucunda / altında dosya sistemi türü ne?**"
+      }
+    },
+    {
+      "input": true,
+      "text": {
+        "de": "**Wie viel Speicher ist unter / noch frei?** (Spalte Avail, mit Einheit, z. B. 58G)",
+        "uk": "**Скільки місця ще вільно в /?** (стовпець Avail, з одиницею, напр. 58G)",
+        "tr": "**/ altında ne kadar boş yer var?** (Avail sütunu, birimle, örn. 58G)"
+      }
+    },
+    {
+      "input": true,
+      "text": {
+        "de": "**In welchem Ordner erscheint unter Linux meist ein eingesteckter USB-Stick?**",
+        "uk": "**У якій папці в Linux зазвичай з’являється вставлена USB-флешка?**",
+        "tr": "**Linux’ta takılan bir USB bellek genelde hangi klasörde görünür?**"
+      }
+    }
+  ],
+  "hints": [
+    {
+      "cost": 2,
+      "de": "Ein Container hat eine besondere Art Dateisystem – der Typ steht in der Spalte Type.",
+      "uk": "Контейнер має особливий тип файлової системи – тип у стовпці Type.",
+      "tr": "Konteynerin özel bir dosya sistemi var – tür Type sütununda."
+    }
+  ]
+}
