@@ -81,6 +81,10 @@ Die Missionen sind nach den Blöcken des Linux-Kurses gegliedert (Namen in `miss
 | 2.1 | Dateien und Ordner | Die erste Bestellung | `echo >`, `nano`, `cat` |
 | 2.2 | Dateien und Ordner | Ordnung schaffen | `mkdir`, `mv`, `rm`, Platzhalter `*` |
 | 2.3 | Dateien und Ordner | Das geheime Rezept | versteckte Dateien, `ls -a` |
+| 3.1 | Hilfe finden | Das Handbuch (geführt) | `--help`, `man`, `apropos`, `which`, `mkdir -p` |
+| 4.1 | Texte auswerten | Der Kassenbericht (geführt) | `head`, `tail`, `wc`, `grep`, `cut`, `sort`, `uniq`, Pipes |
+| 4.2 | Texte auswerten | Fehler sammeln | Umleitung `>` und `2>` |
+| 4.3 | Texte auswerten | Challenge: Die Sortenliste | Pipes ohne Zwischendatei, `&&` (wie Challenge D) |
 | 5.1 | Benutzer und Gruppen | Neue Kollegin an der Kasse | `sudo`, `useradd`, `groupadd`, `usermod` |
 | 6.1 | Rechte und Besitz | Die Lohnliste | `ls -l`, `chmod` |
 | 9.1 | System und Dienste | Die Bestellseite ist down! | `curl`, `nginx -t`, `service` |

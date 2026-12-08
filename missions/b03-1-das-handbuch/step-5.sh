@@ -1,0 +1,2 @@
+if [ -d /home/azubi/archiv/2026/dezember ]; then echo "Perfekt – mkdir -p legt alle Ordner auf einmal an.|Чудово – mkdir -p створює всі папки одразу.|Mükemmel – mkdir -p tüm klasörleri aynı anda oluşturur."; exit 0; fi
+echo "~/archiv/2026/dezember gibt es noch nicht. Tipp: mkdir --help, Option -p.|~/archiv/2026/dezember ще немає. Порада: mkdir --help, опція -p.|~/archiv/2026/dezember henüz yok. İpucu: mkdir --help, -p seçeneği."; exit 1

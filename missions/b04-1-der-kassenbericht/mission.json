@@ -1,0 +1,137 @@
+{
+  "block": 4,
+  "points": 15,
+  "title": {
+    "de": "Der Kassenbericht",
+    "uk": "Касовий звіт",
+    "tr": "Kasa raporu"
+  },
+  "story": {
+    "de": "Feierabend. Mario will wissen, wie der Tag gelaufen ist. Alle Bestellungen stehen in kasse/bestellungen.csv – fast 70 Zeilen. Abzählen? Nein danke!",
+    "uk": "Кінець робочого дня. Маріо хоче знати, як пройшов день. Усі замовлення – у kasse/bestellungen.csv, майже 70 рядків. Рахувати вручну? Ні, дякую!",
+    "tr": "Mesai bitti. Mario günün nasıl geçtiğini bilmek istiyor. Tüm siparişler kasse/bestellungen.csv içinde – neredeyse 70 satır. Elle saymak mı? Hayır, teşekkürler!"
+  },
+  "task": {
+    "de": "Beantworte Marios Fragen mit `head`, `tail`, `wc`, `grep`, `cut`, `sort` und `uniq`.",
+    "uk": "Дай відповіді на питання Маріо за допомогою `head`, `tail`, `wc`, `grep`, `cut`, `sort` і `uniq`.",
+    "tr": "Mario'nun sorularını `head`, `tail`, `wc`, `grep`, `cut`, `sort` ve `uniq` ile cevapla."
+  },
+  "commands": [
+    "head -3 kasse/bestellungen.csv",
+    "tail -1",
+    "wc -l",
+    "grep",
+    "cut -d';' -f3",
+    "sort",
+    "uniq -c",
+    "|"
+  ],
+  "learn": {
+    "intro": {
+      "de": "Mit der **Pipe** `|` wird die Ausgabe eines Befehls zur Eingabe des nächsten. So baust du aus kleinen Befehlen eine Auswertung.",
+      "uk": "За допомогою **пайпа** `|` вихід однієї команди стає входом наступної. Так з маленьких команд будується аналіз.",
+      "tr": "**Pipe** `|` ile bir komutun çıktısı sonrakinin girdisi olur. Böylece küçük komutlardan bir analiz kurarsın."
+    },
+    "items": [
+      {
+        "cmd": "head / tail",
+        "abbr": "head, tail",
+        "what": {
+          "de": "Zeigt den Anfang bzw. das Ende einer Datei. `-3` = drei Zeilen.",
+          "uk": "Показує початок або кінець файлу. `-3` = три рядки.",
+          "tr": "Dosyanın başını veya sonunu gösterir. `-3` = üç satır."
+        },
+        "ex": "head -3 kasse/bestellungen.csv"
+      },
+      {
+        "cmd": "wc -l",
+        "abbr": "word count, lines",
+        "what": {
+          "de": "Zählt die Zeilen.",
+          "uk": "Рахує рядки.",
+          "tr": "Satırları sayar."
+        },
+        "ex": "wc -l kasse/bestellungen.csv"
+      },
+      {
+        "cmd": "grep wort",
+        "abbr": "global regular expression print",
+        "what": {
+          "de": "Zeigt nur die Zeilen, in denen das Wort vorkommt.",
+          "uk": "Показує лише рядки, де є це слово.",
+          "tr": "Sadece kelimenin geçtiği satırları gösterir."
+        },
+        "ex": "grep Salami kasse/bestellungen.csv"
+      },
+      {
+        "cmd": "cut -d';' -f3",
+        "abbr": "cut, delimiter, field",
+        "what": {
+          "de": "Schneidet Spalte 3 aus – Trennzeichen ist das Semikolon.",
+          "uk": "Вирізає стовпець 3 – роздільник крапка з комою.",
+          "tr": "3. sütunu keser – ayraç noktalı virgüldür."
+        },
+        "ex": "cut -d';' -f3 kasse/bestellungen.csv"
+      },
+      {
+        "cmd": "sort | uniq -c",
+        "abbr": "sort, unique, count",
+        "what": {
+          "de": "Sortiert und zählt gleiche Zeilen.",
+          "uk": "Сортує й рахує однакові рядки.",
+          "tr": "Sıralar ve aynı satırları sayar."
+        }
+      }
+    ]
+  },
+  "steps": [
+    {
+      "input": true,
+      "text": {
+        "de": "Schau dir mit `head -3 kasse/bestellungen.csv` den Anfang an. Die erste Zeile ist die Kopfzeile. **Wie heißt die dritte Spalte?**",
+        "uk": "Подивись початок через `head -3 kasse/bestellungen.csv`. Перший рядок – заголовок. **Як називається третій стовпець?**",
+        "tr": "`head -3 kasse/bestellungen.csv` ile başına bak. İlk satır başlık satırıdır. **Üçüncü sütunun adı ne?**"
+      }
+    },
+    {
+      "input": true,
+      "text": {
+        "de": "**Welche Sorte wurde zuletzt bestellt?** Tipp: `tail -1`",
+        "uk": "**Яку піцу замовили останньою?** Порада: `tail -1`",
+        "tr": "**En son hangi pizza sipariş edildi?** İpucu: `tail -1`"
+      }
+    },
+    {
+      "input": true,
+      "text": {
+        "de": "**Wie viele Zeilen hat die Datei insgesamt?** Tipp: `wc -l`",
+        "uk": "**Скільки всього рядків у файлі?** Порада: `wc -l`",
+        "tr": "**Dosyada toplam kaç satır var?** İpucu: `wc -l`"
+      }
+    },
+    {
+      "input": true,
+      "text": {
+        "de": "**Wie oft wurde Salami bestellt?** Tipp: `grep Salami kasse/bestellungen.csv | wc -l`",
+        "uk": "**Скільки разів замовили Salami?** Порада: `grep Salami kasse/bestellungen.csv | wc -l`",
+        "tr": "**Salami kaç kez sipariş edildi?** İpucu: `grep Salami kasse/bestellungen.csv | wc -l`"
+      }
+    },
+    {
+      "input": true,
+      "text": {
+        "de": "**Welche Sorte wurde am häufigsten bestellt?** Tipp: `cut -d';' -f3 kasse/bestellungen.csv | sort | uniq -c | sort -n`",
+        "uk": "**Яку піцу замовляли найчастіше?** Порада: `cut -d';' -f3 kasse/bestellungen.csv | sort | uniq -c | sort -n`",
+        "tr": "**En çok hangi pizza sipariş edildi?** İpucu: `cut -d';' -f3 kasse/bestellungen.csv | sort | uniq -c | sort -n`"
+      }
+    }
+  ],
+  "hints": [
+    {
+      "cost": 2,
+      "de": "Du kannst Befehle mit `|` verketten: `grep Salami datei | wc -l`",
+      "uk": "Команди можна з’єднувати через `|`: `grep Salami файл | wc -l`",
+      "tr": "Komutları `|` ile bağlayabilirsin: `grep Salami dosya | wc -l`"
+    }
+  ]
+}

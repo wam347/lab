@@ -1,0 +1,87 @@
+{
+  "block": 4,
+  "points": 20,
+  "title": {
+    "de": "Challenge: Die Sortenliste",
+    "uk": "Челендж: Список сортів",
+    "tr": "Görev: Çeşit listesi"
+  },
+  "story": {
+    "de": "Für die neue Speisekarte will Mario wissen, welche Sorten überhaupt bestellt wurden – jede nur einmal, alphabetisch. Und zwar ohne Zwischendateien!",
+    "uk": "Для нового меню Маріо хоче знати, які сорти взагалі замовляли – кожен лише раз, за алфавітом. І без проміжних файлів!",
+    "tr": "Yeni menü için Mario hangi çeşitlerin sipariş edildiğini bilmek istiyor – her biri bir kez, alfabetik. Hem de ara dosya olmadan!"
+  },
+  "task": {
+    "de": "Erzeuge **~/sorten.txt**: alle Sorten aus kasse/bestellungen.csv, **alphabetisch**, **ohne Doppelte**, **ohne Kopfzeile**. Schaffe es mit **einer Befehlszeile** (Pipes) und zähle danach mit `&& wc -l ~/sorten.txt` die Zeilen – aber nur, wenn alles geklappt hat.",
+    "uk": "Створи **~/sorten.txt**: усі сорти з kasse/bestellungen.csv, **за алфавітом**, **без повторів**, **без заголовка**. Зроби це **одним рядком команд** (пайпи), а потім порахуй рядки через `&& wc -l ~/sorten.txt` – лише якщо все вдалося.",
+    "tr": "**~/sorten.txt** oluştur: kasse/bestellungen.csv içindeki tüm çeşitler, **alfabetik**, **tekrarsız**, **başlık satırı olmadan**. Bunu **tek komut satırıyla** (pipe) yap, sonra her şey başarılıysa `&& wc -l ~/sorten.txt` ile satırları say."
+  },
+  "commands": [
+    "tail -n +2",
+    "cut -d';' -f3",
+    "sort",
+    "uniq",
+    ">",
+    "&&",
+    "wc -l"
+  ],
+  "learn": {
+    "intro": {
+      "de": "Diese Challenge hat **keine Anleitung**. Du kennst alle Bausteine – kombiniere sie! Teste jeden Schritt einzeln und hänge dann mit `|` den nächsten an.",
+      "uk": "У цьому челенджі **немає інструкції**. Ти знаєш усі елементи – поєднай їх! Перевіряй кожен крок окремо, потім додавай наступний через `|`.",
+      "tr": "Bu görevde **talimat yok**. Tüm parçaları biliyorsun – birleştir! Her adımı tek tek test et, sonra `|` ile bir sonrakini ekle."
+    },
+    "items": [
+      {
+        "cmd": "tail -n +2",
+        "abbr": "tail from line 2",
+        "what": {
+          "de": "Gibt alles ab Zeile 2 aus – ohne Kopfzeile.",
+          "uk": "Виводить усе з рядка 2 – без заголовка.",
+          "tr": "2. satırdan itibaren her şeyi verir – başlıksız."
+        }
+      },
+      {
+        "cmd": "sort | uniq",
+        "abbr": "unique",
+        "what": {
+          "de": "Sortiert und entfernt doppelte Zeilen (uniq braucht sortierte Eingabe).",
+          "uk": "Сортує й прибирає повтори (uniq потребує відсортованого входу).",
+          "tr": "Sıralar ve tekrar eden satırları kaldırır (uniq sıralı girdi ister)."
+        }
+      },
+      {
+        "cmd": "a && b",
+        "abbr": "AND",
+        "what": {
+          "de": "b läuft nur, wenn a erfolgreich war.",
+          "uk": "b виконується лише, якщо a вдалося.",
+          "tr": "b sadece a başarılı olursa çalışır."
+        }
+      },
+      {
+        "cmd": "a || b",
+        "abbr": "OR",
+        "what": {
+          "de": "b läuft nur, wenn a fehlgeschlagen ist.",
+          "uk": "b виконується лише, якщо a не вдалося.",
+          "tr": "b sadece a başarısız olursa çalışır."
+        }
+      }
+    ]
+  },
+  "hints": [
+    {
+      "cost": 3,
+      "de": "Reihenfolge: Kopfzeile weg → Spalte 3 ausschneiden → sortieren → Doppelte weg → in Datei.",
+      "uk": "Порядок: прибрати заголовок → вирізати стовпець 3 → сортувати → прибрати повтори → у файл.",
+      "tr": "Sıra: başlığı kaldır → 3. sütunu kes → sırala → tekrarları kaldır → dosyaya yaz."
+    },
+    {
+      "cost": 5,
+      "de": "`tail -n +2 kasse/bestellungen.csv | cut -d';' -f3 | sort | uniq > ~/sorten.txt && wc -l ~/sorten.txt`",
+      "uk": "`tail -n +2 kasse/bestellungen.csv | cut -d';' -f3 | sort | uniq > ~/sorten.txt && wc -l ~/sorten.txt`",
+      "tr": "`tail -n +2 kasse/bestellungen.csv | cut -d';' -f3 | sort | uniq > ~/sorten.txt && wc -l ~/sorten.txt`"
+    }
+  ]
+}

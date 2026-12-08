@@ -1,0 +1,86 @@
+{
+  "block": 4,
+  "points": 10,
+  "title": {
+    "de": "Fehler sammeln",
+    "uk": "Збираємо помилки",
+    "tr": "Hataları toplamak"
+  },
+  "story": {
+    "de": "Mario möchte eine Liste aller Dateien im Ordner kasse. Dabei erscheinen Fehlermeldungen – die sollen getrennt gespeichert werden, damit der Chef sie später prüfen kann.",
+    "uk": "Маріо хоче список усіх файлів у папці kasse. При цьому з’являються повідомлення про помилки – їх треба зберегти окремо, щоб шеф потім перевірив.",
+    "tr": "Mario kasse klasöründeki tüm dosyaların listesini istiyor. Bu sırada hata mesajları çıkıyor – patron sonra kontrol edebilsin diye ayrı kaydedilmeli."
+  },
+  "task": {
+    "de": "Führe `ls -R ~/kasse` aus. Speichere die **normale Ausgabe** in **~/liste.txt** und die **Fehlermeldungen** in **~/fehler.txt** – mit **einem** Befehl.",
+    "uk": "Виконай `ls -R ~/kasse`. Збережи **звичайний вивід** у **~/liste.txt**, а **повідомлення про помилки** – у **~/fehler.txt** – **однією** командою.",
+    "tr": "`ls -R ~/kasse` çalıştır. **Normal çıktıyı** **~/liste.txt**, **hata mesajlarını** **~/fehler.txt** dosyasına kaydet – **tek** komutla."
+  },
+  "commands": [
+    "ls -R ~/kasse",
+    ">",
+    "2>",
+    "cat"
+  ],
+  "learn": {
+    "intro": {
+      "de": "Ein Befehl hat zwei Ausgabe-Kanäle: die **normale Ausgabe** (stdout, Kanal 1) und die **Fehlerausgabe** (stderr, Kanal 2). Beide kannst du getrennt in Dateien umleiten.",
+      "uk": "Команда має два канали виводу: **звичайний вивід** (stdout, канал 1) і **вивід помилок** (stderr, канал 2). Обидва можна окремо перенаправити у файли.",
+      "tr": "Bir komutun iki çıktı kanalı vardır: **normal çıktı** (stdout, kanal 1) ve **hata çıktısı** (stderr, kanal 2). İkisini ayrı dosyalara yönlendirebilirsin."
+    },
+    "items": [
+      {
+        "cmd": "befehl > datei",
+        "abbr": "redirect stdout",
+        "what": {
+          "de": "Normale Ausgabe in eine Datei – überschreibt sie.",
+          "uk": "Звичайний вивід у файл – перезаписує його.",
+          "tr": "Normal çıktıyı dosyaya yazar – üzerine yazar."
+        },
+        "ex": "ls > liste.txt"
+      },
+      {
+        "cmd": "befehl >> datei",
+        "abbr": "append",
+        "what": {
+          "de": "Hängt hinten an die Datei an.",
+          "uk": "Додає в кінець файлу.",
+          "tr": "Dosyanın sonuna ekler."
+        }
+      },
+      {
+        "cmd": "befehl 2> datei",
+        "abbr": "redirect stderr",
+        "what": {
+          "de": "Nur die Fehlermeldungen in eine Datei.",
+          "uk": "Лише повідомлення про помилки у файл.",
+          "tr": "Sadece hata mesajlarını dosyaya yazar."
+        },
+        "ex": "ls -R ~/kasse 2> fehler.txt"
+      },
+      {
+        "cmd": "2>&1",
+        "abbr": "stderr → stdout",
+        "what": {
+          "de": "Fehler in denselben Kanal wie die normale Ausgabe.",
+          "uk": "Помилки в той самий канал, що й звичайний вивід.",
+          "tr": "Hataları normal çıktıyla aynı kanala gönderir."
+        }
+      }
+    ]
+  },
+  "hints": [
+    {
+      "cost": 2,
+      "de": "Probiere zuerst `ls -R ~/kasse` ohne Umleitung: Was ist normale Ausgabe, was ist ein Fehler?",
+      "uk": "Спочатку спробуй `ls -R ~/kasse` без перенаправлення: що звичайний вивід, а що помилка?",
+      "tr": "Önce yönlendirme olmadan `ls -R ~/kasse` dene: Hangisi normal çıktı, hangisi hata?"
+    },
+    {
+      "cost": 3,
+      "de": "`ls -R ~/kasse > ~/liste.txt 2> ~/fehler.txt`",
+      "uk": "`ls -R ~/kasse > ~/liste.txt 2> ~/fehler.txt`",
+      "tr": "`ls -R ~/kasse > ~/liste.txt 2> ~/fehler.txt`"
+    }
+  ]
+}

@@ -1,0 +1,131 @@
+{
+  "block": 3,
+  "points": 15,
+  "title": {
+    "de": "Das Handbuch",
+    "uk": "Довідник",
+    "tr": "Kılavuz"
+  },
+  "story": {
+    "de": "Mario fragt: „Wie zeige ich bei ls die Größe in KB an?“ Niemand kann alle Optionen auswendig. Profis wissen aber, wo sie nachschauen.",
+    "uk": "Маріо питає: «Як показати розмір у КБ у ls?» Ніхто не знає всіх опцій напам’ять. Але професіонали знають, де шукати.",
+    "tr": "Mario soruyor: „ls'te boyutu KB olarak nasıl gösteririm?“ Kimse tüm seçenekleri ezbere bilemez. Ama profesyoneller nereye bakacaklarını bilir."
+  },
+  "task": {
+    "de": "Finde die Antworten mit der eingebauten Hilfe – nicht mit Raten!",
+    "uk": "Знайди відповіді за допомогою вбудованої довідки – а не навмання!",
+    "tr": "Cevapları yerleşik yardımla bul – tahminle değil!"
+  },
+  "commands": [
+    "ls --help",
+    "man ls",
+    "apropos copy",
+    "which nano",
+    "mkdir --help"
+  ],
+  "learn": {
+    "intro": {
+      "de": "Fast jeder Befehl erklärt sich selbst. Im Handbuch (`man`) blätterst du mit den **Pfeiltasten** oder der **Leertaste**, suchst mit **/wort** und **n**, und beendest mit **q**.",
+      "uk": "Майже кожна команда пояснює себе сама. У довіднику (`man`) гортай **стрілками** або **пробілом**, шукай через **/слово** і **n**, вихід – **q**.",
+      "tr": "Neredeyse her komut kendini açıklar. Kılavuzda (`man`) **ok tuşları** veya **boşluk** ile gezin, **/kelime** ve **n** ile ara, **q** ile çık."
+    },
+    "items": [
+      {
+        "cmd": "befehl --help",
+        "abbr": "help",
+        "what": {
+          "de": "Kurze Übersicht aller Optionen direkt im Terminal.",
+          "uk": "Короткий огляд усіх опцій прямо в терміналі.",
+          "tr": "Tüm seçeneklerin kısa özeti doğrudan terminalde."
+        },
+        "ex": "ls --help"
+      },
+      {
+        "cmd": "man befehl",
+        "abbr": "manual",
+        "what": {
+          "de": "Das ausführliche Handbuch. Beenden mit q.",
+          "uk": "Детальний довідник. Вихід – q.",
+          "tr": "Ayrıntılı kılavuz. Çıkış: q."
+        },
+        "ex": "man ls"
+      },
+      {
+        "cmd": "apropos wort",
+        "abbr": "à propos",
+        "what": {
+          "de": "Sucht Befehle zu einem Stichwort (gleich: `man -k wort`).",
+          "uk": "Шукає команди за ключовим словом (те саме: `man -k слово`).",
+          "tr": "Bir anahtar kelimeye göre komut arar (aynısı: `man -k kelime`)."
+        },
+        "ex": "apropos copy"
+      },
+      {
+        "cmd": "which befehl",
+        "abbr": "which",
+        "what": {
+          "de": "Zeigt, wo das Programm liegt.",
+          "uk": "Показує, де лежить програма.",
+          "tr": "Programın nerede olduğunu gösterir."
+        },
+        "ex": "which nano"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "input": true,
+      "text": {
+        "de": "Tippe `ls --help`. **Mit welcher Option zeigt ls die Größen menschenlesbar an (z. B. 4.0K)?**",
+        "uk": "Введи `ls --help`. **З якою опцією ls показує розміри зручно для людини (напр. 4.0K)?**",
+        "tr": "`ls --help` yaz. **ls hangi seçenekle boyutları okunabilir gösterir (örn. 4.0K)?**"
+      }
+    },
+    {
+      "input": true,
+      "text": {
+        "de": "Öffne `man ls` und suche mit `/time`. **Mit welcher Option sortiert ls nach der Änderungszeit, neueste zuerst?** (Beenden mit q)",
+        "uk": "Відкрий `man ls` і шукай `/time`. **З якою опцією ls сортує за часом зміни, найновіші першими?** (вихід – q)",
+        "tr": "`man ls` aç ve `/time` ile ara. **ls hangi seçenekle değişiklik zamanına göre, en yeni önce sıralar?** (çıkış: q)"
+      }
+    },
+    {
+      "input": true,
+      "text": {
+        "de": "Tippe `apropos copy`. **Welcher Befehl kopiert Dateien und Ordner?**",
+        "uk": "Введи `apropos copy`. **Яка команда копіює файли й папки?**",
+        "tr": "`apropos copy` yaz. **Hangi komut dosya ve klasörleri kopyalar?**"
+      }
+    },
+    {
+      "input": true,
+      "text": {
+        "de": "**Wo liegt das Programm nano?** Finde es mit `which nano` heraus und schreib den ganzen Pfad.",
+        "uk": "**Де лежить програма nano?** Дізнайся через `which nano` і напиши повний шлях.",
+        "tr": "**nano programı nerede?** `which nano` ile bul ve tam yolu yaz."
+      }
+    },
+    {
+      "input": false,
+      "text": {
+        "de": "Finde mit `mkdir --help` heraus, wie man mehrere Ordner **ineinander** auf einmal anlegt. Lege dann mit **einem** Befehl `~/archiv/2026/dezember` an.",
+        "uk": "Дізнайся через `mkdir --help`, як створити кілька **вкладених** папок одразу. Потім **однією** командою створи `~/archiv/2026/dezember`.",
+        "tr": "`mkdir --help` ile birden çok **iç içe** klasörün tek seferde nasıl oluşturulacağını bul. Sonra **tek** komutla `~/archiv/2026/dezember` oluştur."
+      }
+    }
+  ],
+  "hints": [
+    {
+      "cost": 2,
+      "de": "In `ls --help` stehen die Optionen links, die Erklärung rechts. Achte auf das Wort *human*.",
+      "uk": "У `ls --help` опції ліворуч, пояснення праворуч. Шукай слово *human*.",
+      "tr": "`ls --help` içinde seçenekler solda, açıklama sağda. *human* kelimesine dikkat et."
+    },
+    {
+      "cost": 3,
+      "de": "Bei mkdir heißt die Option *parents* (Eltern-Ordner).",
+      "uk": "У mkdir ця опція називається *parents* (батьківські папки).",
+      "tr": "mkdir'de bu seçeneğin adı *parents* (üst klasörler)."
+    }
+  ]
+}

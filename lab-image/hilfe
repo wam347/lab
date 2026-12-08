@@ -21,6 +21,7 @@ row 'echo "text" > datei'   "Text in Datei schreiben"       "Записати т
 row "chmod 600 datei"       "Rechte ändern"                 "Змінити права"                  "İzinleri değiştir"
 row "sudo befehl"           "Als Administrator ausführen"   "Виконати як адміністратор"      "Yönetici olarak çalıştır"
 row "befehl --help"         "Hilfe zu einem Befehl"         "Довідка до команди"             "Komut hakkında yardım"
+row "man befehl"            "Handbuch (q = beenden)"        "Довідник (q = вийти)"           "Kılavuz (q = çık)"
 row "clear"                 "Bildschirm leeren"             "Очистити екран"                 "Ekranı temizle"
 echo
 row "Tab-Taste"             "Namen automatisch ergänzen"    "Автодоповнення назв"            "Adları otomatik tamamla"
