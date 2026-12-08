@@ -1,0 +1,99 @@
+{
+  "block": 8,
+  "points": 20,
+  "title": {
+    "de": "Hoppla, gelöscht!",
+    "uk": "Ой, видалено!",
+    "tr": "Eyvah, silindi!"
+  },
+  "story": {
+    "de": "Rosa hat beim Aufräumen in der Küche aus Versehen **~/kueche/geheimsosse.txt** gelöscht! Zum Glück gibt es die Sicherung vom Montag: **/srv/sicherung/kueche-montag.tar.gz**.",
+    "uk": "Роза під час прибирання випадково видалила **~/kueche/geheimsosse.txt**! На щастя, є резервна копія з понеділка: **/srv/sicherung/kueche-montag.tar.gz**.",
+    "tr": "Rosa toparlarken yanlışlıkla **~/kueche/geheimsosse.txt** dosyasını sildi! Neyse ki pazartesi yedeği var: **/srv/sicherung/kueche-montag.tar.gz**."
+  },
+  "task": {
+    "de": "Packe die Sicherung in einen eigenen Ordner aus, hole die Geheimsoße zurück – und komprimiere danach das große Protokoll.",
+    "uk": "Розпакуй резервну копію в окрему папку, поверни секретний соус – а потім стисни великий журнал.",
+    "tr": "Yedeği ayrı bir klasöre aç, gizli sosu geri getir – sonra büyük kayıt dosyasını sıkıştır."
+  },
+  "commands": [
+    "tar -tzf",
+    "mkdir ~/wiederhergestellt",
+    "tar -xzvf … -C",
+    "cp",
+    "gzip",
+    "gunzip"
+  ],
+  "learn": {
+    "intro": {
+      "de": "Pack eine Sicherung nie einfach über die aktuellen Dateien aus – sonst überschreibst du neuere Daten! Besser: in einen **eigenen Ordner** auspacken und nur das Nötige zurückkopieren.",
+      "uk": "Ніколи не розпаковуй резервну копію просто поверх поточних файлів – інакше перезапишеш новіші дані! Краще: розпакувати в **окрему папку** і скопіювати назад лише потрібне.",
+      "tr": "Bir yedeği asla mevcut dosyaların üzerine açma – yoksa daha yeni verilerin üzerine yazarsın! Daha iyisi: **ayrı bir klasöre** aç ve sadece gerekeni geri kopyala."
+    },
+    "items": [
+      {
+        "cmd": "tar -xzvf archiv.tar.gz -C ordner",
+        "abbr": "extract, change directory",
+        "what": {
+          "de": "Packt in einen bestimmten Ordner aus (der Ordner muss existieren).",
+          "uk": "Розпаковує у вказану папку (папка має існувати).",
+          "tr": "Belirli bir klasöre açar (klasör var olmalı)."
+        },
+        "ex": "tar -xzvf /srv/sicherung/kueche-montag.tar.gz -C ~/wiederhergestellt"
+      },
+      {
+        "cmd": "gzip datei",
+        "abbr": "GNU zip",
+        "what": {
+          "de": "Komprimiert eine einzelne Datei zu datei.gz – das Original verschwindet.",
+          "uk": "Стискає один файл у файл.gz – оригінал зникає.",
+          "tr": "Tek bir dosyayı dosya.gz olarak sıkıştırır – orijinal kaybolur."
+        },
+        "ex": "gzip protokoll.txt"
+      },
+      {
+        "cmd": "gunzip datei.gz",
+        "abbr": "GNU unzip",
+        "what": {
+          "de": "Entpackt die Datei wieder.",
+          "uk": "Знову розпаковує файл.",
+          "tr": "Dosyayı tekrar açar."
+        }
+      }
+    ]
+  },
+  "steps": [
+    {
+      "input": false,
+      "text": {
+        "de": "Lege **~/wiederhergestellt** an und packe die Montags-Sicherung mit `-C` dort hinein aus.",
+        "uk": "Створи **~/wiederhergestellt** і розпакуй туди понеділкову копію через `-C`.",
+        "tr": "**~/wiederhergestellt** oluştur ve pazartesi yedeğini `-C` ile oraya aç."
+      }
+    },
+    {
+      "input": false,
+      "text": {
+        "de": "Kopiere **geheimsosse.txt** aus der Sicherung zurück nach **~/kueche**.",
+        "uk": "Скопіюй **geheimsosse.txt** з копії назад у **~/kueche**.",
+        "tr": "**geheimsosse.txt** dosyasını yedekten **~/kueche** klasörüne geri kopyala."
+      }
+    },
+    {
+      "input": false,
+      "text": {
+        "de": "Die Datei **~/protokoll.txt** ist riesig. Komprimiere sie mit `gzip`. Vergleiche vorher und nachher mit `ls -lh`.",
+        "uk": "Файл **~/protokoll.txt** величезний. Стисни його через `gzip`. Порівняй до і після через `ls -lh`.",
+        "tr": "**~/protokoll.txt** dosyası çok büyük. `gzip` ile sıkıştır. Öncesini ve sonrasını `ls -lh` ile karşılaştır."
+      }
+    }
+  ],
+  "hints": [
+    {
+      "cost": 3,
+      "de": "mkdir ~/wiederhergestellt && tar -xzvf /srv/sicherung/kueche-montag.tar.gz -C ~/wiederhergestellt\ncp ~/wiederhergestellt/kueche/geheimsosse.txt ~/kueche/",
+      "uk": "mkdir ~/wiederhergestellt && tar -xzvf /srv/sicherung/kueche-montag.tar.gz -C ~/wiederhergestellt\ncp ~/wiederhergestellt/kueche/geheimsosse.txt ~/kueche/",
+      "tr": "mkdir ~/wiederhergestellt && tar -xzvf /srv/sicherung/kueche-montag.tar.gz -C ~/wiederhergestellt\ncp ~/wiederhergestellt/kueche/geheimsosse.txt ~/kueche/"
+    }
+  ]
+}

@@ -1,0 +1,108 @@
+{
+  "block": 7,
+  "points": 15,
+  "title": {
+    "de": "Das erste Skript",
+    "uk": "Перший скрипт",
+    "tr": "İlk betik"
+  },
+  "story": {
+    "de": "Jeden Morgen tippt Mario dieselben Befehle, wenn er den Laden öffnet. Das kann der Server selbst! Ein **Skript** ist eine Textdatei voller Befehle, die nacheinander ablaufen.",
+    "uk": "Щоранку Маріо вводить ті самі команди, коли відкриває піцерію. Сервер може зробити це сам! **Скрипт** – це текстовий файл з командами, які виконуються одна за одною.",
+    "tr": "Mario her sabah dükkânı açarken aynı komutları yazıyor. Bunu sunucu kendisi yapabilir! **Betik**, art arda çalışan komutlarla dolu bir metin dosyasıdır."
+  },
+  "task": {
+    "de": "Schreibe das Skript **~/oeffnen.sh**. Es soll **Marios Pizza ist geöffnet!** und darunter das aktuelle Datum ausgeben.",
+    "uk": "Напиши скрипт **~/oeffnen.sh**. Він має виводити **Marios Pizza ist geöffnet!** і під цим поточну дату.",
+    "tr": "**~/oeffnen.sh** betiğini yaz. **Marios Pizza ist geöffnet!** ve altına güncel tarihi yazdırmalı."
+  },
+  "commands": [
+    "nano oeffnen.sh",
+    "#!/bin/bash",
+    "echo",
+    "date",
+    "chmod u+x oeffnen.sh",
+    "./oeffnen.sh"
+  ],
+  "learn": {
+    "intro": {
+      "de": "Die erste Zeile **#!/bin/bash** (Shebang) sagt Linux, welches Programm das Skript ausführt. Danach kommen ganz normale Befehle, einer pro Zeile.",
+      "uk": "Перший рядок **#!/bin/bash** (shebang) каже Linux, яка програма виконує скрипт. Далі йдуть звичайні команди, по одній у рядку.",
+      "tr": "İlk satır **#!/bin/bash** (shebang), Linux'a betiği hangi programın çalıştıracağını söyler. Sonra her satırda bir tane olmak üzere normal komutlar gelir."
+    },
+    "items": [
+      {
+        "cmd": "nano datei",
+        "abbr": "nano editor",
+        "what": {
+          "de": "Öffnet einen Texteditor. Speichern: Strg+O, Enter – Beenden: Strg+X.",
+          "uk": "Відкриває текстовий редактор. Зберегти: Ctrl+O, Enter – вийти: Ctrl+X.",
+          "tr": "Metin düzenleyici açar. Kaydet: Ctrl+O, Enter – Çık: Ctrl+X."
+        },
+        "ex": "nano oeffnen.sh"
+      },
+      {
+        "cmd": "#!/bin/bash",
+        "abbr": "shebang",
+        "what": {
+          "de": "Muss ganz oben in der ersten Zeile stehen.",
+          "uk": "Має стояти на самому початку, в першому рядку.",
+          "tr": "En üstte, ilk satırda olmalı."
+        }
+      },
+      {
+        "cmd": "chmod u+x skript.sh",
+        "abbr": "change mode, execute",
+        "what": {
+          "de": "Macht das Skript ausführbar.",
+          "uk": "Робить скрипт виконуваним.",
+          "tr": "Betiği çalıştırılabilir yapar."
+        }
+      },
+      {
+        "cmd": "./skript.sh",
+        "abbr": "dot slash",
+        "what": {
+          "de": "Startet das Skript im aktuellen Ordner. Ohne ./ sucht Linux nur in den Programm-Ordnern.",
+          "uk": "Запускає скрипт у поточній папці. Без ./ Linux шукає лише в папках програм.",
+          "tr": "Betiği bulunduğun klasörde başlatır. ./ olmadan Linux sadece program klasörlerinde arar."
+        },
+        "ex": "./oeffnen.sh"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "input": false,
+      "text": {
+        "de": "Lege mit `nano oeffnen.sh` die Datei an. Die **erste Zeile** muss `#!/bin/bash` sein, dann zwei Befehle: `echo \"Marios Pizza ist geöffnet!\"` und `date`.",
+        "uk": "Створи файл через `nano oeffnen.sh`. **Перший рядок** має бути `#!/bin/bash`, далі дві команди: `echo \"Marios Pizza ist geöffnet!\"` і `date`.",
+        "tr": "`nano oeffnen.sh` ile dosyayı oluştur. **İlk satır** `#!/bin/bash` olmalı, sonra iki komut: `echo \"Marios Pizza ist geöffnet!\"` ve `date`."
+      }
+    },
+    {
+      "input": false,
+      "text": {
+        "de": "Mach das Skript ausführbar und starte es mit `./oeffnen.sh`.",
+        "uk": "Зроби скрипт виконуваним і запусти через `./oeffnen.sh`.",
+        "tr": "Betiği çalıştırılabilir yap ve `./oeffnen.sh` ile başlat."
+      }
+    },
+    {
+      "input": true,
+      "text": {
+        "de": "Tippe nur `oeffnen.sh` (ohne `./`). **Was meldet die Shell?**",
+        "uk": "Введи лише `oeffnen.sh` (без `./`). **Що повідомляє оболонка?**",
+        "tr": "Sadece `oeffnen.sh` yaz (`./` olmadan). **Kabuk ne diyor?**"
+      }
+    }
+  ],
+  "hints": [
+    {
+      "cost": 3,
+      "de": "Inhalt der Datei:\n#!/bin/bash\necho \"Marios Pizza ist geöffnet!\"\ndate",
+      "uk": "Вміст файлу:\n#!/bin/bash\necho \"Marios Pizza ist geöffnet!\"\ndate",
+      "tr": "Dosyanın içeriği:\n#!/bin/bash\necho \"Marios Pizza ist geöffnet!\"\ndate"
+    }
+  ]
+}

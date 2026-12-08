@@ -92,6 +92,13 @@ Die Missionen sind nach den Blöcken des Linux-Kurses gegliedert (Namen in `miss
 | 6.2 | Rechte und Besitz | Die Lohnliste | `chmod 600` |
 | 6.3 | Rechte und Besitz | Das Kassenskript | Ausführungsrecht `x`, `./programm` |
 | 6.4 | Rechte und Besitz | Challenge: Neue Abteilungen | Gruppen, Benutzer, `chown`, Sticky Bit (wie Challenge A) |
+| 7.1 | Skripte | Das erste Skript | Shebang, `nano`, `chmod u+x`, `./` |
+| 7.2 | Skripte | Der Bestellzettel | Variablen, Anführungszeichen, `$1` `$2` |
+| 7.3 | Skripte | Ist noch genug da? | `$?`, `if [ -f … ]` |
+| 7.4 | Skripte | Challenge: Das Mitarbeiter-Skript | Prüfen, `exit 1`, `useradd`, `chpasswd`, `chmod 1770` (wie Challenge B) |
+| 8.1 | Sichern | Die Sicherung | `tar -czvf`, `tar -tzf` |
+| 8.2 | Sichern | Hoppla, gelöscht! | `tar -x … -C`, `gzip` |
+| 8.3 | Sichern | Challenge: Das Log-Archiv | `tar -cvf` ohne Pfade, `-tvf`, `-xvf -C` (wie Challenge C) |
 | 9.1 | System und Dienste | Die Bestellseite ist down! | `curl`, `nginx -t`, `service` |
 
 Neue Mission anlegen: Ordner `bNN-K-name` (z. B. `b04-1-kassenbericht`), darin `mission.json` mit `"block": 4`.

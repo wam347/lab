@@ -1,0 +1,98 @@
+{
+  "block": 8,
+  "points": 15,
+  "title": {
+    "de": "Die Sicherung",
+    "uk": "Резервна копія",
+    "tr": "Yedek"
+  },
+  "story": {
+    "de": "Marios Rezepte sind das Wertvollste im ganzen Laden. Wenn die Festplatte kaputtgeht, wären sie weg. Zeit für eine **Sicherung** (Backup)!",
+    "uk": "Рецепти Маріо – найцінніше в усій піцерії. Якщо жорсткий диск зламається, вони зникнуть. Час зробити **резервну копію** (backup)!",
+    "tr": "Mario'nun tarifleri dükkândaki en değerli şey. Sabit disk bozulursa kaybolurlar. **Yedekleme** (backup) zamanı!"
+  },
+  "task": {
+    "de": "Packe den Ordner **~/rezepte** in das komprimierte Archiv **~/sicherung/rezepte.tar.gz** und schau hinein, ohne es auszupacken.",
+    "uk": "Запакуй папку **~/rezepte** у стиснений архів **~/sicherung/rezepte.tar.gz** і подивись у нього, не розпаковуючи.",
+    "tr": "**~/rezepte** klasörünü sıkıştırılmış **~/sicherung/rezepte.tar.gz** arşivine paketle ve açmadan içine bak."
+  },
+  "commands": [
+    "mkdir ~/sicherung",
+    "tar -czvf",
+    "tar -tzf",
+    "ls -lh"
+  ],
+  "learn": {
+    "intro": {
+      "de": "**tar** (tape archive) packt viele Dateien in **eine** Archivdatei. Mit **z** wird das Archiv zusätzlich mit gzip komprimiert (.tar.gz). Die Buchstaben merkst du dir so: **c**reate, e**x**tract, lis**t** – **z** gzip, **v** verbose, **f** file.",
+      "uk": "**tar** (tape archive) пакує багато файлів в **один** архівний файл. З **z** архів додатково стискається gzip (.tar.gz). Букви запам’ятай так: **c**reate (створити), e**x**tract (розпакувати), lis**t** (показати) – **z** gzip, **v** verbose (докладно), **f** file (файл).",
+      "tr": "**tar** (tape archive) birçok dosyayı **tek** bir arşiv dosyasına paketler. **z** ile arşiv ayrıca gzip ile sıkıştırılır (.tar.gz). Harfleri şöyle hatırla: **c**reate (oluştur), e**x**tract (çıkar), lis**t** (listele) – **z** gzip, **v** verbose (ayrıntılı), **f** file (dosya)."
+    },
+    "items": [
+      {
+        "cmd": "tar -czvf ziel.tar.gz ordner",
+        "abbr": "create, gzip, verbose, file",
+        "what": {
+          "de": "Erstellt ein komprimiertes Archiv. Das f steht immer direkt vor dem Archivnamen!",
+          "uk": "Створює стиснений архів. f завжди стоїть прямо перед назвою архіву!",
+          "tr": "Sıkıştırılmış bir arşiv oluşturur. f her zaman arşiv adının hemen önünde olur!"
+        },
+        "ex": "tar -czvf ~/sicherung/rezepte.tar.gz rezepte"
+      },
+      {
+        "cmd": "tar -tzf archiv.tar.gz",
+        "abbr": "list",
+        "what": {
+          "de": "Zeigt den Inhalt, ohne auszupacken.",
+          "uk": "Показує вміст без розпакування.",
+          "tr": "Açmadan içeriği gösterir."
+        },
+        "ex": "tar -tzf ~/sicherung/rezepte.tar.gz"
+      },
+      {
+        "cmd": "ls -lh",
+        "abbr": "human readable",
+        "what": {
+          "de": "Größen in KB/MB statt in Byte.",
+          "uk": "Розміри в КБ/МБ замість байтів.",
+          "tr": "Boyutlar bayt yerine KB/MB olarak."
+        },
+        "ex": "ls -lh ~/sicherung"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "input": false,
+      "text": {
+        "de": "Lege den Ordner **~/sicherung** an. Gehe mit `cd ~` in deinen Home-Ordner und erstelle dort das Archiv **~/sicherung/rezepte.tar.gz** aus dem Ordner **rezepte**.",
+        "uk": "Створи папку **~/sicherung**. Перейди через `cd ~` у домашню папку і створи там архів **~/sicherung/rezepte.tar.gz** з папки **rezepte**.",
+        "tr": "**~/sicherung** klasörünü oluştur. `cd ~` ile ev klasörüne git ve orada **rezepte** klasöründen **~/sicherung/rezepte.tar.gz** arşivini oluştur."
+      }
+    },
+    {
+      "input": true,
+      "text": {
+        "de": "Liste das Archiv mit `tar -tzf`. **Wie viele Einträge (Zeilen) zeigt es?** Tipp: `| wc -l`",
+        "uk": "Покажи вміст архіву через `tar -tzf`. **Скільки записів (рядків) він показує?** Порада: `| wc -l`",
+        "tr": "Arşivi `tar -tzf` ile listele. **Kaç giriş (satır) gösteriyor?** İpucu: `| wc -l`"
+      }
+    },
+    {
+      "input": true,
+      "text": {
+        "de": "**Wofür steht das z in -czvf?**",
+        "uk": "**Що означає z у -czvf?**",
+        "tr": "**-czvf içindeki z ne anlama geliyor?**"
+      }
+    }
+  ],
+  "hints": [
+    {
+      "cost": 3,
+      "de": "cd ~ && mkdir -p sicherung && tar -czvf sicherung/rezepte.tar.gz rezepte",
+      "uk": "cd ~ && mkdir -p sicherung && tar -czvf sicherung/rezepte.tar.gz rezepte",
+      "tr": "cd ~ && mkdir -p sicherung && tar -czvf sicherung/rezepte.tar.gz rezepte"
+    }
+  ]
+}

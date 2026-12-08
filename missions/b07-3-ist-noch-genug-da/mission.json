@@ -1,0 +1,96 @@
+{
+  "block": 7,
+  "points": 20,
+  "title": {
+    "de": "Ist noch genug da?",
+    "uk": "Чи вистачає запасів?",
+    "tr": "Yeterince var mı?"
+  },
+  "story": {
+    "de": "Im Ordner **~/lager** liegt für jede vorhandene Zutat eine Datei. Ein Skript soll sagen, ob eine Zutat da ist oder nachbestellt werden muss. Dafür muss es **entscheiden** können.",
+    "uk": "У папці **~/lager** для кожного наявного інгредієнта є файл. Скрипт має сказати, чи є інгредієнт, чи його треба дозамовити. Для цього він має вміти **вирішувати**.",
+    "tr": "**~/lager** klasöründe mevcut her malzeme için bir dosya var. Bir betik, malzemenin olup olmadığını veya sipariş edilmesi gerektiğini söylemeli. Bunun için **karar verebilmeli**."
+  },
+  "task": {
+    "de": "Finde heraus, was `$?` bedeutet. Schreibe dann **~/lager.sh**: `./lager.sh mehl` → **mehl ist da**, `./lager.sh kaese` → **kaese nachbestellen!**",
+    "uk": "З’ясуй, що означає `$?`. Потім напиши **~/lager.sh**: `./lager.sh mehl` → **mehl ist da**, `./lager.sh kaese` → **kaese nachbestellen!**",
+    "tr": "`$?` ne demek, bul. Sonra **~/lager.sh** yaz: `./lager.sh mehl` → **mehl ist da**, `./lager.sh kaese` → **kaese nachbestellen!**"
+  },
+  "commands": [
+    "ls ~/lager",
+    "echo $?",
+    "if [ -f datei ]; then … else … fi"
+  ],
+  "learn": {
+    "intro": {
+      "de": "Jeder Befehl hinterlässt einen **Rückgabewert** in `$?`: **0 = alles ok**, alles andere = Fehler. `if` prüft so einen Wert und entscheidet.",
+      "uk": "Кожна команда залишає **код повернення** в `$?`: **0 = усе гаразд**, будь-що інше = помилка. `if` перевіряє таке значення і вирішує.",
+      "tr": "Her komut `$?` içinde bir **dönüş değeri** bırakır: **0 = her şey yolunda**, diğer her şey = hata. `if` bu değeri kontrol eder ve karar verir."
+    },
+    "items": [
+      {
+        "cmd": "echo $?",
+        "abbr": "exit status",
+        "what": {
+          "de": "Zeigt den Rückgabewert des letzten Befehls.",
+          "uk": "Показує код повернення останньої команди.",
+          "tr": "Son komutun dönüş değerini gösterir."
+        },
+        "ex": "ls /gibtsnicht; echo $?"
+      },
+      {
+        "cmd": "[ -f datei ]",
+        "abbr": "test file",
+        "what": {
+          "de": "Prüft, ob eine Datei existiert. Leerzeichen innerhalb der Klammern sind Pflicht!",
+          "uk": "Перевіряє, чи існує файл. Пробіли всередині дужок обов’язкові!",
+          "tr": "Bir dosyanın var olup olmadığını kontrol eder. Köşeli parantez içindeki boşluklar zorunlu!"
+        }
+      },
+      {
+        "cmd": "if … then … else … fi",
+        "abbr": "if then else",
+        "what": {
+          "de": "Wenn die Bedingung stimmt, then-Teil, sonst else-Teil. fi beendet das if.",
+          "uk": "Якщо умова виконується – частина then, інакше – else. fi завершує if.",
+          "tr": "Koşul doğruysa then kısmı, değilse else kısmı. fi, if'i bitirir."
+        },
+        "ex": "if [ -f ~/lager/$1 ]; then\n  echo \"$1 ist da\"\nelse\n  echo \"$1 nachbestellen!\"\nfi"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "input": true,
+      "text": {
+        "de": "Tippe `ls /gibtsnicht` und direkt danach `echo $?`. **Welche Zahl erscheint?**",
+        "uk": "Введи `ls /gibtsnicht` і одразу після цього `echo $?`. **Яке число з’являється?**",
+        "tr": "`ls /gibtsnicht` ve hemen ardından `echo $?` yaz. **Hangi sayı çıkıyor?**"
+      }
+    },
+    {
+      "input": true,
+      "text": {
+        "de": "Tippe `ls ~/lager` und danach `echo $?`. **Welche Zahl bedeutet „alles ok“?**",
+        "uk": "Введи `ls ~/lager`, а потім `echo $?`. **Яке число означає «усе гаразд»?**",
+        "tr": "`ls ~/lager` ve sonra `echo $?` yaz. **Hangi sayı „her şey yolunda“ demek?**"
+      }
+    },
+    {
+      "input": false,
+      "text": {
+        "de": "Schreibe **~/lager.sh** mit `if [ -f … ]`. Der Server testet mit einer Zutat, die da ist, und einer, die fehlt.",
+        "uk": "Напиши **~/lager.sh** з `if [ -f … ]`. Сервер перевіряє з інгредієнтом, який є, і з тим, якого немає.",
+        "tr": "`if [ -f … ]` ile **~/lager.sh** yaz. Sunucu, var olan ve eksik olan bir malzemeyle test ediyor."
+      }
+    }
+  ],
+  "hints": [
+    {
+      "cost": 4,
+      "de": "if [ -f ~/lager/$1 ]; then echo \"$1 ist da\"; else echo \"$1 nachbestellen!\"; fi",
+      "uk": "if [ -f ~/lager/$1 ]; then echo \"$1 ist da\"; else echo \"$1 nachbestellen!\"; fi",
+      "tr": "if [ -f ~/lager/$1 ]; then echo \"$1 ist da\"; else echo \"$1 nachbestellen!\"; fi"
+    }
+  ]
+}

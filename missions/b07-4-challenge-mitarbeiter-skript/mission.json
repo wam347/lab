@@ -1,0 +1,91 @@
+{
+  "block": 7,
+  "points": 40,
+  "title": {
+    "de": "Challenge: Das Mitarbeiter-Skript",
+    "uk": "Челендж: Скрипт для працівників",
+    "tr": "Görev: Çalışan betiği"
+  },
+  "story": {
+    "de": "In Block 5 und 6 hast du Konten, Gruppen und Ordner von Hand angelegt – viele Befehle, viele Tippfehler. Jetzt baust du ein Skript, das das für **jeden** neuen Mitarbeiter erledigt.",
+    "uk": "У блоках 5 і 6 ти створював облікові записи, групи й папки вручну – багато команд, багато помилок. Тепер ти створиш скрипт, який робить це для **кожного** нового працівника.",
+    "tr": "5. ve 6. bloklarda hesapları, grupları ve klasörleri elle oluşturdun – çok komut, çok yazım hatası. Şimdi bunu **her** yeni çalışan için yapan bir betik yazıyorsun."
+  },
+  "task": {
+    "de": "Ohne Anleitung: **~/neuer_mitarbeiter.sh**, Aufruf `sudo ./neuer_mitarbeiter.sh benutzer gruppe`\n• Gibt es die **Gruppe** schon → Fehlermeldung und Abbruch mit `exit 1`\n• Gibt es den **Benutzer** schon → Fehlermeldung und Abbruch mit `exit 1`\n• Gruppe anlegen, dann Benutzer mit Home-Ordner, Shell /bin/bash und dieser Gruppe als Hauptgruppe\n• Startpasswort **Pizza2026!** setzen\n• Ordner **/benutzer** (direkt unter /) anlegen: Besitzer = Benutzer, Gruppe = Gruppe\n• Rechte: Besitzer und Gruppe alles, Andere nichts, dazu das Sticky Bit\n• Keine festen Namen im Skript – nur `$1` und `$2`!",
+    "uk": "Без інструкції: **~/neuer_mitarbeiter.sh**, виклик `sudo ./neuer_mitarbeiter.sh користувач група`\n• Якщо **група** вже існує → повідомлення про помилку і вихід з `exit 1`\n• Якщо **користувач** вже існує → повідомлення про помилку і вихід з `exit 1`\n• Створити групу, потім користувача з домашньою папкою, оболонкою /bin/bash і цією групою як основною\n• Задати початковий пароль **Pizza2026!**\n• Створити папку **/користувач** (одразу під /): власник = користувач, група = група\n• Права: власник і група – усе, інші – нічого, плюс sticky bit\n• Жодних фіксованих імен у скрипті – лише `$1` і `$2`!",
+    "tr": "Talimatsız: **~/neuer_mitarbeiter.sh**, çağrı `sudo ./neuer_mitarbeiter.sh kullanıcı grup`\n• **Grup** zaten varsa → hata mesajı ve `exit 1` ile çıkış\n• **Kullanıcı** zaten varsa → hata mesajı ve `exit 1` ile çıkış\n• Grubu oluştur, sonra ev klasörü, /bin/bash kabuğu ve bu grup ana grup olacak şekilde kullanıcıyı oluştur\n• Başlangıç şifresi **Pizza2026!** ayarla\n• **/kullanıcı** klasörünü (doğrudan / altında) oluştur: sahip = kullanıcı, grup = grup\n• İzinler: sahip ve grup her şey, diğerleri hiçbir şey, ayrıca sticky bit\n• Betikte sabit isim yok – sadece `$1` ve `$2`!"
+  },
+  "commands": [
+    "getent group",
+    "id",
+    "exit 1",
+    "groupadd",
+    "useradd -m -s /bin/bash -g",
+    "chpasswd",
+    "mkdir",
+    "chown",
+    "chmod 1770"
+  ],
+  "learn": {
+    "intro": {
+      "de": "Diese Challenge verbindet Block 5, 6 und 7. Teste dein Skript mehrmals – auch mit Namen, die es schon gibt. Der Server prüft es mit eigenen, zufälligen Namen.",
+      "uk": "Цей челендж поєднує блоки 5, 6 і 7. Перевір свій скрипт кілька разів – також з іменами, які вже існують. Сервер перевіряє його з власними випадковими іменами.",
+      "tr": "Bu görev 5., 6. ve 7. blokları birleştirir. Betiğini birkaç kez test et – zaten var olan isimlerle de. Sunucu onu kendi rastgele isimleriyle kontrol eder."
+    },
+    "items": [
+      {
+        "cmd": "getent group name",
+        "abbr": "get entries",
+        "what": {
+          "de": "Findet eine Gruppe → Rückgabewert 0, sonst 2.",
+          "uk": "Знаходить групу → код 0, інакше 2.",
+          "tr": "Bir grubu bulursa → dönüş değeri 0, yoksa 2."
+        },
+        "ex": "if getent group \"$2\" >/dev/null; then\n  echo \"Gruppe $2 gibt es schon\"\n  exit 1\nfi"
+      },
+      {
+        "cmd": "id name",
+        "abbr": "identity",
+        "what": {
+          "de": "Klappt nur, wenn es den Benutzer gibt → für die Prüfung nutzbar.",
+          "uk": "Працює лише, якщо користувач існує → можна використати для перевірки.",
+          "tr": "Sadece kullanıcı varsa çalışır → kontrol için kullanılabilir."
+        }
+      },
+      {
+        "cmd": "echo \"user:passwort\" | chpasswd",
+        "abbr": "change passwords",
+        "what": {
+          "de": "Setzt ein Passwort ohne Rückfrage – praktisch im Skript.",
+          "uk": "Задає пароль без запитання – зручно у скрипті.",
+          "tr": "Soru sormadan şifre ayarlar – betikte pratik."
+        },
+        "ex": "echo \"$1:Pizza2026!\" | chpasswd"
+      },
+      {
+        "cmd": "exit 1",
+        "abbr": "exit",
+        "what": {
+          "de": "Beendet das Skript sofort mit Fehler-Rückgabewert 1.",
+          "uk": "Одразу завершує скрипт з кодом помилки 1.",
+          "tr": "Betiği hemen 1 hata dönüş değeriyle bitirir."
+        }
+      }
+    ]
+  },
+  "hints": [
+    {
+      "cost": 4,
+      "de": "Reihenfolge: erst beide Prüfungen (getent group \"$2\", id \"$1\"), dann groupadd, useradd, chpasswd, mkdir, chown, chmod.",
+      "uk": "Порядок: спочатку обидві перевірки (getent group \"$2\", id \"$1\"), потім groupadd, useradd, chpasswd, mkdir, chown, chmod.",
+      "tr": "Sıra: önce iki kontrol (getent group \"$2\", id \"$1\"), sonra groupadd, useradd, chpasswd, mkdir, chown, chmod."
+    },
+    {
+      "cost": 4,
+      "de": "useradd -m -s /bin/bash -g \"$2\" \"$1\" · mkdir \"/$1\" · chown \"$1:$2\" \"/$1\" · chmod 1770 \"/$1\"",
+      "uk": "useradd -m -s /bin/bash -g \"$2\" \"$1\" · mkdir \"/$1\" · chown \"$1:$2\" \"/$1\" · chmod 1770 \"/$1\"",
+      "tr": "useradd -m -s /bin/bash -g \"$2\" \"$1\" · mkdir \"/$1\" · chown \"$1:$2\" \"/$1\" · chmod 1770 \"/$1\""
+    }
+  ]
+}

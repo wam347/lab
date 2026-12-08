@@ -1,0 +1,2 @@
+grep -q "$(echo "$LAB_SECRET" | cut -c1-6)" /home/azubi/kueche/geheimsosse.txt 2>/dev/null || { echo "In ~/kueche fehlt geheimsosse.txt noch.|У ~/kueche ще бракує geheimsosse.txt.|~/kueche içinde geheimsosse.txt hâlâ eksik."; exit 1; }
+echo "Die Geheimsoße ist gerettet! Mario wird nie davon erfahren.|Секретний соус врятовано! Маріо ніколи про це не дізнається.|Gizli sos kurtarıldı! Mario bundan asla haberdar olmayacak."; exit 0

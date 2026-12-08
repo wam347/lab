@@ -1,0 +1,85 @@
+{
+  "block": 8,
+  "points": 30,
+  "title": {
+    "de": "Challenge: Das Log-Archiv",
+    "uk": "Челендж: Архів журналів",
+    "tr": "Görev: Kayıt arşivi"
+  },
+  "story": {
+    "de": "Auf dem Server gab es seltsame Aktivitäten! Bevor jemand die Spuren verwischt, sicherst du alle Protokolldateien (Logs) aus **/var/log**.",
+    "uk": "На сервері була дивна активність! Перш ніж хтось замете сліди, ти зберігаєш усі журнальні файли (логи) з **/var/log**.",
+    "tr": "Sunucuda tuhaf etkinlikler oldu! Biri izleri silmeden önce **/var/log** içindeki tüm kayıt dosyalarını (log) yedekliyorsun."
+  },
+  "task": {
+    "de": "Ohne Anleitung:\n• Alle Dateien in **/var/log**, die auf **.log** enden, in das Archiv **~/archive/log.tar** packen (nicht komprimiert)\n• Im Archiv **keine Pfade** – nur die Dateinamen (also nicht var/log/…)\n• Beim Packen alle Dateinamen anzeigen lassen (verbose)\n• Den Inhalt des Archivs auflisten, ohne auszupacken\n• Das Archiv in den Ordner **~/backup** auspacken",
+    "uk": "Без інструкції:\n• Усі файли в **/var/log**, що закінчуються на **.log**, запакувати в архів **~/archive/log.tar** (без стиснення)\n• В архіві **жодних шляхів** – лише назви файлів (тобто не var/log/…)\n• Під час пакування показувати всі назви файлів (verbose)\n• Показати вміст архіву, не розпаковуючи\n• Розпакувати архів у папку **~/backup**",
+    "tr": "Talimatsız:\n• **/var/log** içinde **.log** ile biten tüm dosyaları **~/archive/log.tar** arşivine paketle (sıkıştırmadan)\n• Arşivde **yol yok** – sadece dosya adları (yani var/log/… değil)\n• Paketlerken tüm dosya adlarını göster (verbose)\n• Arşivin içeriğini açmadan listele\n• Arşivi **~/backup** klasörüne aç"
+  },
+  "commands": [
+    "cd /var/log",
+    "ls *.log",
+    "tar -cvf",
+    "tar -tvf",
+    "tar -xvf … -C"
+  ],
+  "learn": {
+    "intro": {
+      "de": "Wo du beim Packen **stehst**, bestimmt die Pfade im Archiv. Gehst du vorher mit `cd` in den Ordner, landen nur die Dateinamen im Archiv.",
+      "uk": "Те, **де ти знаходишся** під час пакування, визначає шляхи в архіві. Якщо спочатку перейти через `cd` у папку, в архів потраплять лише назви файлів.",
+      "tr": "Paketlerken **nerede durduğun**, arşivdeki yolları belirler. Önce `cd` ile klasöre girersen, arşive sadece dosya adları girer."
+    },
+    "items": [
+      {
+        "cmd": "tar -cvf archiv.tar dateien",
+        "abbr": "create, verbose, file",
+        "what": {
+          "de": "Archiv ohne Komprimierung (ohne z).",
+          "uk": "Архів без стиснення (без z).",
+          "tr": "Sıkıştırmasız arşiv (z olmadan)."
+        }
+      },
+      {
+        "cmd": "tar -tvf archiv.tar",
+        "abbr": "list, verbose",
+        "what": {
+          "de": "Zeigt den Inhalt mit Rechten, Größe und Datum.",
+          "uk": "Показує вміст із правами, розміром і датою.",
+          "tr": "İçeriği izinler, boyut ve tarihle gösterir."
+        }
+      },
+      {
+        "cmd": "*.log",
+        "abbr": "wildcard",
+        "what": {
+          "de": "Alle Dateien im aktuellen Ordner, die auf .log enden.",
+          "uk": "Усі файли в поточній папці, що закінчуються на .log.",
+          "tr": "Bulunduğun klasörde .log ile biten tüm dosyalar."
+        }
+      },
+      {
+        "cmd": "-C ordner",
+        "abbr": "change directory",
+        "what": {
+          "de": "Beim Auspacken: Ziel-Ordner festlegen.",
+          "uk": "Під час розпакування: вказати цільову папку.",
+          "tr": "Açarken: hedef klasörü belirle."
+        }
+      }
+    ]
+  },
+  "hints": [
+    {
+      "cost": 4,
+      "de": "cd /var/log  ·  mkdir -p ~/archive ~/backup  ·  tar -cvf ~/archive/log.tar *.log",
+      "uk": "cd /var/log  ·  mkdir -p ~/archive ~/backup  ·  tar -cvf ~/archive/log.tar *.log",
+      "tr": "cd /var/log  ·  mkdir -p ~/archive ~/backup  ·  tar -cvf ~/archive/log.tar *.log"
+    },
+    {
+      "cost": 3,
+      "de": "tar -tvf ~/archive/log.tar  ·  tar -xvf ~/archive/log.tar -C ~/backup",
+      "uk": "tar -tvf ~/archive/log.tar  ·  tar -xvf ~/archive/log.tar -C ~/backup",
+      "tr": "tar -tvf ~/archive/log.tar  ·  tar -xvf ~/archive/log.tar -C ~/backup"
+    }
+  ]
+}

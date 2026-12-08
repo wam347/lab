@@ -1,0 +1,100 @@
+{
+  "block": 7,
+  "points": 20,
+  "title": {
+    "de": "Der Bestellzettel",
+    "uk": "Бланк замовлення",
+    "tr": "Sipariş fişi"
+  },
+  "story": {
+    "de": "Jede Bestellung soll einheitlich auf dem Bildschirm erscheinen. Dafür braucht das Skript **Variablen** – Platzhalter für Pizza und Anzahl.",
+    "uk": "Кожне замовлення має однаково з’являтися на екрані. Для цього скрипту потрібні **змінні** – заповнювачі для піци й кількості.",
+    "tr": "Her sipariş ekranda aynı biçimde görünmeli. Bunun için betiğin **değişkenlere** ihtiyacı var – pizza ve adet için yer tutucular."
+  },
+  "task": {
+    "de": "Probiere zuerst Variablen im Terminal aus. Schreibe dann **~/bestellung.sh**: `./bestellung.sh Salami 2` gibt **Bestellung: 2x Salami** aus.",
+    "uk": "Спочатку спробуй змінні в терміналі. Потім напиши **~/bestellung.sh**: `./bestellung.sh Salami 2` виводить **Bestellung: 2x Salami**.",
+    "tr": "Önce değişkenleri terminalde dene. Sonra **~/bestellung.sh** yaz: `./bestellung.sh Salami 2` çıktısı **Bestellung: 2x Salami** olmalı."
+  },
+  "commands": [
+    "pizza=Funghi",
+    "echo \"$pizza\"",
+    "echo '$pizza'",
+    "$1 $2",
+    "chmod u+x"
+  ],
+  "learn": {
+    "intro": {
+      "de": "Eine Variable speichert einen Wert: `pizza=Funghi` (ohne Leerzeichen um das =). Mit `$pizza` holst du den Wert wieder ab. Im Skript stehen `$1`, `$2` … für die Wörter, die du beim Start dahinter schreibst.",
+      "uk": "Змінна зберігає значення: `pizza=Funghi` (без пробілів навколо =). Через `$pizza` ти отримуєш значення. У скрипті `$1`, `$2` … – це слова, які ти пишеш після назви при запуску.",
+      "tr": "Bir değişken bir değer saklar: `pizza=Funghi` (= etrafında boşluk yok). `$pizza` ile değeri geri alırsın. Betikte `$1`, `$2` … başlatırken arkasına yazdığın kelimelerdir."
+    },
+    "items": [
+      {
+        "cmd": "name=wert",
+        "abbr": "variable",
+        "what": {
+          "de": "Speichert einen Wert. Kein Leerzeichen vor oder nach dem =!",
+          "uk": "Зберігає значення. Жодних пробілів перед або після =!",
+          "tr": "Bir değer saklar. = işaretinden önce veya sonra boşluk yok!"
+        },
+        "ex": "pizza=Funghi"
+      },
+      {
+        "cmd": "\"$name\"",
+        "abbr": "double quotes",
+        "what": {
+          "de": "In doppelten Anführungszeichen wird $name durch den Wert ersetzt.",
+          "uk": "У подвійних лапках $name замінюється значенням.",
+          "tr": "Çift tırnak içinde $name değeriyle değiştirilir."
+        },
+        "ex": "echo \"Heute: $pizza\""
+      },
+      {
+        "cmd": "'$name'",
+        "abbr": "single quotes",
+        "what": {
+          "de": "In einfachen Anführungszeichen bleibt alles genau so stehen.",
+          "uk": "В одинарних лапках усе залишається як є.",
+          "tr": "Tek tırnak içinde her şey olduğu gibi kalır."
+        }
+      },
+      {
+        "cmd": "$1  $2  $#",
+        "abbr": "parameters",
+        "what": {
+          "de": "Erstes und zweites Wort nach dem Skriptnamen; $# = Anzahl der Wörter.",
+          "uk": "Перше й друге слово після назви скрипту; $# = кількість слів.",
+          "tr": "Betik adından sonraki birinci ve ikinci kelime; $# = kelime sayısı."
+        },
+        "ex": "./bestellung.sh Salami 2"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "input": true,
+      "text": {
+        "de": "Tippe `pizza=Funghi`, dann `echo \"$pizza\"` und danach `echo '$pizza'`. **Was gibt der letzte Befehl aus?**",
+        "uk": "Введи `pizza=Funghi`, потім `echo \"$pizza\"`, а далі `echo '$pizza'`. **Що виводить остання команда?**",
+        "tr": "`pizza=Funghi`, sonra `echo \"$pizza\"` ve ardından `echo '$pizza'` yaz. **Son komut ne yazdırıyor?**"
+      }
+    },
+    {
+      "input": false,
+      "text": {
+        "de": "Schreibe **~/bestellung.sh**: `./bestellung.sh Salami 2` → `Bestellung: 2x Salami`. Der Server testet mit anderen Pizzen!",
+        "uk": "Напиши **~/bestellung.sh**: `./bestellung.sh Salami 2` → `Bestellung: 2x Salami`. Сервер перевіряє з іншими піцами!",
+        "tr": "**~/bestellung.sh** yaz: `./bestellung.sh Salami 2` → `Bestellung: 2x Salami`. Sunucu başka pizzalarla test ediyor!"
+      }
+    }
+  ],
+  "hints": [
+    {
+      "cost": 3,
+      "de": "Die wichtige Zeile: echo \"Bestellung: ${2}x $1\"",
+      "uk": "Важливий рядок: echo \"Bestellung: ${2}x $1\"",
+      "tr": "Önemli satır: echo \"Bestellung: ${2}x $1\""
+    }
+  ]
+}
