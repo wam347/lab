@@ -102,7 +102,7 @@ function classInfo(c) {
     id: c.id, name: c.name, year: c.year, code: c.code, owner: owner ? owner.name : '?', ownerId: c.ownerId, teacherIds: c.teacherIds || [],
     teachers: (c.teacherIds || []).map((tid) => (db().teachers.find((t) => t.id === tid) || {}).name).filter(Boolean),
     users: db().users.filter((u) => u.classId === c.id).length, teams: db().teams.filter((t) => t.classId === c.id).length,
-    release: G.releaseOf(c), missions: missions.map((m) => ({ id: m.id, title: m.title.de, points: m.points })),
+    release: G.releaseOf(c), missions: missions.map((m) => ({ id: m.id, nr: m.nr, block: m.block || 0, title: m.title.de, points: m.points })),
   };
 }
 r.get('/classes', (req, res) => send(res, 200, db().classes.filter(req.visible).map(classInfo)));
@@ -150,7 +150,7 @@ function classReport(cls, states) {
     const solved = matrix.filter((x) => x.cells[i].solved).length;
     const hints = matrix.reduce((s, x) => s + x.cells[i].hints, 0);
     const attempts = matrix.reduce((s, x) => s + x.cells[i].attempts, 0);
-    return { id: m.id, title: m.title.de, points: m.points, n, solved, pct: n ? Math.round((solved / n) * 100) : null,
+    return { id: m.id, nr: m.nr, title: m.title.de, points: m.points, n, solved, pct: n ? Math.round((solved / n) * 100) : null,
       avgHints: n ? Math.round((hints / n) * 10) / 10 : 0, avgAttempts: n ? Math.round((attempts / n) * 10) / 10 : 0 };
   });
 
@@ -164,7 +164,7 @@ function classReport(cls, states) {
       score: G.totalScore(G.progressOf(wsId)), server: states[wsId] || 'aus', created: u.created };
   }).sort((a, b) => a.name.localeCompare(b.name));
 
-  return { class: classInfo(cls), missions: missions.map((m) => ({ id: m.id, title: m.title.de, points: m.points, hints: (m.hints || []).length })),
+  return { class: classInfo(cls), blocks: G.blocks, missions: missions.map((m) => ({ id: m.id, nr: m.nr, block: m.block || 0, title: m.title.de, points: m.points, hints: (m.hints || []).length })),
     matrix, stats, students, teamMax: G.TEAM_MAX };
 }
 
@@ -229,7 +229,7 @@ r.get('/class/:cid/export', (req, res) => {
     const prog = G.progressOf(w.id);
     for (const m of missions) {
       const s = prog.solved[m.id];
-      rows.push([w.kind === 'team' ? 'Team' : 'Einzeln', w.name, w.members.join(', '), m.title.de, m.points, G.missionScore(m, prog),
+      rows.push([w.kind === 'team' ? 'Team' : 'Einzeln', w.name, w.members.join(', '), `${m.nr} ${m.title.de}`, m.points, G.missionScore(m, prog),
         s ? 'ja' : 'nein', s ? s.by : '', s ? fmt(s.at) : '', prog.hints[m.id] || 0, prog.attempts[m.id] || 0]);
     }
   }

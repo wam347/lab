@@ -31,8 +31,20 @@ function loadMissions() {
       console.error(`Mission ${dir} übersprungen: ${e.message}`);
     }
   }
-  console.log(`${missions.length} Missionen geladen: ${missions.map((m) => m.id).join(', ')}`);
+  // Nummer je Block: 1.1, 1.2, 2.1 …
+  const count = {};
+  for (const m of missions) {
+    const b = m.block || 0;
+    count[b] = (count[b] || 0) + 1;
+    m.nr = b ? `${b}.${count[b]}` : String(count[b]);
+  }
+  console.log(`${missions.length} Missionen geladen: ${missions.map((m) => m.nr).join(', ')}`);
   return missions;
 }
 
-module.exports = { loadMissions };
+// Blocknamen (blocks.json) in DE/UA/TR
+function loadBlocks() {
+  try { return JSON.parse(fs.readFileSync(path.join(MISSIONS_DIR, 'blocks.json'), 'utf8')); } catch { return {}; }
+}
+
+module.exports = { loadMissions, loadBlocks };

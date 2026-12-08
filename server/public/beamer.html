@@ -25,7 +25,7 @@
       document.getElementById('err').textContent = '';
       document.getElementById('cls').textContent = d.class;
       document.getElementById('head').innerHTML = '<th>#</th><th>Team</th>'
-        + d.missions.map((m, i) => `<th title="${esc(m.title.de)}">${i + 1}</th>`).join('')
+        + d.missions.map((m) => `<th title="${esc(m.title.de)}">${esc(m.nr)}</th>`).join('')
         + '<th style="text-align:right">Punkte</th>';
       let rank = 0; let prev = null;
       document.getElementById('body').innerHTML = d.entries.map((t, i) => {

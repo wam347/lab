@@ -115,21 +115,32 @@
     $('#fontctl').title = UI.de.font;
     langSwitch($('#langswitch'), lang, (l) => { lang = l; renderAll(); });
 
+    // Missionen nach Blöcken gruppiert
     const tabs = $('#tabs');
     tabs.innerHTML = '';
+    let lastBlock = null;
+    let group = null;
     me.missions.forEach((m, i) => {
+      if (m.block !== lastBlock) {
+        lastBlock = m.block;
+        group = document.createElement('div');
+        group.className = 'tabgroup';
+        const bt = (me.blocks || {})[m.block];
+        // kurz halten, damit mehrere Blöcke nebeneinander passen; Name als Tooltip
+        group.innerHTML = `<div class="tablabel">${m.block ? `Block ${m.block}` : ''}</div><div class="tabrow"></div>`;
+        if (bt) group.title = bt.de + (lang !== 'de' && bt[lang] ? ` · ${bt[lang]}` : '');
+        tabs.appendChild(group);
+      }
       const b = document.createElement('button');
       b.className = 'tab' + (i === current ? ' active' : '') + (m.solved ? ' solved' : '') + (m.lock ? ' locked' : '');
-      const zeroBased = me.missions[0] && me.missions[0].id.startsWith('00');
-      b.textContent = m.solved ? '✓' : m.lock ? '🔒' : zeroBased ? i : i + 1;
-      b.title = m.title.de;
+      b.textContent = m.solved ? '✓' : m.lock ? '🔒' : m.nr;
+      b.title = `${m.nr} ${m.title.de}`;
       b.onclick = () => { current = i; keepAnswer = ''; renderAll(); };
-      tabs.appendChild(b);
+      group.querySelector('.tabrow').appendChild(b);
     });
 
     const m = me.missions[current];
-    const nr = me.missions[0] && me.missions[0].id.startsWith('00') ? current : current + 1;
-    const head = `<h2>${nr}. ${tr(m.title, lang)}</h2>`;
+    const head = `<h2>${esc(m.nr)} ${tr(m.title, lang)}</h2>`;
     if (m.lock) {
       const k = m.lock === 'seq' ? 'lockSeq' : 'lockRelease';
       $('#mission').innerHTML = `${head}<div class="pts">${m.points} ${ui('points', lang)}</div>
@@ -275,7 +286,7 @@
   async function rankModal() {
     const r = await api('GET', '/api/ranking');
     modal(`<h2>🏆 ${ui('ranking', lang)}</h2><div style="max-height:60vh;overflow:auto"><table>
-      <tr><th>#</th><th></th>${r.missions.map((m, i) => `<th>${i + 1}</th>`).join('')}<th style="text-align:right">${ui('points', lang)}</th></tr>
+      <tr><th>#</th><th></th>${r.missions.map((m) => `<th>${esc(m.nr)}</th>`).join('')}<th style="text-align:right">${ui('points', lang)}</th></tr>
       ${r.entries.map((e, i) => `<tr class="${e.me ? 'mine' : ''}"><td>${i + 1}</td><td>${e.kind === 'team' ? '👥 ' : ''}${esc(e.name)}</td>
         ${e.solved.map((s) => `<td><span class="ok-dot sm ${s ? 'yes' : ''}"></span></td>`).join('')}<td style="text-align:right"><b>${e.score}</b></td></tr>`).join('')}
       </table></div>`);

@@ -90,6 +90,7 @@ function meView(user) {
     score: G.totalScore(ws.prog),
     maxScore: G.maxScore(),
     missions: missions.map((m) => G.publicMission(m, ws.prog, cls)),
+    blocks: G.blocks,
   };
 }
 

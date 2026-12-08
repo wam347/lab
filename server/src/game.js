@@ -2,9 +2,10 @@
 'use strict';
 const crypto = require('crypto');
 const store = require('./db');
-const { loadMissions } = require('./missions');
+const { loadMissions, loadBlocks } = require('./missions');
 
 const missions = loadMissions();
+const blocks = loadBlocks();
 const TEAM_MAX = parseInt(process.env.TEAM_MAX || '2', 10);
 
 const WORDS = ['BERG', 'WALD', 'SEE', 'KUH', 'ALM', 'TAL', 'EICHE', 'ADLER', 'FUCHS', 'BIBER'];
@@ -78,7 +79,7 @@ function lockOf(m, prog, cls) {
 function publicMission(m, prog, cls) {
   const used = prog.hints[m.id] || 0;
   const lock = lockOf(m, prog, cls);
-  const base = { id: m.id, points: m.points, title: m.title, lock, solved: !!prog.solved[m.id], earned: missionScore(m, prog) };
+  const base = { id: m.id, nr: m.nr, block: m.block || 0, points: m.points, title: m.title, lock, solved: !!prog.solved[m.id], earned: missionScore(m, prog) };
   if (lock) return base;
   const stepsDone = prog.steps[m.id] || 0;
   return {
@@ -120,10 +121,10 @@ function ranking(classId, short = false) {
   });
   // mehr Punkte zuerst, bei Gleichstand wer früher fertig war
   list.sort((a, b) => b.score - a.score || (a.last || Infinity) - (b.last || Infinity) || a.name.localeCompare(b.name));
-  return { missions: missions.map((m) => ({ id: m.id, title: m.title, points: m.points })), entries: list };
+  return { missions: missions.map((m) => ({ id: m.id, nr: m.nr, title: m.title, points: m.points })), entries: list };
 }
 
 module.exports = {
-  missions, TEAM_MAX, userName, fullName, teamOf, membersOf, progressOf, workspaceOf,
+  missions, blocks, TEAM_MAX, userName, fullName, teamOf, membersOf, progressOf, workspaceOf,
   missionScore, totalScore, maxScore, hintCost, releaseOf, lockOf, publicMission, workspacesOfClass, ranking,
 };

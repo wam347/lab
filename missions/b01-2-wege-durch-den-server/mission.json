@@ -1,0 +1,124 @@
+{
+  "block": 1,
+  "points": 10,
+  "title": {
+    "de": "Wege durch den Server",
+    "uk": "Шляхи сервером",
+    "tr": "Sunucuda yollar"
+  },
+  "story": {
+    "de": "Tobi fährt heute die Lieferungen. Seine Tour liegt irgendwo auf dem Server – und Mario will wissen, wie viele Pizzen die Kasse heute verkauft hat.",
+    "uk": "Тобі сьогодні розвозить замовлення. Його маршрут лежить десь на сервері, а Маріо хоче знати, скільки піц сьогодні продала каса.",
+    "tr": "Tobi bugün siparişleri dağıtıyor. Rotası sunucuda bir yerde – Mario da kasanın bugün kaç pizza sattığını bilmek istiyor."
+  },
+  "task": {
+    "de": "Erledige die Schritte. Benutze dabei **absolute** und **relative** Pfade.",
+    "uk": "Виконай кроки. Використовуй **абсолютні** та **відносні** шляхи.",
+    "tr": "Adımları tamamla. **Mutlak** ve **göreli** yolları kullan."
+  },
+  "commands": [
+    "cd /home/azubi/lieferungen/heute",
+    "cat tour.txt",
+    "cd ../../rezepte",
+    "ls",
+    "cat /var/log/pizza/kasse.log",
+    "mkdir ~/touren",
+    "touch ~/touren/heute.txt"
+  ],
+  "learn": {
+    "intro": {
+      "de": "Ein **Pfad** ist der Weg zu einer Datei oder einem Ordner. **Absolut** beginnt mit `/` und funktioniert von überall. **Relativ** beginnt dort, wo du gerade bist.",
+      "uk": "**Шлях** – це дорога до файлу або папки. **Абсолютний** починається з `/` і працює звідусіль. **Відносний** починається там, де ти зараз.",
+      "tr": "**Yol**, bir dosyaya veya klasöre giden yoldur. **Mutlak** yol `/` ile başlar ve her yerden çalışır. **Göreli** yol bulunduğun yerden başlar."
+    },
+    "items": [
+      {
+        "cmd": "cd /var/log",
+        "abbr": "absolute path",
+        "what": {
+          "de": "Absoluter Pfad: startet an der Wurzel /.",
+          "uk": "Абсолютний шлях: починається з кореня /.",
+          "tr": "Mutlak yol: kök dizin / ile başlar."
+        },
+        "ex": "cd /var/log"
+      },
+      {
+        "cmd": "cd rezepte",
+        "abbr": "relative path",
+        "what": {
+          "de": "Relativer Pfad: startet im aktuellen Ordner.",
+          "uk": "Відносний шлях: починається в поточній папці.",
+          "tr": "Göreli yol: bulunduğun klasörden başlar."
+        }
+      },
+      {
+        "cmd": "..",
+        "abbr": "parent directory",
+        "what": {
+          "de": "Eine Ebene höher. `../..` sind zwei Ebenen.",
+          "uk": "На рівень вище. `../..` – два рівні.",
+          "tr": "Bir üst seviye. `../..` iki seviyedir."
+        },
+        "ex": "cd ../.."
+      },
+      {
+        "cmd": "~",
+        "abbr": "home",
+        "what": {
+          "de": "Dein Home-Ordner /home/azubi – von überall erreichbar.",
+          "uk": "Твоя домашня папка /home/azubi – доступна звідусіль.",
+          "tr": "Ev klasörün /home/azubi – her yerden ulaşılır."
+        },
+        "ex": "cd ~"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "input": true,
+      "text": {
+        "de": "Geh mit dem **absoluten** Pfad `cd /home/azubi/lieferungen/heute` in Tobis Ordner und lies `tour.txt`. **Welche Straße steht in der ersten Zeile?**",
+        "uk": "Перейди **абсолютним** шляхом `cd /home/azubi/lieferungen/heute` у папку Тобі і прочитай `tour.txt`. **Яка вулиця в першому рядку?**",
+        "tr": "**Mutlak** yolla `cd /home/azubi/lieferungen/heute` Tobi'nin klasörüne git ve `tour.txt` dosyasını oku. **İlk satırda hangi sokak yazıyor?**"
+      }
+    },
+    {
+      "input": true,
+      "text": {
+        "de": "Geh von dort mit dem **relativen** Pfad `cd ../../rezepte` in den Rezepte-Ordner. **Wie viele Dateien siehst du mit `ls`?** (nur die Zahl)",
+        "uk": "Звідти перейди **відносним** шляхом `cd ../../rezepte` у папку з рецептами. **Скільки файлів показує `ls`?** (лише число)",
+        "tr": "Oradan **göreli** yolla `cd ../../rezepte` tarifler klasörüne git. **`ls` kaç dosya gösteriyor?** (sadece sayı)"
+      }
+    },
+    {
+      "input": true,
+      "text": {
+        "de": "Die Kasse schreibt ihr Protokoll nach `/var/log/pizza/kasse.log`. Lies es mit `cat` – du musst dafür nicht hinwechseln. **Wie viele Pizzen wurden heute verkauft?**",
+        "uk": "Каса пише журнал у `/var/log/pizza/kasse.log`. Прочитай його через `cat` – переходити туди не треба. **Скільки піц продано сьогодні?**",
+        "tr": "Kasa kaydını `/var/log/pizza/kasse.log` dosyasına yazıyor. `cat` ile oku – oraya gitmen gerekmiyor. **Bugün kaç pizza satıldı?**"
+      }
+    },
+    {
+      "input": false,
+      "text": {
+        "de": "Lege – egal wo du gerade bist – mit `~` den Ordner **touren** in deinem Home-Ordner an und darin die leere Datei **heute.txt** (`mkdir ~/touren`, `touch ~/touren/heute.txt`).",
+        "uk": "Де б ти не був, створи за допомогою `~` папку **touren** у домашній папці, а в ній порожній файл **heute.txt** (`mkdir ~/touren`, `touch ~/touren/heute.txt`).",
+        "tr": "Nerede olursan ol, `~` ile ev klasöründe **touren** klasörünü ve içinde boş **heute.txt** dosyasını oluştur (`mkdir ~/touren`, `touch ~/touren/heute.txt`)."
+      }
+    }
+  ],
+  "hints": [
+    {
+      "cost": 2,
+      "de": "Mit `pwd` siehst du jederzeit, wo du gerade bist.",
+      "uk": "Командою `pwd` завжди бачиш, де ти зараз.",
+      "tr": "`pwd` ile her zaman nerede olduğunu görürsün."
+    },
+    {
+      "cost": 2,
+      "de": "Ein Pfad mit `/` am Anfang funktioniert von überall: `cat /var/log/pizza/kasse.log`",
+      "uk": "Шлях з `/` на початку працює звідусіль: `cat /var/log/pizza/kasse.log`",
+      "tr": "Başında `/` olan yol her yerden çalışır: `cat /var/log/pizza/kasse.log`"
+    }
+  ]
+}

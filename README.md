@@ -70,16 +70,22 @@ missions/06-meine-mission/
 - Die Skripte liegen nicht im Container; Schüler können sie also auch mit `sudo` nicht lesen.
 - In `mission.json` funktionieren `**fett**` und `` `code` ``. Vorlage: eine vorhandene Mission kopieren.
 
-## Missionen (Stufe 1, für TAI) – Szenario „Marios Pizza“
+## Missionen – Szenario „Marios Pizza“, gegliedert in Blöcke
 
-Jede Mission beginnt mit einer **Lernkarte** (📘 Lernen): Befehl, englische Herkunft (z. B. `ls` = list), Erklärung und Beispiel zum Anklicken – auf Deutsch plus Ukrainisch oder Türkisch. Danach kommt der Auftrag (🛠).
+Die Missionen sind nach den Blöcken des Linux-Kurses gegliedert (Namen in `missions/blocks.json`, Feld `"block"` in `mission.json`). Die Nummer (z. B. 2.1) ergibt sich aus Block und Reihenfolge der Ordnernamen. Jede Mission beginnt mit einer **Lernkarte** (📘), danach kommt der Auftrag (🛠).
 
-0. **Terminal-Führerschein** – geführt in 4 Schritten: `pwd`, `ls`, `cd`, `cat`, `mkdir` (10 P.)
-1. **Die erste Bestellung** – Datei mit `echo` / `nano` anlegen (10 P.)
-2. **Das geheime Rezept** – versteckte Dateien mit `ls -a` finden (10 P.)
-3. **Die Lohnliste** – Dateirechte mit `ls -l` und `chmod` (15 P.)
-4. **Neue Kollegin an der Kasse** – Benutzer und Gruppen mit `sudo` (15 P.)
-5. **Die Bestellseite ist down!** – nginx-Konfiguration reparieren und starten (20 P.)
+| Nr. | Block | Mission | Inhalt |
+|---|---|---|---|
+| 1.1 | Orientieren | Terminal-Führerschein (geführt) | `pwd`, `ls`, `cd`, `cat`, `mkdir` |
+| 1.2 | Orientieren | Wege durch den Server (geführt) | absolute und relative Pfade, `..`, `~` |
+| 2.1 | Dateien und Ordner | Die erste Bestellung | `echo >`, `nano`, `cat` |
+| 2.2 | Dateien und Ordner | Ordnung schaffen | `mkdir`, `mv`, `rm`, Platzhalter `*` |
+| 2.3 | Dateien und Ordner | Das geheime Rezept | versteckte Dateien, `ls -a` |
+| 5.1 | Benutzer und Gruppen | Neue Kollegin an der Kasse | `sudo`, `useradd`, `groupadd`, `usermod` |
+| 6.1 | Rechte und Besitz | Die Lohnliste | `ls -l`, `chmod` |
+| 9.1 | System und Dienste | Die Bestellseite ist down! | `curl`, `nginx -t`, `service` |
+
+Neue Mission anlegen: Ordner `bNN-K-name` (z. B. `b04-1-kassenbericht`), darin `mission.json` mit `"block": 4`.
 
 Geführte Missionen: In `mission.json` ein Feld `"steps"` (Text je Sprache, `"input": true` für ein Antwortfeld) und je Schritt ein Prüfskript `step-1.sh`, `step-2.sh` … Die Antwort steht im Skript in `$LAB_ANSWER`.
 Lernkarte: Feld `"learn"` mit `"intro"` und `"items"` (`cmd`, `abbr`, `what`, optional `ex`).

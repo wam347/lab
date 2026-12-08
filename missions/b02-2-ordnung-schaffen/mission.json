@@ -1,0 +1,95 @@
+{
+  "block": 2,
+  "points": 15,
+  "title": {
+    "de": "Ordnung schaffen",
+    "uk": "Наводимо лад",
+    "tr": "Düzen kurmak"
+  },
+  "story": {
+    "de": "Im Ordner chaos liegt alles durcheinander: Bestellungen, Rezepte und alte Testdateien. Mario: „So findet keiner mehr was!“",
+    "uk": "У папці chaos усе перемішано: замовлення, рецепти й старі тестові файли. Маріо: «Так ніхто нічого не знайде!»",
+    "tr": "chaos klasöründe her şey karışık: siparişler, tarifler ve eski test dosyaları. Mario: „Böyle kimse bir şey bulamaz!“"
+  },
+  "task": {
+    "de": "Räume **/home/azubi/chaos** auf: Die Bestellungen kommen in den Ordner **bestellungen**, die Rezepte in **rezepte**. Die **.tmp**-Dateien werden gelöscht. Danach liegen in chaos nur noch die beiden Ordner.",
+    "uk": "Наведи лад у **/home/azubi/chaos**: замовлення – в папку **bestellungen**, рецепти – в **rezepte**. Файли **.tmp** видали. Після цього в chaos мають бути лише дві папки.",
+    "tr": "**/home/azubi/chaos** klasörünü düzenle: Siparişler **bestellungen** klasörüne, tarifler **rezepte** klasörüne. **.tmp** dosyalarını sil. Sonunda chaos içinde sadece iki klasör kalmalı."
+  },
+  "commands": [
+    "cd chaos",
+    "ls",
+    "mkdir",
+    "mv",
+    "rm",
+    "ls *.tmp"
+  ],
+  "learn": {
+    "intro": {
+      "de": "Mit **Platzhaltern** (wildcards) triffst du viele Dateien auf einmal: `*` steht für beliebig viele Zeichen, `?` für genau eins.",
+      "uk": "За допомогою **шаблонів** (wildcards) можна вибрати багато файлів одразу: `*` – будь-яка кількість символів, `?` – рівно один.",
+      "tr": "**Joker karakterlerle** (wildcards) birçok dosyayı aynı anda seçersin: `*` herhangi sayıda karakter, `?` tam olarak bir karakter."
+    },
+    "items": [
+      {
+        "cmd": "mkdir a b",
+        "abbr": "make directory",
+        "what": {
+          "de": "Legt mehrere Ordner auf einmal an.",
+          "uk": "Створює кілька папок одразу.",
+          "tr": "Birden çok klasörü aynı anda oluşturur."
+        },
+        "ex": "mkdir bestellungen rezepte"
+      },
+      {
+        "cmd": "mv quelle ziel/",
+        "abbr": "move",
+        "what": {
+          "de": "Verschiebt Dateien in einen Ordner – oder benennt um.",
+          "uk": "Переміщує файли в папку – або перейменовує.",
+          "tr": "Dosyaları bir klasöre taşır – veya yeniden adlandırır."
+        },
+        "ex": "mv bestellung*.txt bestellungen/"
+      },
+      {
+        "cmd": "cp quelle ziel",
+        "abbr": "copy",
+        "what": {
+          "de": "Kopiert – das Original bleibt liegen.",
+          "uk": "Копіює – оригінал залишається.",
+          "tr": "Kopyalar – orijinal yerinde kalır."
+        }
+      },
+      {
+        "cmd": "rm datei",
+        "abbr": "remove",
+        "what": {
+          "de": "Löscht sofort, ohne Papierkorb! Prüfe ein Muster vorher mit `ls`.",
+          "uk": "Видаляє одразу, без кошика! Спочатку перевір шаблон через `ls`.",
+          "tr": "Hemen siler, çöp kutusu yok! Önce deseni `ls` ile kontrol et."
+        },
+        "ex": "ls *.tmp"
+      }
+    ]
+  },
+  "hints": [
+    {
+      "cost": 2,
+      "de": "Erst `cd chaos`, dann `mkdir bestellungen rezepte`.",
+      "uk": "Спочатку `cd chaos`, потім `mkdir bestellungen rezepte`.",
+      "tr": "Önce `cd chaos`, sonra `mkdir bestellungen rezepte`."
+    },
+    {
+      "cost": 3,
+      "de": "`mv bestellung*.txt bestellungen/` und `mv margherita.txt salami.txt rezepte/`",
+      "uk": "`mv bestellung*.txt bestellungen/` і `mv margherita.txt salami.txt rezepte/`",
+      "tr": "`mv bestellung*.txt bestellungen/` ve `mv margherita.txt salami.txt rezepte/`"
+    },
+    {
+      "cost": 3,
+      "de": "Erst prüfen: `ls *.tmp` – dann löschen: `rm *.tmp`",
+      "uk": "Спочатку перевір: `ls *.tmp` – потім видали: `rm *.tmp`",
+      "tr": "Önce kontrol: `ls *.tmp` – sonra sil: `rm *.tmp`"
+    }
+  ]
+}

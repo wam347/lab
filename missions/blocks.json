@@ -1,0 +1,52 @@
+{
+  "1": {
+    "de": "Orientieren",
+    "uk": "Орієнтація",
+    "tr": "Yön bulma"
+  },
+  "2": {
+    "de": "Dateien und Ordner",
+    "uk": "Файли і папки",
+    "tr": "Dosyalar ve klasörler"
+  },
+  "3": {
+    "de": "Hilfe finden",
+    "uk": "Пошук довідки",
+    "tr": "Yardım bulma"
+  },
+  "4": {
+    "de": "Texte auswerten",
+    "uk": "Робота з текстом",
+    "tr": "Metinleri incelemek"
+  },
+  "5": {
+    "de": "Benutzer und Gruppen",
+    "uk": "Користувачі та групи",
+    "tr": "Kullanıcılar ve gruplar"
+  },
+  "6": {
+    "de": "Rechte und Besitz",
+    "uk": "Права і власність",
+    "tr": "İzinler ve sahiplik"
+  },
+  "7": {
+    "de": "Skripte",
+    "uk": "Скрипти",
+    "tr": "Betikler"
+  },
+  "8": {
+    "de": "Sichern",
+    "uk": "Резервне копіювання",
+    "tr": "Yedekleme"
+  },
+  "9": {
+    "de": "System und Dienste",
+    "uk": "Система і служби",
+    "tr": "Sistem ve servisler"
+  },
+  "10": {
+    "de": "Netzwerk",
+    "uk": "Мережа",
+    "tr": "Ağ"
+  }
+}
