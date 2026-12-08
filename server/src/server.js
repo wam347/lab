@@ -1,155 +1,192 @@
 // Live-Lab – Linux-Missionen im Browser
+'use strict';
 const http = require('http');
 const path = require('path');
-const crypto = require('crypto');
 const express = require('express');
 const { WebSocketServer } = require('ws');
 
-const store = require('./state');
+const store = require('./db');
 const lab = require('./labdocker');
-const { loadMissions, publicMission, teamScore } = require('./missions');
+const G = require('./game');
+const teacherRouter = require('./teacher');
 
 const PORT = parseInt(process.env.PORT || '3000', 10);
-const TEACHER_PASSWORD = process.env.TEACHER_PASSWORD || 'lehrer';
-const CLASS_CODE = (process.env.CLASS_CODE || '').trim();
-const MAX_TEAMS = parseInt(process.env.MAX_TEAMS || '20', 10);
-
-store.load();
-const missions = loadMissions();
-const teacherTokens = new Set();
-const lastCheck = new Map();
+const { norm, hashPw, checkPw, id, code } = store;
+const db = () => store.db;
+const missions = G.missions;
 
 const app = express();
-app.use(express.json({ limit: '20kb' }));
+app.disable('x-powered-by');
+app.use(express.json({ limit: '50kb' }));
+app.use((req, res, next) => { if (req.path.startsWith('/api/')) res.set('Cache-Control', 'no-store'); next(); });
+app.get('/admin', (req, res) => res.sendFile(path.join(__dirname, '..', 'public', 'admin.html')));
 app.use(express.static(path.join(__dirname, '..', 'public')));
 // xterm.js lokal ausliefern – funktioniert damit auch ohne Internet im Schulnetz
 const nm = path.join(__dirname, '..', 'node_modules');
 app.use('/vendor/xterm', express.static(path.join(nm, '@xterm', 'xterm')));
 app.use('/vendor/addon-fit', express.static(path.join(nm, '@xterm', 'addon-fit')));
 
-// ---------- Hilfsfunktionen ----------
-const WORDS = ['BERG', 'WALD', 'SEE', 'KUH', 'ALM', 'TAL', 'EICHE', 'ADLER', 'FUCHS', 'BIBER'];
-function makeSecret() {
-  const w = WORDS[crypto.randomInt(WORDS.length)];
-  return `${w}-${crypto.randomInt(1000, 10000)}`;
-}
+app.use('/api/t', teacherRouter);
 
-function teams() {
-  return store.get().teams;
-}
+// ---------- Schüler: Konto ----------
+const fail = (res, status, de, uk, tr) => res.status(status).json({ error: de, errorUk: uk, errorTr: tr });
 
-function findTeamByToken(token) {
-  if (!token) return null;
-  return Object.values(teams()).find((t) => t.tokens && t.tokens.includes(token)) || null;
-}
+app.post('/api/register', (req, res) => {
+  const b = req.body || {};
+  const cls = db().classes.find((c) => c.code === String(b.classCode || '').trim().toUpperCase());
+  if (!cls) return fail(res, 400, 'Klassencode unbekannt.', 'Невідомий код класу.', 'Sınıf kodu bilinmiyor.');
+  const first = String(b.first || '').trim().slice(0, 40), last = String(b.last || '').trim().slice(0, 40);
+  const login = norm(b.login).slice(0, 30), pw = String(b.password || '');
+  if (!first || !last || login.length < 3 || pw.length < 4) {
+    return fail(res, 400, 'Bitte alle Felder ausfüllen (Benutzername ab 3, Passwort ab 4 Zeichen).',
+      'Заповни всі поля (ім’я користувача від 3, пароль від 4 символів).',
+      'Lütfen tüm alanları doldur (kullanıcı adı en az 3, şifre en az 4 karakter).');
+  }
+  if (!/^[a-z0-9._-]+$/.test(login)) {
+    return fail(res, 400, 'Benutzername: nur Kleinbuchstaben, Ziffern, Punkt, Strich.',
+      'Ім’я користувача: лише латинські малі літери, цифри, крапка, дефіс.',
+      'Kullanıcı adı: sadece küçük harf, rakam, nokta, tire.');
+  }
+  if (db().users.some((u) => u.login === login)) return fail(res, 400, 'Benutzername ist schon vergeben.', 'Це ім’я користувача вже зайняте.', 'Bu kullanıcı adı zaten alınmış.');
+  if (db().users.some((u) => u.classId === cls.id && norm(u.first) === norm(first) && norm(u.last) === norm(last))) {
+    return fail(res, 400, 'Du bist in der Klasse schon registriert. Bitte anmelden.', 'Ти вже зареєстрований у класі. Будь ласка, увійди.', 'Bu sınıfta zaten kayıtlısın. Lütfen giriş yap.');
+  }
+  const u = Object.assign({ id: id(), first, last, login, classId: cls.id, teamId: null, created: Date.now() }, hashPw(pw));
+  db().users.push(u); store.save();
+  store.newSession(res, 'sid', { userId: u.id });
+  res.json({ ok: true });
+});
 
-function requireTeam(req, res, next) {
-  const team = findTeamByToken(req.get('x-team-token'));
-  if (!team) return res.status(401).json({ error: 'Bitte neu anmelden.' });
-  req.team = team;
+app.post('/api/login', (req, res) => {
+  const b = req.body || {};
+  const u = db().users.find((x) => x.login === norm(b.login));
+  if (!u || !checkPw(String(b.password || ''), u)) return fail(res, 400, 'Benutzername oder Passwort falsch.', 'Неправильне ім’я користувача або пароль.', 'Kullanıcı adı veya şifre yanlış.');
+  store.newSession(res, 'sid', { userId: u.id });
+  res.json({ ok: true });
+});
+
+app.post('/api/logout', (req, res) => { store.endSession(req, res, 'sid'); res.json({ ok: true }); });
+
+function userOf(req) {
+  const s = store.sessionOf(req, 'sid');
+  return s && s.userId ? db().users.find((u) => u.id === s.userId) : null;
+}
+function requireUser(req, res, next) {
+  const u = userOf(req);
+  if (!u) return fail(res, 401, 'Bitte anmelden.', 'Будь ласка, увійди.', 'Lütfen giriş yap.');
+  req.user = u;
+  req.cls = db().classes.find((c) => c.id === u.classId);
   next();
 }
 
-function requireTeacher(req, res, next) {
-  if (!teacherTokens.has(req.get('x-teacher-token'))) return res.status(401).json({ error: 'Nicht angemeldet.' });
-  next();
-}
-
-function teamView(team) {
+function meView(user) {
+  const cls = db().classes.find((c) => c.id === user.classId);
+  const ws = G.workspaceOf(user);
   return {
-    id: team.id,
-    name: team.name,
-    score: teamScore(missions, team),
-    maxScore: missions.reduce((s, m) => s + m.points, 0),
-    missions: missions.map((m) => publicMission(m, team)),
+    user: { name: G.fullName(user), first: user.first, class: cls ? `${cls.name} (${cls.year})` : '' },
+    team: ws.team ? { name: ws.team.name, code: ws.team.code, members: G.membersOf(ws.team).map(G.fullName), max: G.TEAM_MAX } : null,
+    teamMax: G.TEAM_MAX,
+    ws: { kind: ws.kind, name: ws.name },
+    score: G.totalScore(ws.prog),
+    maxScore: G.maxScore(),
+    missions: missions.map((m) => G.publicMission(m, ws.prog, cls)),
   };
 }
 
-function slug(name) {
-  return name.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 20) || 'team';
-}
+app.get('/api/me', requireUser, (req, res) => res.json(meView(req.user)));
 
-// ---------- Schüler-API ----------
-app.post('/api/join', (req, res) => {
-  const name = String(req.body.name || '').trim().slice(0, 24);
-  const pin = String(req.body.pin || '').trim();
-  const code = String(req.body.classCode || '').trim();
-
-  if (CLASS_CODE && code.toLowerCase() !== CLASS_CODE.toLowerCase()) {
-    return res.status(403).json({ error: 'Klassencode stimmt nicht.', errorUk: 'Код класу неправильний.' });
+// ---------- Team (optional) ----------
+app.post('/api/team/create', requireUser, async (req, res) => {
+  const u = req.user;
+  if (u.teamId) return fail(res, 400, 'Du bist schon in einem Team.', 'Ти вже в команді.', 'Zaten bir takımdasın.');
+  const name = String((req.body || {}).name || '').trim().slice(0, 24);
+  if (name.length < 3) return fail(res, 400, 'Teamname ab 3 Zeichen.', 'Назва команди від 3 символів.', 'Takım adı en az 3 karakter.');
+  if (db().teams.some((t) => t.classId === u.classId && norm(t.name) === norm(name))) {
+    return fail(res, 400, 'Diesen Teamnamen gibt es in der Klasse schon.', 'Така назва команди в класі вже є.', 'Bu takım adı sınıfta zaten var.');
   }
-  if (name.length < 2) return res.status(400).json({ error: 'Teamname zu kurz.', errorUk: 'Назва команди закоротка.' });
-  if (!/^\d{4}$/.test(pin)) return res.status(400).json({ error: 'PIN muss 4 Ziffern haben.', errorUk: 'PIN має містити 4 цифри.' });
-
-  let team = Object.values(teams()).find((t) => t.name.toLowerCase() === name.toLowerCase());
-  if (team) {
-    if (team.pin !== pin) return res.status(403).json({ error: 'Falsche PIN für dieses Team.', errorUk: 'Неправильний PIN для цієї команди.' });
-  } else {
-    if (Object.keys(teams()).length >= MAX_TEAMS) return res.status(403).json({ error: 'Maximale Teamanzahl erreicht.', errorUk: 'Досягнуто максимальної кількості команд.' });
-    const id = `${slug(name)}-${crypto.randomBytes(2).toString('hex')}`;
-    team = {
-      id, name, pin,
-      created: Date.now(),
-      tokens: [],
-      solved: {},
-      hints: {},
-      secrets: Object.fromEntries(missions.map((m) => [m.id, makeSecret()])),
-    };
-    teams()[id] = team;
-  }
-  const token = crypto.randomBytes(24).toString('hex');
-  team.tokens = [...(team.tokens || []).slice(-9), token];
+  const team = { id: id(), name, code: code(5), classId: u.classId, founderId: u.id, created: Date.now() };
+  db().teams.push(team);
+  u.teamId = team.id;
   store.save();
-  // Container schon mal im Hintergrund vorbereiten
-  lab.ensureContainer(team, missions).catch((e) => console.error('Container-Start:', e.message));
-  res.json({ token, team: teamView(team) });
+  lab.stopContainer(`u-${u.id}`).catch(() => {});
+  res.json(meView(u));
 });
 
-app.get('/api/me', requireTeam, (req, res) => res.json(teamView(req.team)));
+app.post('/api/team/join', requireUser, async (req, res) => {
+  const u = req.user;
+  if (u.teamId) return fail(res, 400, 'Du bist schon in einem Team.', 'Ти вже в команді.', 'Zaten bir takımdasın.');
+  const t = db().teams.find((x) => x.code === String((req.body || {}).code || '').trim().toUpperCase() && x.classId === u.classId);
+  if (!t) return fail(res, 400, 'Teamcode in deiner Klasse nicht gefunden.', 'Код команди у твоєму класі не знайдено.', 'Takım kodu sınıfında bulunamadı.');
+  if (G.membersOf(t).length >= G.TEAM_MAX) return fail(res, 400, `Das Team ist voll (max. ${G.TEAM_MAX}).`, `Команда повна (макс. ${G.TEAM_MAX}).`, `Takım dolu (en fazla ${G.TEAM_MAX}).`);
+  u.teamId = t.id;
+  store.save();
+  lab.stopContainer(`u-${u.id}`).catch(() => {});
+  res.json(meView(u));
+});
 
-app.post('/api/check/:mid', requireTeam, async (req, res) => {
+app.post('/api/team/leave', requireUser, async (req, res) => {
+  const u = req.user;
+  const t = G.teamOf(u);
+  if (!t) return fail(res, 400, 'Du bist in keinem Team.', 'Ти не в команді.', 'Bir takımda değilsin.');
+  u.teamId = null;
+  // leeres Team auflösen
+  if (!G.membersOf(t).length) {
+    db().teams = db().teams.filter((x) => x.id !== t.id);
+    delete db().progress[`t-${t.id}`];
+    lab.removeContainer(`t-${t.id}`).catch(() => {});
+  }
+  store.save();
+  res.json(meView(u));
+});
+
+// ---------- Missionen ----------
+const lastCheck = new Map();
+function splitMsg(line, fallback) {
+  const p = (line || '').split('|');
+  return { message: p[0] || fallback[0], messageUk: p[1] || fallback[1], messageTr: p[2] || fallback[2] };
+}
+
+app.post('/api/check/:mid', requireUser, async (req, res) => {
   const m = missions.find((x) => x.id === req.params.mid);
   if (!m) return res.status(404).json({ error: 'Mission unbekannt.' });
+  const ws = G.workspaceOf(req.user);
+  if (G.lockOf(m, ws.prog, req.cls)) return fail(res, 403, 'Diese Mission ist noch gesperrt.', 'Ця місія ще заблокована.', 'Bu görev henüz kilitli.');
   const now = Date.now();
-  if (now - (lastCheck.get(req.team.id) || 0) < 2000) {
-    return res.status(429).json({ ok: false, message: 'Kurz warten …', messageUk: 'Зачекайте трохи …' });
+  if (now - (lastCheck.get(ws.id) || 0) < 2000) {
+    return res.status(429).json({ ok: false, message: 'Kurz warten …', messageUk: 'Зачекай трохи …', messageTr: 'Biraz bekle …' });
   }
-  lastCheck.set(req.team.id, now);
+  lastCheck.set(ws.id, now);
   try {
-    const r = await lab.checkMission(req.team, m, missions);
+    const r = await lab.checkMission(ws, m, missions);
     const ok = r.exitCode === 0;
-    // Letzte Zeile der Ausgabe = Rückmeldung "Deutsch|Ukrainisch"
-    const last = (r.output.split('\n').filter(Boolean).pop() || '').split('|');
-    if (ok && !req.team.solved[m.id]) {
-      req.team.solved[m.id] = now;
-      store.save();
-    }
+    ws.prog.attempts[m.id] = (ws.prog.attempts[m.id] || 0) + 1;
+    if (ok && !ws.prog.solved[m.id]) ws.prog.solved[m.id] = { at: now, by: G.fullName(req.user), byId: req.user.id };
+    store.save();
+    const last = r.output.split('\n').filter(Boolean).pop();
     res.json({
       ok,
-      message: last[0] || (ok ? 'Geschafft!' : 'Noch nicht gelöst.'),
-      messageUk: last[1] || (ok ? 'Виконано!' : 'Ще не виконано.'),
-      team: teamView(req.team),
+      ...splitMsg(last, ok ? ['Geschafft!', 'Виконано!', 'Başardın!'] : ['Noch nicht gelöst.', 'Ще не виконано.', 'Henüz çözülmedi.']),
+      me: meView(req.user),
     });
   } catch (e) {
     console.error('Prüfung fehlgeschlagen:', e);
-    res.status(500).json({ ok: false, message: 'Prüfung fehlgeschlagen – Lehrkraft fragen.', messageUk: 'Перевірка не вдалася – зверніться до вчителя.' });
+    res.status(500).json({ ok: false, message: 'Prüfung fehlgeschlagen – Lehrkraft fragen.', messageUk: 'Перевірка не вдалася – зверніться до вчителя.', messageTr: 'Kontrol başarısız – öğretmene sor.' });
   }
 });
 
-app.post('/api/hint/:mid', requireTeam, (req, res) => {
+app.post('/api/hint/:mid', requireUser, (req, res) => {
   const m = missions.find((x) => x.id === req.params.mid);
   if (!m) return res.status(404).json({ error: 'Mission unbekannt.' });
-  const used = req.team.hints[m.id] || 0;
-  if (used < (m.hints || []).length) {
-    req.team.hints[m.id] = used + 1;
-    store.save();
-  }
-  res.json(teamView(req.team));
+  const ws = G.workspaceOf(req.user);
+  if (G.lockOf(m, ws.prog, req.cls)) return res.status(403).json({ error: 'gesperrt' });
+  const used = ws.prog.hints[m.id] || 0;
+  if (used < (m.hints || []).length) { ws.prog.hints[m.id] = used + 1; store.save(); }
+  res.json(meView(req.user));
 });
 
-app.post('/api/reset', requireTeam, async (req, res) => {
+app.post('/api/reset', requireUser, async (req, res) => {
   try {
-    await lab.resetContainer(req.team, missions);
+    await lab.resetContainer(G.workspaceOf(req.user), missions);
     res.json({ ok: true });
   } catch (e) {
     console.error('Reset:', e);
@@ -157,141 +194,77 @@ app.post('/api/reset', requireTeam, async (req, res) => {
   }
 });
 
-app.get('/api/scoreboard', (req, res) => {
-  const list = Object.values(teams()).map((t) => ({
-    name: t.name,
-    score: teamScore(missions, t),
-    solved: missions.map((m) => !!t.solved[m.id]),
-    last: Math.max(0, ...Object.values(t.solved)),
-  }));
-  // Mehr Punkte zuerst, bei Gleichstand wer früher fertig war
-  list.sort((a, b) => b.score - a.score || a.last - b.last);
-  res.json({
-    missions: missions.map((m) => ({ id: m.id, title: m.title, points: m.points })),
-    teams: list,
-  });
-});
-
-// ---------- Lehrer-API ----------
-app.post('/api/teacher/login', (req, res) => {
-  const pw = String(req.body.password || '');
-  const a = Buffer.from(pw);
-  const b = Buffer.from(TEACHER_PASSWORD);
-  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
-    return res.status(403).json({ error: 'Passwort falsch.' });
-  }
-  const token = crypto.randomBytes(24).toString('hex');
-  teacherTokens.add(token);
-  res.json({ token });
-});
-
-app.get('/api/teacher/teams', requireTeacher, async (req, res) => {
-  let containers = [];
-  try { containers = await lab.listManaged(); } catch (e) { console.error(e.message); }
-  const byTeam = Object.fromEntries(containers.map((c) => [c.Labels['lab.team'], c.State]));
-  res.json({
-    missions: missions.map((m) => ({ id: m.id, title: m.title, points: m.points, hints: (m.hints || []).length })),
-    teams: Object.values(teams()).map((t) => ({
-      id: t.id,
-      name: t.name,
-      pin: t.pin,
-      score: teamScore(missions, t),
-      solved: Object.fromEntries(missions.map((m) => [m.id, t.solved[m.id] || null])),
-      hints: t.hints,
-      container: byTeam[t.id] || 'fehlt',
-      created: t.created,
-    })),
-    image: lab.LAB_IMAGE,
-    imageOk: await lab.imageExists(),
-  });
-});
-
-app.post('/api/teacher/teams/:id/reset', requireTeacher, async (req, res) => {
-  const t = teams()[req.params.id];
-  if (!t) return res.status(404).json({ error: 'Team unbekannt.' });
-  try {
-    await lab.resetContainer(t, missions);
-    res.json({ ok: true });
-  } catch (e) {
-    res.status(500).json({ error: e.message });
-  }
-});
-
-app.delete('/api/teacher/teams/:id', requireTeacher, async (req, res) => {
-  const t = teams()[req.params.id];
-  if (!t) return res.status(404).json({ error: 'Team unbekannt.' });
-  try { await lab.removeContainer(t.id); } catch (e) { console.error(e.message); }
-  delete teams()[t.id];
-  store.save();
-  res.json({ ok: true });
-});
-
-// Stundenende: alle Teams und Container löschen
-app.post('/api/teacher/cleanup', requireTeacher, async (req, res) => {
-  const containers = await lab.listManaged().catch(() => []);
-  for (const c of containers) {
-    try { await lab.removeContainer(c.Labels['lab.team']); } catch (e) { console.error(e.message); }
-  }
-  store.get().teams = {};
-  store.save();
-  res.json({ ok: true, removed: containers.length });
+app.get('/api/ranking', requireUser, (req, res) => {
+  const r = G.ranking(req.user.classId, true);
+  const mine = G.workspaceOf(req.user).id;
+  r.entries = r.entries.map(({ id: wsId, ...e }) => ({ ...e, me: wsId === mine }));
+  res.json(r);
 });
 
 // ---------- Terminal per WebSocket ----------
 const server = http.createServer(app);
 const wss = new WebSocketServer({ server, path: '/ws/term' });
 
-wss.on('connection', async (ws, req) => {
-  const url = new URL(req.url, 'http://x');
-  const team = findTeamByToken(url.searchParams.get('token'));
-  if (!team) {
-    ws.send('\r\n\x1b[31mNicht angemeldet.\x1b[0m\r\n');
-    return ws.close();
+wss.on('connection', async (sock, req) => {
+  const user = userOf(req);
+  if (!user) {
+    sock.send('\r\n\x1b[31mNicht angemeldet.\x1b[0m\r\n');
+    return sock.close();
   }
-  const cols = parseInt(url.searchParams.get('cols') || '100', 10);
-  const rows = parseInt(url.searchParams.get('rows') || '30', 10);
+  const url = new URL(req.url, 'http://x');
+  const cols = Math.min(300, parseInt(url.searchParams.get('cols') || '100', 10) || 100);
+  const rows = Math.min(120, parseInt(url.searchParams.get('rows') || '30', 10) || 30);
+  const lang = ['de', 'uk', 'tr'].includes(url.searchParams.get('lang')) ? url.searchParams.get('lang') : 'de';
+  const ws = G.workspaceOf(user);
+  // Eingaben, die kommen, bevor der Server bereit ist, zwischenspeichern
+  const early = [];
+  const earlyHandler = (msg) => early.push(msg);
+  sock.on('message', earlyHandler);
 
   let shell;
   try {
-    ws.send('\x1b[90mVerbinde mit deinem Server … / Підключення до сервера …\x1b[0m\r\n');
-    shell = await lab.openShell(team, missions);
+    sock.send('\x1b[90mVerbinde mit deinem Server …\x1b[0m\r\n');
+    shell = await lab.openShell(ws, missions, lang);
   } catch (e) {
     console.error('Shell:', e.message);
-    ws.send(`\r\n\x1b[31mServer nicht erreichbar: ${e.message}\x1b[0m\r\n`);
-    return ws.close();
+    sock.send(`\r\n\x1b[31mServer nicht erreichbar: ${e.message}\x1b[0m\r\n`);
+    return sock.close();
   }
+  if (sock.readyState !== 1) { try { shell.stream.end(); } catch { /* egal */ } return; } // Browser schon weg
+  lab.shellOpened(ws.id);
+  sock.off('message', earlyHandler);
   const { exec, stream } = shell;
   exec.resize({ h: rows, w: cols }).catch(() => {});
 
-  stream.on('data', (d) => { if (ws.readyState === 1) ws.send(d); });
+  stream.on('data', (d) => { if (sock.readyState === 1) sock.send(d); });
   stream.on('end', () => {
-    if (ws.readyState === 1) {
-      ws.send('\r\n\x1b[33mSitzung beendet. Seite neu laden für ein neues Terminal.\x1b[0m\r\n');
-      ws.close();
+    if (sock.readyState === 1) {
+      sock.send('\r\n\x1b[33mSitzung beendet – „Neu verbinden“ klicken.\x1b[0m\r\n');
+      sock.close();
     }
   });
 
-  ws.on('message', (msg, isBinary) => {
-    // Steuer-Nachrichten kommen als JSON, Tastatureingaben als Text
+  sock.on('message', (msg, isBinary) => {
     const s = msg.toString('utf8');
-    if (!isBinary && s.startsWith('\x00')) {
+    if (!isBinary && s.startsWith('\x00')) { // Steuer-Nachricht (Fenstergröße)
       try {
         const ctl = JSON.parse(s.slice(1));
         if (ctl.type === 'resize') exec.resize({ h: ctl.rows, w: ctl.cols }).catch(() => {});
       } catch { /* ignorieren */ }
       return;
     }
+    lab.touch(ws.id);
     stream.write(msg);
   });
-  ws.on('close', () => {
+  for (const msg of early) sock.emit('message', msg, false);
+  sock.on('close', () => {
+    lab.shellClosed(ws.id);
     try { stream.end(); } catch { /* egal */ }
   });
 });
 
 server.listen(PORT, async () => {
-  console.log(`Live-Lab läuft auf Port ${PORT}`);
-  if (!(await lab.imageExists())) {
-    console.warn(`ACHTUNG: Image ${lab.LAB_IMAGE} fehlt – bitte lab-image bauen (siehe README).`);
-  }
-  if (TEACHER_PASSWORD === 'lehrer') console.warn('ACHTUNG: Standard-Lehrerpasswort – bitte TEACHER_PASSWORD setzen!');
+  console.log(`Live-Lab läuft auf Port ${PORT} – Lehrerbereich unter /admin`);
+  if (!(await lab.imageExists())) console.warn(`ACHTUNG: Image ${lab.LAB_IMAGE} fehlt – bitte lab-image bauen (siehe README).`);
+  if (store.ADMIN_PASSWORD === 'bitte-aendern') console.warn('ACHTUNG: Standard-Adminpasswort – bitte ADMIN_PASSWORD setzen!');
 });

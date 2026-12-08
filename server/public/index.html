@@ -9,46 +9,86 @@
 <body>
   <div class="center">
     <div class="card login">
-      <h1>Live-<span style="color:var(--green)">Lab</span></h1>
-      <p class="small">Löst echte Aufgaben auf eurem eigenen Linux-Server.<br>
-        <span class="uk">Виконуйте справжні завдання на власному Linux-сервері.</span></p>
+      <div class="row" style="justify-content:space-between">
+        <h1 style="margin:0">Live-<span style="color:var(--green)">Lab</span></h1>
+        <div class="langswitch" id="ls"></div>
+      </div>
+      <p class="small" id="intro"></p>
 
-      <form id="f">
-        <label>Teamname <span class="uk small">/ Назва команди</span></label>
-        <input id="name" maxlength="24" autocomplete="off" required>
+      <div class="tabs2">
+        <button type="button" id="tLogin" class="active"></button>
+        <button type="button" id="tReg"></button>
+      </div>
 
-        <label>Team-PIN (4 Ziffern) <span class="uk small">/ PIN команди (4 цифри)</span></label>
-        <input id="pin" inputmode="numeric" pattern="\d{4}" maxlength="4" autocomplete="off" required>
-        <p class="small">Neues Team: PIN selbst ausdenken. Partner/in meldet sich mit gleichem Namen + PIN an.<br>
-          <span class="uk">Нова команда: придумайте PIN. Партнер входить з тією ж назвою і PIN.</span></p>
-
-        <label>Klassencode <span class="uk small">/ Код класу</span></label>
-        <input id="code" autocomplete="off">
-
-        <div style="margin-top:18px"><button type="submit" style="width:100%">Los geht's! / Почнімо!</button></div>
-        <div class="err" id="err"></div>
+      <form id="fLogin">
+        <label id="lUser1"></label><input name="login" autocomplete="username" autocapitalize="off" required>
+        <label id="lPw1"></label><input name="password" type="password" autocomplete="current-password" required>
+        <div style="margin-top:18px"><button style="width:100%" id="bLogin"></button></div>
       </form>
+
+      <form id="fReg" class="hidden">
+        <label id="lCode"></label><input name="classCode" autocomplete="off" autocapitalize="characters" required style="text-transform:uppercase">
+        <div class="row2">
+          <div><label id="lFirst"></label><input name="first" autocomplete="given-name" required></div>
+          <div><label id="lLast"></label><input name="last" autocomplete="family-name" required></div>
+        </div>
+        <label id="lUser2"></label><input name="login" autocomplete="username" autocapitalize="off" required>
+        <div class="small" id="hUser"></div>
+        <label id="lPw2"></label><input name="password" type="password" autocomplete="new-password" required>
+        <div style="margin-top:18px"><button style="width:100%" id="bReg"></button></div>
+      </form>
+
+      <div class="err" id="err"></div>
+      <p class="small" style="margin-top:18px;text-align:right"><a href="/admin">Lehrkräfte →</a></p>
     </div>
   </div>
 <script src="common.js"></script>
 <script>
-  try { if (localStorage.getItem('lab-token')) location.href = 'spiel.html'; } catch {}
-  document.getElementById('f').addEventListener('submit', async (e) => {
+  const T = {
+    intro: { de: 'Löse echte Aufgaben auf deinem eigenen Linux-Server.', uk: 'Виконуй справжні завдання на власному Linux-сервері.', tr: 'Kendi Linux sunucunda gerçek görevler çöz.' },
+    login: { de: 'Anmelden', uk: 'Увійти', tr: 'Giriş' },
+    reg: { de: 'Registrieren', uk: 'Реєстрація', tr: 'Kayıt ol' },
+    user: { de: 'Benutzername', uk: 'Ім’я користувача', tr: 'Kullanıcı adı' },
+    pw: { de: 'Passwort', uk: 'Пароль', tr: 'Şifre' },
+    pw2: { de: 'Passwort (ab 4 Zeichen, gut merken!)', uk: 'Пароль (від 4 символів, запам’ятай!)', tr: 'Şifre (en az 4 karakter, iyi hatırla!)' },
+    code: { de: 'Klassencode (von deiner Lehrkraft)', uk: 'Код класу (від учителя)', tr: 'Sınıf kodu (öğretmeninden)' },
+    first: { de: 'Vorname', uk: 'Ім’я', tr: 'Ad' },
+    last: { de: 'Nachname', uk: 'Прізвище', tr: 'Soyad' },
+    hUser: { de: 'Nur Kleinbuchstaben ohne Umlaute, z. B. max.muster', uk: 'Лише латинські малі літери, напр. max.muster', tr: 'Sadece küçük Latin harfleri, örn. max.muster' },
+    go: { de: "Los geht's!", uk: 'Почнімо!', tr: 'Başlayalım!' },
+  };
+  let lang = getLang();
+  const $ = (s) => document.querySelector(s);
+  const both = (o) => o.de + (lang !== 'de' ? ` <span class="x2s">· ${esc(o[lang])}</span>` : '');
+  function render() {
+    langSwitch($('#ls'), lang, (l) => { lang = l; render(); });
+    $('#intro').innerHTML = tr(T.intro, lang, esc);
+    $('#tLogin').innerHTML = both(T.login); $('#tReg').innerHTML = both(T.reg);
+    $('#lUser1').innerHTML = both(T.user); $('#lUser2').innerHTML = both(T.user);
+    $('#lPw1').innerHTML = both(T.pw); $('#lPw2').innerHTML = both(T.pw2);
+    $('#lCode').innerHTML = both(T.code); $('#lFirst').innerHTML = both(T.first); $('#lLast').innerHTML = both(T.last);
+    $('#hUser').innerHTML = tr(T.hUser, lang, esc);
+    $('#bLogin').innerHTML = both(T.login); $('#bReg').innerHTML = both(T.go);
+  }
+  function tab(reg) {
+    $('#fLogin').classList.toggle('hidden', reg); $('#fReg').classList.toggle('hidden', !reg);
+    $('#tLogin').classList.toggle('active', !reg); $('#tReg').classList.toggle('active', reg);
+    $('#err').innerHTML = '';
+  }
+  $('#tLogin').onclick = () => tab(false);
+  $('#tReg').onclick = () => tab(true);
+  async function submit(e, url) {
     e.preventDefault();
-    const err = document.getElementById('err');
-    err.textContent = '';
+    $('#err').innerHTML = '';
     try {
-      const r = await api('POST', '/api/join', {
-        name: document.getElementById('name').value,
-        pin: document.getElementById('pin').value,
-        classCode: document.getElementById('code').value,
-      });
-      localStorage.setItem('lab-token', r.token);
+      await api('POST', url, Object.fromEntries(new FormData(e.target)));
       location.href = 'spiel.html';
-    } catch (ex) {
-      err.innerHTML = esc(ex.message) + (ex.data && ex.data.errorUk ? `<br><span class="uk">${esc(ex.data.errorUk)}</span>` : '');
-    }
-  });
+    } catch (ex) { $('#err').innerHTML = errText(ex, lang); }
+  }
+  $('#fLogin').onsubmit = (e) => submit(e, '/api/login');
+  $('#fReg').onsubmit = (e) => submit(e, '/api/register');
+  render();
+  api('GET', '/api/me').then(() => { location.href = 'spiel.html'; }).catch(() => {});
 </script>
 </body>
 </html>

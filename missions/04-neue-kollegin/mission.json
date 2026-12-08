@@ -1,24 +1,45 @@
 {
   "points": 15,
-  "title": { "de": "Neue Kollegin Lisa", "uk": "Нова колега Ліза" },
+  "title": {
+    "de": "Neue Kollegin Lisa",
+    "uk": "Нова колега Ліза",
+    "tr": "Yeni çalışma arkadaşı Lisa"
+  },
   "story": {
     "de": "Lisa fängt morgen in der Buchhaltung an. Damit sie arbeiten kann, braucht sie ein eigenes Benutzerkonto auf dem Server.",
-    "uk": "Ліза завтра починає працювати в бухгалтерії. Щоб вона могла працювати, їй потрібен власний обліковий запис на сервері."
+    "uk": "Ліза завтра починає працювати в бухгалтерії. Щоб вона могла працювати, їй потрібен власний обліковий запис на сервері.",
+    "tr": "Lisa yarın muhasebede işe başlıyor. Çalışabilmesi için sunucuda kendi kullanıcı hesabına ihtiyacı var."
   },
   "task": {
     "de": "Lege den Benutzer **lisa** mit Home-Verzeichnis an. Lege die Gruppe **buchhaltung** an und mache lisa zum Mitglied dieser Gruppe.",
-    "uk": "Створи користувача **lisa** з домашньою папкою. Створи групу **buchhaltung** і додай lisa до цієї групи."
+    "uk": "Створи користувача **lisa** з домашньою папкою. Створи групу **buchhaltung** і додай lisa до цієї групи.",
+    "tr": "**lisa** kullanıcısını ev klasörüyle oluştur. **buchhaltung** grubunu oluştur ve lisa'yı bu gruba üye yap."
   },
-  "commands": ["sudo", "useradd -m", "groupadd", "usermod -aG", "id"],
+  "commands": [
+    "sudo",
+    "useradd -m",
+    "groupadd",
+    "usermod -aG",
+    "id"
+  ],
   "hints": [
-    { "cost": 2,
+    {
+      "cost": 2,
       "de": "Benutzer und Gruppen darf nur der Administrator anlegen. Schreib `sudo` vor den Befehl.",
-      "uk": "Користувачів і групи може створювати тільки адміністратор. Пиши `sudo` перед командою." },
-    { "cost": 3,
+      "uk": "Користувачів і групи може створювати тільки адміністратор. Пиши `sudo` перед командою.",
+      "tr": "Kullanıcı ve grupları sadece yönetici oluşturabilir. Komutun önüne `sudo` yaz."
+    },
+    {
+      "cost": 3,
       "de": "`sudo useradd -m lisa` legt lisa mit Home-Ordner an. `sudo groupadd buchhaltung` legt die Gruppe an.",
-      "uk": "`sudo useradd -m lisa` створює lisa з домашньою папкою. `sudo groupadd buchhaltung` створює групу." },
-    { "cost": 3,
+      "uk": "`sudo useradd -m lisa` створює lisa з домашньою папкою. `sudo groupadd buchhaltung` створює групу.",
+      "tr": "`sudo useradd -m lisa` lisa'yı ev klasörüyle oluşturur. `sudo groupadd buchhaltung` grubu oluşturur."
+    },
+    {
+      "cost": 3,
       "de": "`sudo usermod -aG buchhaltung lisa` fügt lisa zur Gruppe hinzu. Prüfen mit `id lisa`.",
-      "uk": "`sudo usermod -aG buchhaltung lisa` додає lisa до групи. Перевірити: `id lisa`." }
+      "uk": "`sudo usermod -aG buchhaltung lisa` додає lisa до групи. Перевірити: `id lisa`.",
+      "tr": "`sudo usermod -aG buchhaltung lisa` lisa'yı gruba ekler. Kontrol: `id lisa`."
+    }
   ]
 }

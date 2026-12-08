@@ -1,43 +1,59 @@
 # Live-Lab
 
-Linux-Missionen im Browser für die Berufsschule. Jedes Team (2 Personen) bekommt einen eigenen, abgeschotteten Linux-Server (Docker-Container) mit Terminal im Browser. Die Teams lösen kleine Kundenaufträge, die automatisch geprüft werden. Auf dem Beamer läuft eine Live-Rangliste.
+Linux-Missionen im Browser für die Berufsschule. Jeder Schüler (oder jedes freiwillige 2er-Team) bekommt einen eigenen, abgeschotteten Linux-Server (Docker-Container) mit Terminal im Browser. Die Missionen sind kleine Kundenaufträge, die automatisch geprüft werden. Auf dem Beamer läuft eine Live-Rangliste.
 
-- Texte auf **Deutsch, Ukrainisch oder beides** umschaltbar
+- Sprache umschaltbar: **Deutsch**, **Deutsch + Ukrainisch**, **Deutsch + Türkisch** (Deutsch steht immer dabei)
 - Läuft komplett im Schulnetz, ohne Internet und ohne Cloud
+- Lehrerbereich wie im Kundenprojekt: Lehrkräfte, Klassen mit Klassencode, Auswertung, Freigabe, CSV-Export
 - Hinweise kosten Punkte (aber nie mehr als die Hälfte einer Mission)
-- Zerschossener Server? Ein Klick auf „Server zurücksetzen“ – die Punkte bleiben
+- Zerschossener Server? „Server zurücksetzen“ – die Punkte bleiben
 
 ## Seiten
 
 | Adresse | Für wen |
 |---|---|
-| `http://SERVER:8080/` | Schüler: Anmeldung mit Teamname, 4-stelliger PIN und Klassencode |
-| `http://SERVER:8080/beamer.html` | Rangliste für den Beamer |
-| `http://SERVER:8080/lehrer.html` | Lehreransicht: Fortschritt, PINs, Server zurücksetzen, Stundenende-Aufräumen |
-
-Partner/in im Team meldet sich einfach mit **gleichem Teamnamen und gleicher PIN** an und arbeitet auf demselben Server.
+| `http://SERVER:8080/` | Schüler: registrieren (mit Klassencode) und anmelden |
+| `http://SERVER:8080/admin` | Lehrkräfte |
+| Lehrerbereich → Klasse → „Rangliste für Beamer“ | Live-Rangliste der Klasse |
 
 ## Installation mit Portainer
 
 1. Portainer → **Stacks → Add stack → Repository**
-2. Repository-URL: `https://github.com/wam347/lab`, Compose-Pfad: `docker-compose.yml`
-3. Umgebungsvariablen setzen:
-   - `TEACHER_PASSWORD` – Passwort für die Lehreransicht (**unbedingt setzen!**)
-   - `CLASS_CODE` – z. B. `tai1` (leer lassen = kein Code nötig)
-   - optional `LAB_PORT` (Standard 8080), `MAX_TEAMS` (20), `LAB_MEMORY_MB` (256), `LAB_CPUS` (0.5)
-4. **Deploy**. Der Dienst `lab-image` baut nur das Image für die Team-Server und beendet sich danach – Status „exited“ ist richtig so.
+2. Repository-URL `https://github.com/wam347/lab`, Branch `main`, Compose-Pfad `docker-compose.yml`
+3. Umgebungsvariable **`ADMIN_PASSWORD`** setzen (Passwort für den Benutzer `admin`)
+   Optional: `LAB_PORT` (8080), `TEAM_MAX` (2), `LAB_MEMORY_MB` (256), `LAB_CPUS` (0.5), `LAB_IDLE_MINUTES` (45)
+4. **Deploy**. Der Dienst `lab-image` baut nur das Image für die Schüler-Server und beendet sich danach – Status „exited“ ist richtig so.
 
-**Updates:** Nach Änderungen am Code in `docker-compose.yml` die Versionsnummern der Images erhöhen (`lab-azubi:1` → `lab-azubi:2` an **beiden** Stellen, `lab-server:1` → `lab-server:2`) und den Stack neu bereitstellen. Sonst nimmt Docker das alte Image.
+Updates: „Pull and redeploy“ – beide Images werden aus dem Git-Stand neu gebaut (`pull_policy: build`). Die Daten liegen im Volume `lab-data` (`/data/db.json`) und bleiben erhalten. Laufende Schüler-Server nutzen das neue Image erst nach „Server neu“ bzw. „Alle löschen“.
+
+## Lehrkräfte
+
+- Erste Anmeldung unter `/admin` mit Benutzername `admin` und dem Passwort aus `ADMIN_PASSWORD`. Danach das Passwort ändern.
+- Administratoren legen weitere Lehrkräfte an, setzen Passwörter zurück und vergeben Admin-Rechte.
+- Jede Lehrkraft legt eigene Klassen an (Bezeichnung + Schuljahr) und kann weitere Lehrkräfte dazunehmen.
+- Je Klasse:
+  - **Übersicht**: Teams/Schüler × Missionen mit Uhrzeit, Hinweisen und Fehlversuchen (live). Klick auf einen Namen → Mission zum Wiederholen freigeben, Server neu
+  - **Missions-Analyse**: wie viele haben welche Mission geschafft, Ø Hinweise und Versuche
+  - **Teams** und **Schüler**: Passwort zurücksetzen, aus Team nehmen, Server neu, löschen
+  - **Einstellungen**: Missionen freigeben (optional in fester Reihenfolge), Server der Klasse anhalten/löschen, Klassencode, Lehrkräfte, umbenennen, löschen
+  - **CSV-Export** (Excel) und **Rangliste für den Beamer**
+
+## Ablauf im Unterricht
+
+1. Lehrkraft legt unter `/admin` eine Klasse an und gibt den Klassencode weiter.
+2. Schüler registrieren sich (Klassencode, Vor- und Nachname, Benutzername, Passwort) und legen los.
+3. Wer will, gründet ein Team und gibt den Teamcode an den Partner weiter (max. `TEAM_MAX` Personen). Ein Team arbeitet auf einem gemeinsamen Server; die Einzel-Punkte bleiben gespeichert.
+4. Stundenende: Klasse → Einstellungen → „Alle anhalten“ (Dateien bleiben) oder „Alle löschen“ (alles auf Anfang, Punkte bleiben). Unbenutzte Server werden nach `LAB_IDLE_MINUTES` ohnehin angehalten.
 
 ## Ressourcen
 
-Ein Team-Server braucht im Leerlauf ca. 20–50 MB RAM, höchstens 256 MB (einstellbar). 15 Teams laufen also locker auf einer Workstation mit 8–16 GB.
+Ein Schüler-Server braucht im Leerlauf ca. 20–50 MB RAM, höchstens `LAB_MEMORY_MB`. 25 Schüler laufen locker auf einer Workstation mit 8–16 GB.
 
 ## Sicherheit
 
-- Team-Server haben **kein Netzwerk** (nur `localhost`), CPU-, RAM- und Prozess-Limits und nur wenige Linux-Rechte. Der Benutzer `azubi` hat `sudo`, aber nur innerhalb seines eigenen Containers (kein `mount`, keine Netzwerkänderungen, kein Zugriff auf Docker).
-- Der Lab-Server selbst hat Zugriff auf den Docker-Socket und darf damit den Host steuern. **Deshalb nur im Schulnetz betreiben, nicht ins Internet freigeben.** Am besten auf einer Maschine, auf der sonst nichts Wichtiges läuft.
-- Die Lab-Container tragen das Label `lab.managed=1`. „Stundenende“ in der Lehreransicht löscht alle.
+- Schüler-Server haben **kein Netzwerk** (nur `localhost`), CPU-, RAM- und Prozess-Limits und nur wenige Linux-Rechte. Der Benutzer `azubi` hat `sudo`, aber nur in seinem eigenen Container (kein `mount`, keine Netzwerkänderungen, kein Docker).
+- Der Lab-Server selbst hat Zugriff auf den Docker-Socket und darf damit den Host steuern. **Deshalb nur im Schulnetz betreiben, nicht ins Internet freigeben.**
+- Passwörter werden gehasht gespeichert (scrypt), Anmeldung per Cookie getrennt für Schüler und Lehrkräfte.
 
 ## Eigene Missionen schreiben
 
@@ -45,17 +61,15 @@ Jede Mission ist ein Ordner in `missions/` (sortiert nach Name):
 
 ```
 missions/06-meine-mission/
-├── mission.json   Titel, Story, Aufgabe, Punkte, Hinweise (de + uk)
+├── mission.json   Titel, Story, Aufgabe, Punkte, Hinweise – je "de", "uk", "tr"
 ├── setup.sh       optional: stellt den Startzustand her (läuft als root beim Anlegen des Servers)
 └── check.sh       prüft die Lösung (läuft als root): Exit-Code 0 = gelöst
 ```
 
-- Die **letzte Ausgabezeile** von `check.sh` ist die Rückmeldung an die Schüler im Format `Deutscher Text|Український текст`. So kann man gezielte Tipps geben („Ordner da, aber Datei fehlt“).
-- `$LAB_SECRET` enthält einen zufälligen Code je Team und Mission (z. B. `BERG-4821`) – praktisch, damit Teams nicht voneinander abschreiben.
-- Die Skripte werden nicht im Container gespeichert; Schüler können sie also auch mit `sudo` nicht lesen.
-- In `mission.json` funktionieren `**fett**` und `` `code` ``. Vorlage: eine der vorhandenen Missionen kopieren.
-
-Danach Versionsnummer `lab-server` erhöhen und neu bereitstellen.
+- Die **letzte Ausgabezeile** von `check.sh` ist die Rückmeldung im Format `Deutsch|Українська|Türkçe`. So kann man gezielte Tipps geben („Ordner da, aber Datei fehlt“).
+- `$LAB_SECRET` enthält einen zufälligen Code je Schüler/Team und Mission (z. B. `BERG-4821`), damit niemand abschreibt.
+- Die Skripte liegen nicht im Container; Schüler können sie also auch mit `sudo` nicht lesen.
+- In `mission.json` funktionieren `**fett**` und `` `code` ``. Vorlage: eine vorhandene Mission kopieren.
 
 ## Missionen (Stufe 1, für TAI)
 
@@ -68,7 +82,7 @@ Danach Versionsnummer `lab-server` erhöhen und neu bereitstellen.
 ## Lokal entwickeln
 
 ```bash
-docker build -t lab-azubi:1 lab-image
+docker build -t lab-azubi:latest lab-image
 cd server && npm install
-LAB_IMAGE=lab-azubi:1 TEACHER_PASSWORD=test node src/server.js   # http://localhost:3000
+ADMIN_PASSWORD=test node src/server.js   # http://localhost:3000, Lehrer: /admin
 ```

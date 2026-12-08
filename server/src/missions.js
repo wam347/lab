@@ -1,5 +1,6 @@
 // Lädt alle Missionen aus dem Ordner missions/<nr-name>/
-// Jede Mission besteht aus: mission.json, setup.sh, check.sh
+// Jede Mission besteht aus: mission.json, setup.sh (optional), check.sh
+'use strict';
 const fs = require('fs');
 const path = require('path');
 
@@ -28,37 +29,4 @@ function loadMissions() {
   return missions;
 }
 
-// Was die Schüler sehen dürfen (ohne Skripte und ohne noch nicht geöffnete Hinweise)
-function publicMission(m, team) {
-  const used = (team && team.hints && team.hints[m.id]) || 0;
-  return {
-    id: m.id,
-    points: m.points,
-    title: m.title,
-    story: m.story,
-    task: m.task,
-    commands: m.commands || [],
-    hintsTotal: (m.hints || []).length,
-    hints: (m.hints || []).slice(0, used),
-    nextHintCost: (m.hints || [])[used] ? m.hints[used].cost : null,
-    solved: !!(team && team.solved && team.solved[m.id]),
-    earned: team ? missionScore(m, team) : 0,
-  };
-}
-
-function hintCost(m, team) {
-  const used = (team.hints && team.hints[m.id]) || 0;
-  return (m.hints || []).slice(0, used).reduce((s, h) => s + (h.cost || 0), 0);
-}
-
-// Punkte: volle Punkte minus Hinweiskosten, aber nie weniger als die Hälfte
-function missionScore(m, team) {
-  if (!team.solved || !team.solved[m.id]) return 0;
-  return Math.max(m.points - hintCost(m, team), Math.ceil(m.points / 2));
-}
-
-function teamScore(missions, team) {
-  return missions.reduce((s, m) => s + missionScore(m, team), 0);
-}
-
-module.exports = { loadMissions, publicMission, missionScore, teamScore };
+module.exports = { loadMissions };

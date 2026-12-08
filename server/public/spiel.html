@@ -7,16 +7,16 @@
   <link rel="stylesheet" href="/vendor/xterm/css/xterm.css">
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="gamepage">
   <div class="topbar">
     <div class="brand">Live-<span>Lab</span></div>
-    <div class="teamtag" id="teamname">…</div>
+    <div class="teamtag" id="who">…</div>
+    <button class="secondary small" id="teambtn"></button>
     <div class="scorebox"><div class="bar"><div id="bar"></div></div><b id="score">0</b></div>
     <div class="spacer"></div>
-    <div class="langswitch" id="langswitch">
-      <button data-l="de">DE</button><button data-l="both">DE+УКР</button><button data-l="uk">УКР</button>
-    </div>
-    <button class="secondary" id="logout"></button>
+    <button class="secondary small" id="rankbtn">🏆</button>
+    <div class="langswitch" id="langswitch"></div>
+    <button class="secondary small" id="logout"></button>
   </div>
 
   <div class="game">
@@ -28,163 +28,220 @@
     <div class="termwrap">
       <div class="termbar">
         <span class="dot" id="dot"></span>
-        <span id="termtitle"></span>
+        <span id="termtitle" class="termtitle"></span>
         <div class="spacer"></div>
-        <button class="secondary" id="reconnect"></button>
-        <button class="warn" id="reset"></button>
+        <span class="fontctl" id="fontctl"><button class="secondary small" id="fminus">A−</button><button class="secondary small" id="fplus">A+</button></span>
+        <button class="secondary small" id="reconnect"></button>
+        <button class="warn small" id="reset"></button>
       </div>
       <div id="terminal"></div>
     </div>
   </div>
+  <div id="modal"></div>
 
 <script src="/vendor/xterm/lib/xterm.js"></script>
 <script src="/vendor/addon-fit/lib/addon-fit.js"></script>
 <script src="common.js"></script>
 <script>
 (() => {
-  const token = localStorage.getItem('lab-token');
-  if (!token) { location.href = 'index.html'; return; }
-  const H = { 'x-team-token': token };
-
+  const $ = (s) => document.querySelector(s);
   let lang = getLang();
-  let team = null;
+  let me = null;
   let current = 0;
   const feedback = {}; // letzte Rückmeldung je Mission
+  let wsKey = null;    // welcher Server gerade verbunden ist (Team oder allein)
 
   // ---------- Terminal ----------
+  const FONT_KEY = 'lab-font';
+  let fontSize = parseInt(localStorage.getItem(FONT_KEY) || '15', 10);
   const TermCls = window.Terminal.Terminal || window.Terminal;
   const FitCls = window.FitAddon.FitAddon || window.FitAddon;
   const term = new TermCls({
-    fontSize: 16, cursorBlink: true, scrollback: 3000,
+    fontSize, cursorBlink: true, scrollback: 3000,
     fontFamily: '"Cascadia Mono", Consolas, "DejaVu Sans Mono", monospace',
     theme: { background: '#0b141c', foreground: '#e8eef3', cursor: '#4fd18b', selectionBackground: '#2b4256' },
   });
   const fit = new FitCls();
   term.loadAddon(fit);
-  term.open(document.getElementById('terminal'));
-  fit.fit();
+  term.open($('#terminal'));
+  const refit = () => { try { fit.fit(); sendResize(); } catch { /* egal */ } };
 
-  let ws = null;
-  const dot = document.getElementById('dot');
+  let sock = null;
   function connect() {
-    if (ws) { try { ws.close(); } catch {} }
+    if (sock) { try { sock.onclose = null; sock.close(); } catch { /* egal */ } }
     term.reset();
+    refit();
     const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
-    ws = new WebSocket(`${proto}//${location.host}/ws/term?token=${encodeURIComponent(token)}&cols=${term.cols}&rows=${term.rows}`);
-    ws.binaryType = 'arraybuffer';
-    ws.onopen = () => { dot.classList.add('on'); sendResize(); term.focus(); };
-    ws.onclose = () => dot.classList.remove('on');
-    ws.onmessage = (e) => term.write(typeof e.data === 'string' ? e.data : new Uint8Array(e.data));
+    sock = new WebSocket(`${proto}//${location.host}/ws/term?cols=${term.cols}&rows=${term.rows}&lang=${lang}`);
+    sock.binaryType = 'arraybuffer';
+    sock.onopen = () => { $('#dot').classList.add('on'); sendResize(); term.focus(); };
+    sock.onclose = () => $('#dot').classList.remove('on');
+    sock.onmessage = (e) => term.write(typeof e.data === 'string' ? e.data : new Uint8Array(e.data));
   }
   function sendResize() {
-    if (ws && ws.readyState === 1) ws.send('\x00' + JSON.stringify({ type: 'resize', cols: term.cols, rows: term.rows }));
+    if (sock && sock.readyState === 1) sock.send('\x00' + JSON.stringify({ type: 'resize', cols: term.cols, rows: term.rows }));
   }
-  term.onData((d) => { if (ws && ws.readyState === 1) ws.send(d); });
-  new ResizeObserver(() => { try { fit.fit(); sendResize(); } catch {} }).observe(document.getElementById('terminal'));
+  term.onData((d) => { if (sock && sock.readyState === 1) sock.send(d); });
+  let rt = null;
+  new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(refit, 60); }).observe($('#terminal'));
+  function setFont(n) {
+    fontSize = Math.max(11, Math.min(24, n));
+    localStorage.setItem(FONT_KEY, fontSize);
+    term.options.fontSize = fontSize;
+    refit();
+  }
+  $('#fminus').onclick = () => setFont(fontSize - 1);
+  $('#fplus').onclick = () => setFont(fontSize + 1);
 
-  // ---------- Missionen ----------
+  // ---------- Darstellung ----------
   function renderAll() {
-    document.getElementById('teamname').textContent = team.name;
-    document.getElementById('score').textContent = `${team.score} / ${team.maxScore}`;
-    document.getElementById('bar').style.width = `${(100 * team.score) / team.maxScore}%`;
-    document.getElementById('logout').innerHTML = ui('logout', lang);
-    document.getElementById('reconnect').innerHTML = ui('reconnect', lang);
-    document.getElementById('reset').innerHTML = ui('reset', lang);
-    document.getElementById('termtitle').innerHTML = ui('terminal', lang);
-    document.querySelectorAll('#langswitch button').forEach((b) => b.classList.toggle('active', b.dataset.l === lang));
+    $('#who').textContent = me.user.name;
+    $('#teambtn').innerHTML = me.team ? `👥 ${esc(me.team.name)}` : `👥 ${ui('noTeam', lang)}`;
+    $('#score').textContent = `${me.score} / ${me.maxScore}`;
+    $('#bar').style.width = `${(100 * me.score) / me.maxScore}%`;
+    $('#logout').innerHTML = UI.de.logout;
+    // Terminal-Leiste kurz halten: Zweitsprache nur als Tooltip
+    $('#reconnect').innerHTML = '⟳ ' + esc(UI.de.reconnect);
+    $('#reconnect').title = lang !== 'de' ? UI[lang].reconnect : '';
+    $('#reset').innerHTML = '⟲ ' + esc(UI.de.reset);
+    $('#reset').title = lang !== 'de' ? UI[lang].reset : '';
+    $('#termtitle').innerHTML = `${esc(UI.de.terminal)}${me.team ? ` <span class="small">(${esc(me.team.name)})</span>` : ''}`;
+    $('#fontctl').title = UI.de.font;
+    langSwitch($('#langswitch'), lang, (l) => { lang = l; renderAll(); });
 
-    const tabs = document.getElementById('tabs');
+    const tabs = $('#tabs');
     tabs.innerHTML = '';
-    team.missions.forEach((m, i) => {
+    me.missions.forEach((m, i) => {
       const b = document.createElement('button');
-      b.className = 'tab' + (i === current ? ' active' : '') + (m.solved ? ' solved' : '');
-      b.textContent = m.solved ? '✓' : i + 1;
+      b.className = 'tab' + (i === current ? ' active' : '') + (m.solved ? ' solved' : '') + (m.lock ? ' locked' : '');
+      b.textContent = m.solved ? '✓' : m.lock ? '🔒' : i + 1;
       b.title = m.title.de;
       b.onclick = () => { current = i; renderAll(); };
       tabs.appendChild(b);
     });
 
-    const m = team.missions[current];
-    const fb = feedback[m.id];
-    const hintBtn = m.hints.length < m.hintsTotal
-      ? `<button class="secondary" id="hintbtn">💡 ${ui('hint', lang)} (−${m.nextHintCost} ${ui('hintCost', lang)})</button>`
-      : (m.hintsTotal ? `<button class="secondary" disabled>${ui('noHints', lang)}</button>` : '');
-
-    document.getElementById('mission').innerHTML = `
-      <h2>${i18nNum(current)} ${tr(m.title, lang)}</h2>
-      <div class="pts">${m.solved ? `${m.earned} / ` : ''}${m.points} ${ui('points', lang)}</div>
-      <div class="story">${tr(m.story, lang)}</div>
-      <div class="task">${tr(m.task, lang)}</div>
-      ${m.commands.length ? `<div class="small" style="margin-top:12px">${ui('commands', lang)}</div>
-        <div class="chips">${m.commands.map((c) => `<button class="chip" data-cmd="${esc(c)}">${esc(c)}</button>`).join('')}</div>` : ''}
-      ${m.solved ? `<div class="solvedbanner">✅ ${ui('solved', lang)}</div>` : ''}
-      <div class="actions">
-        <button id="checkbtn">✓ ${ui('check', lang)}</button>
-        ${hintBtn}
-      </div>
-      ${fb ? `<div class="feedback ${fb.ok ? 'ok' : 'no'}">${tr({ de: fb.message, uk: fb.messageUk }, lang, esc)}</div>` : ''}
-      ${m.hints.map((h, i) => `<div class="hint">💡 ${i + 1}: ${tr(h, lang)}</div>`).join('')}
-    `;
-
-    const done = team.missions.every((x) => x.solved);
-    const ad = document.getElementById('alldone');
-    ad.classList.toggle('hidden', !done);
-    ad.innerHTML = `🏆 ${ui('allDone', lang)}`;
-
-    document.getElementById('checkbtn').onclick = check;
-    const hb = document.getElementById('hintbtn');
-    if (hb) hb.onclick = hint;
-    document.querySelectorAll('.chip').forEach((c) => {
-      c.onclick = () => { if (ws && ws.readyState === 1) ws.send(c.dataset.cmd + ' '); term.focus(); };
-    });
+    const m = me.missions[current];
+    if (m.lock) {
+      $('#mission').innerHTML = `<h2>${current + 1}. ${tr(m.title, lang)}</h2><div class="pts">${m.points} ${ui('points', lang)}</div>
+        <div class="lockbox">🔒 ${tr({ de: UI.de[m.lock === 'seq' ? 'lockSeq' : 'lockRelease'], uk: UI.uk[m.lock === 'seq' ? 'lockSeq' : 'lockRelease'], tr: UI.tr[m.lock === 'seq' ? 'lockSeq' : 'lockRelease'] }, lang, esc)}</div>`;
+    } else {
+      const fb = feedback[m.id];
+      const hintBtn = m.hints.length < m.hintsTotal
+        ? `<button class="secondary" id="hintbtn">💡 ${ui('hint', lang)} (−${m.nextHintCost})</button>`
+        : (m.hintsTotal ? `<button class="secondary" disabled>${ui('noHints', lang)}</button>` : '');
+      $('#mission').innerHTML = `
+        <h2>${current + 1}. ${tr(m.title, lang)}</h2>
+        <div class="pts">${m.solved ? `${m.earned} / ` : ''}${m.points} ${ui('points', lang)}</div>
+        <div class="story">${tr(m.story, lang)}</div>
+        <div class="task">${tr(m.task, lang)}</div>
+        ${m.commands.length ? `<div class="small" style="margin-top:12px">${ui('commands', lang)}</div>
+          <div class="chips">${m.commands.map((c) => `<button class="chip" data-cmd="${esc(c)}">${esc(c)}</button>`).join('')}</div>` : ''}
+        ${m.solved ? `<div class="solvedbanner">✅ ${ui('solved', lang)}</div>` : ''}
+        <div class="actions"><button id="checkbtn">✓ ${ui('check', lang)}</button>${hintBtn}</div>
+        ${fb ? `<div class="feedback ${fb.ok ? 'ok' : 'no'}">${tr({ de: fb.message, uk: fb.messageUk, tr: fb.messageTr }, lang, esc)}</div>` : ''}
+        ${m.hints.map((h, i) => `<div class="hint">💡 ${i + 1}: ${tr(h, lang)}</div>`).join('')}`;
+      $('#checkbtn').onclick = check;
+      if ($('#hintbtn')) $('#hintbtn').onclick = hint;
+      document.querySelectorAll('.chip').forEach((c) => {
+        c.onclick = () => { if (sock && sock.readyState === 1) sock.send(c.dataset.cmd + ' '); term.focus(); };
+      });
+    }
+    const done = me.missions.every((x) => x.solved);
+    $('#alldone').classList.toggle('hidden', !done);
+    $('#alldone').innerHTML = `🏆 ${ui('allDone', lang)}`;
   }
-  function i18nNum(i) { return `${i + 1}.`; }
+
+  function setMe(d) {
+    me = d;
+    const key = me.team ? `t:${me.team.name}` : 'solo';
+    if (wsKey !== null && key !== wsKey) connect(); // Team gewechselt -> anderer Server
+    wsKey = key;
+    renderAll();
+  }
 
   async function load() {
-    try {
-      team = await api('GET', '/api/me', null, H);
-      renderAll();
-    } catch (e) {
-      if (e.status === 401) { localStorage.removeItem('lab-token'); location.href = 'index.html'; }
-    }
+    try { setMe(await api('GET', '/api/me')); }
+    catch (e) { if (e.status === 401) location.href = 'index.html'; }
   }
 
   async function check() {
-    const m = team.missions[current];
-    const btn = document.getElementById('checkbtn');
+    const m = me.missions[current];
+    const btn = $('#checkbtn');
     btn.disabled = true;
     btn.innerHTML = ui('checking', lang);
     try {
-      const r = await api('POST', `/api/check/${m.id}`, null, H);
+      const r = await api('POST', `/api/check/${m.id}`);
       feedback[m.id] = r;
-      if (r.team) team = r.team;
+      if (r.me) me = r.me;
     } catch (e) {
-      feedback[m.id] = { ok: false, message: (e.data && e.data.message) || e.message, messageUk: e.data && e.data.messageUk };
+      const d = e.data || {};
+      feedback[m.id] = { ok: false, message: d.message || d.error || e.message, messageUk: d.messageUk || d.errorUk, messageTr: d.messageTr || d.errorTr };
     }
     renderAll();
   }
-
   async function hint() {
-    const m = team.missions[current];
-    team = await api('POST', `/api/hint/${m.id}`, null, H);
-    renderAll();
+    setMe(await api('POST', `/api/hint/${me.missions[current].id}`));
   }
 
-  document.querySelectorAll('#langswitch button').forEach((b) => {
-    b.onclick = () => { lang = b.dataset.l; setLang(lang); renderAll(); };
-  });
-  document.getElementById('reconnect').onclick = connect;
-  document.getElementById('reset').onclick = async () => {
-    if (!confirm(UI.de.resetConfirm + '\n\n' + UI.uk.resetConfirm)) return;
+  // ---------- Fenster (Team, Rangliste) ----------
+  function modal(html) {
+    $('#modal').innerHTML = `<div class="modalbg"><div class="card modalbox">${html}<div style="text-align:right;margin-top:14px"><button class="secondary" id="mclose">${ui('close', lang)}</button></div></div></div>`;
+    $('#mclose').onclick = closeModal;
+    $('.modalbg').onclick = (e) => { if (e.target.classList.contains('modalbg')) closeModal(); };
+  }
+  function closeModal() { $('#modal').innerHTML = ''; term.focus(); }
+
+  function teamModal() {
+    if (me.team) {
+      modal(`<h2>👥 ${esc(me.team.name)}</h2>
+        <p>${ui('teamShare', lang)}</p><div class="bigcode">${esc(me.team.code)}</div>
+        <p><b>${ui('members', lang)}:</b> ${me.team.members.map(esc).join(', ')} <span class="small">(max. ${me.team.max})</span></p>
+        <div class="err" id="terr"></div>
+        <button class="danger" id="tleave">${ui('teamLeave', lang)}</button>`);
+      $('#tleave').onclick = async () => {
+        if (!confirm(UI.de.teamLeaveConfirm + (lang !== 'de' ? '\n\n' + UI[lang].teamLeaveConfirm : ''))) return;
+        try { setMe(await api('POST', '/api/team/leave')); closeModal(); } catch (e) { $('#terr').innerHTML = errText(e, lang); }
+      };
+      return;
+    }
+    modal(`<h2>${ui('teamTitle', lang)}</h2><p class="small">${tr({ de: UI.de.teamIntro, uk: UI.uk.teamIntro, tr: UI.tr.teamIntro }, lang, esc)}</p>
+      <div class="row2">
+        <form id="tc"><label>${ui('teamName', lang)}</label><input name="name" maxlength="24" required><button style="margin-top:10px;width:100%">${ui('teamCreate', lang)}</button></form>
+        <form id="tj"><label>${ui('teamCode', lang)}</label><input name="code" maxlength="5" required style="text-transform:uppercase"><button style="margin-top:10px;width:100%">${ui('teamJoin', lang)}</button></form>
+      </div>
+      <p class="small">${tr({ de: UI.de.teamNote, uk: UI.uk.teamNote, tr: UI.tr.teamNote }, lang, esc)}</p>
+      <div class="err" id="terr"></div>`);
+    const go = (url) => async (e) => {
+      e.preventDefault();
+      try { setMe(await api('POST', url, Object.fromEntries(new FormData(e.target)))); teamModal(); } catch (ex) { $('#terr').innerHTML = errText(ex, lang); }
+    };
+    $('#tc').onsubmit = go('/api/team/create');
+    $('#tj').onsubmit = go('/api/team/join');
+  }
+
+  async function rankModal() {
+    const r = await api('GET', '/api/ranking');
+    modal(`<h2>🏆 ${ui('ranking', lang)}</h2><div style="max-height:60vh;overflow:auto"><table>
+      <tr><th>#</th><th></th>${r.missions.map((m, i) => `<th>${i + 1}</th>`).join('')}<th style="text-align:right">${ui('points', lang)}</th></tr>
+      ${r.entries.map((e, i) => `<tr class="${e.me ? 'mine' : ''}"><td>${i + 1}</td><td>${e.kind === 'team' ? '👥 ' : ''}${esc(e.name)}</td>
+        ${e.solved.map((s) => `<td><span class="ok-dot sm ${s ? 'yes' : ''}"></span></td>`).join('')}<td style="text-align:right"><b>${e.score}</b></td></tr>`).join('')}
+      </table></div>`);
+  }
+
+  $('#teambtn').onclick = teamModal;
+  $('#rankbtn').onclick = () => rankModal().catch(() => {});
+  $('#reconnect').onclick = connect;
+  $('#reset').onclick = async () => {
+    if (!confirm(UI.de.resetConfirm + (lang !== 'de' ? '\n\n' + UI[lang].resetConfirm : ''))) return;
     term.reset();
-    term.write('\x1b[33mServer wird neu aufgesetzt … / Сервер перезапускається …\x1b[0m\r\n');
-    try { await api('POST', '/api/reset', null, H); } catch (e) { term.write(`\r\n${e.message}\r\n`); }
+    term.write('\x1b[33mServer wird neu aufgesetzt …\x1b[0m\r\n');
+    try { await api('POST', '/api/reset'); } catch (e) { term.write(`\r\n${e.message}\r\n`); }
     connect();
   };
-  document.getElementById('logout').onclick = () => { localStorage.removeItem('lab-token'); location.href = 'index.html'; };
+  $('#logout').onclick = async () => { await api('POST', '/api/logout').catch(() => {}); location.href = 'index.html'; };
 
-  load().then(connect);
-  setInterval(load, 15000); // Fortschritt des Partners übernehmen
+  load().then(() => { if (me) connect(); });
+  setInterval(load, 15000); // Fortschritt des Partners und Freigaben übernehmen
 })();
 </script>
 </body>

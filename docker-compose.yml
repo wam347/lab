@@ -1,14 +1,12 @@
 # Live-Lab – Stack für Portainer (Repository: wam347/lab)
-# Umgebungsvariablen in Portainer setzen: TEACHER_PASSWORD, CLASS_CODE (optional LAB_PORT)
-#
-# Nach Code-Änderungen die Versionsnummern der Images unten erhöhen (z. B. :1 -> :2),
-# damit Portainer beim Neu-Bereitstellen neu baut.
+# Umgebungsvariable in Portainer setzen: ADMIN_PASSWORD (erste Anmeldung unter /admin als "admin")
 
 services:
-  # Baut nur das Image für die Team-Server und beendet sich dann (Status "exited" ist normal)
+  # Baut nur das Image für die Schüler-Server und beendet sich dann (Status "exited" ist normal)
   lab-image:
     build: ./lab-image
-    image: lab-azubi:1
+    image: lab-azubi:latest
+    pull_policy: build      # bei jedem Redeploy aus dem Git-Stand neu bauen
     command: ["true"]
     restart: "no"
 
@@ -16,19 +14,22 @@ services:
     build:
       context: .
       dockerfile: server/Dockerfile
-    image: lab-server:1
+    image: lab-server:latest
+    pull_policy: build
+    container_name: live-lab
     depends_on:
       lab-image:
         condition: service_completed_successfully
     ports:
       - "${LAB_PORT:-8080}:3000"
     environment:
-      TEACHER_PASSWORD: ${TEACHER_PASSWORD:-lehrer}
-      CLASS_CODE: ${CLASS_CODE:-}
-      LAB_IMAGE: lab-azubi:1
-      MAX_TEAMS: ${MAX_TEAMS:-20}
-      LAB_MEMORY_MB: ${LAB_MEMORY_MB:-256}
-      LAB_CPUS: ${LAB_CPUS:-0.5}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-bitte-aendern}
+      TZ: Europe/Berlin
+      LAB_IMAGE: lab-azubi:latest
+      TEAM_MAX: ${TEAM_MAX:-2}              # max. Personen pro Team
+      LAB_MEMORY_MB: ${LAB_MEMORY_MB:-256}  # RAM-Grenze je Schüler-Server
+      LAB_CPUS: ${LAB_CPUS:-0.5}            # CPU-Grenze je Schüler-Server
+      LAB_IDLE_MINUTES: ${LAB_IDLE_MINUTES:-45}  # unbenutzte Server nach X Minuten anhalten (0 = nie)
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - lab-data:/data

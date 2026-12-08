@@ -1,23 +1,28 @@
 #!/bin/bash
-# Kurzübersicht der wichtigsten Befehle (Deutsch / Українська)
-cat <<'TXT'
-
-  Befehl                  Was es macht                     Що робить
-  ─────────────────────── ──────────────────────────────── ─────────────────────────────
-  pwd                     Wo bin ich?                      Де я зараз?
-  ls  /  ls -la           Inhalt anzeigen (auch versteckt) Показати вміст (і приховані)
-  cd ordner  /  cd ..     Ordner wechseln / zurück         Перейти в папку / назад
-  mkdir name              Ordner anlegen                   Створити папку
-  cat datei               Datei anzeigen                   Показати файл
-  nano datei              Datei bearbeiten                 Редагувати файл
-                          (Speichern: Strg+O, Enter        (Зберегти: Ctrl+O, Enter
-                           Beenden:   Strg+X)               Вийти:     Ctrl+X)
-  echo "text" > datei     Text in Datei schreiben          Записати текст у файл
-  chmod 600 datei         Rechte ändern                    Змінити права
-  sudo befehl             Als Administrator ausführen      Виконати як адміністратор
-  befehl --help           Hilfe zu einem Befehl            Довідка до команди
-
-  Tipp: Mit der Tab-Taste werden Namen automatisch ergänzt.
-  Порада: клавіша Tab автоматично доповнює назви.
-
-TXT
+# Kurzübersicht der wichtigsten Befehle – Deutsch plus Zweitsprache (LAB_LANG=uk|tr)
+L="${LAB_LANG:-de}"
+# auf Zeichen (nicht Bytes) auffüllen, damit Umlaute die Spalten nicht verschieben
+pad() { local s="$1" n="$2"; printf '%s%*s' "$s" $(( n - ${#s} > 0 ? n - ${#s} : 0 )) ''; }
+row() { # befehl, deutsch, ukrainisch, türkisch
+  local second=""
+  case "$L" in uk) second="$3" ;; tr) second="$4" ;; esac
+  printf '  \e[32m%s\e[0m %s \e[33m%s\e[0m\n' "$(pad "$1" 24)" "$(pad "$2" 30)" "$second"
+}
+echo
+row "pwd"                   "Wo bin ich?"                   "Де я зараз?"                    "Neredeyim?"
+row "ls  /  ls -la"         "Inhalt anzeigen (+ versteckt)" "Показати вміст (+ приховані)"   "İçeriği göster (+ gizli)"
+row "cd ordner  /  cd .."   "Ordner wechseln / zurück"      "Перейти в папку / назад"        "Klasöre gir / geri"
+row "mkdir name"            "Ordner anlegen"                "Створити папку"                 "Klasör oluştur"
+row "cat datei"             "Datei anzeigen"                "Показати файл"                  "Dosyayı göster"
+row "nano datei"            "Datei bearbeiten"              "Редагувати файл"                "Dosyayı düzenle"
+row "   Strg+O, Enter"      "  speichern"                   "  зберегти (Ctrl+O, Enter)"     "  kaydet (Ctrl+O, Enter)"
+row "   Strg+X"             "  nano beenden"                "  вийти (Ctrl+X)"               "  çık (Ctrl+X)"
+row 'echo "text" > datei'   "Text in Datei schreiben"       "Записати текст у файл"          "Dosyaya metin yaz"
+row "chmod 600 datei"       "Rechte ändern"                 "Змінити права"                  "İzinleri değiştir"
+row "sudo befehl"           "Als Administrator ausführen"   "Виконати як адміністратор"      "Yönetici olarak çalıştır"
+row "befehl --help"         "Hilfe zu einem Befehl"         "Довідка до команди"             "Komut hakkında yardım"
+row "clear"                 "Bildschirm leeren"             "Очистити екран"                 "Ekranı temizle"
+echo
+row "Tab-Taste"             "Namen automatisch ergänzen"    "Автодоповнення назв"            "Adları otomatik tamamla"
+row "Pfeil hoch"            "Letzter Befehl"                "Попередня команда"              "Önceki komut"
+echo

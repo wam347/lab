@@ -16,12 +16,16 @@ const CAP_ADD = [
 
 const locks = new Map(); // verhindert doppeltes Anlegen, wenn beide Teammitglieder gleichzeitig starten
 
-function containerName(teamId) {
-  return `lab-team-${teamId}`;
+// Ein Arbeitsbereich (ws) ist ein Team oder eine einzelne Person: { id, name, classId, secrets }
+function containerName(wsId) {
+  return `lab-${wsId}`;
 }
 
-async function getContainer(teamId) {
-  const c = docker.getContainer(containerName(teamId));
+const lastActive = new Map(); // wsId -> Zeitpunkt der letzten Nutzung
+function touch(wsId) { lastActive.set(wsId, Date.now()); }
+
+async function getContainer(wsId) {
+  const c = docker.getContainer(containerName(wsId));
   try {
     const info = await c.inspect();
     return { container: c, info };
@@ -57,13 +61,19 @@ async function runScript(container, script, env = [], timeoutMs = 15000) {
   return { exitCode: res.ExitCode, output: output.trim() };
 }
 
-async function createContainer(team, missions) {
+// Ohne Netzwerk trägt Docker den Hostnamen nicht in /etc/hosts ein (und setzt die Datei bei jedem Start neu) –
+// sonst meckert sudo bei jedem Aufruf
+function fixHosts(c) {
+  return runScript(c, 'grep -q " server$" /etc/hosts || echo "127.0.1.1 server" >> /etc/hosts');
+}
+
+async function createContainer(ws, missions) {
   const c = await docker.createContainer({
     Image: LAB_IMAGE,
-    name: containerName(team.id),
+    name: containerName(ws.id),
     Hostname: 'server',
     Cmd: ['sleep', 'infinity'],
-    Labels: { 'lab.managed': '1', 'lab.team': team.id, 'lab.teamname': team.name },
+    Labels: { 'lab.managed': '1', 'lab.ws': ws.id, 'lab.class': ws.classId || '', 'lab.name': ws.name || '' },
     HostConfig: {
       Init: true,
       NetworkMode: 'none', // kein Netz nach außen, nur localhost
@@ -77,66 +87,76 @@ async function createContainer(team, missions) {
     },
   });
   await c.start();
-
-  // Ohne Netzwerk trägt Docker den Hostnamen nicht ein – sonst meckert sudo bei jedem Aufruf
-  await runScript(c, 'grep -q " server$" /etc/hosts || echo "127.0.1.1 server" >> /etc/hosts');
+  await fixHosts(c);
 
   // Startzustand jeder Mission herstellen
   for (const m of missions) {
     if (!m.setup.trim()) continue;
-    const secret = team.secrets[m.id] || '';
-    const r = await runScript(c, m.setup, [`LAB_SECRET=${secret}`, `LAB_TEAM=${team.name}`], 60000);
+    const secret = ws.secrets[m.id] || '';
+    const r = await runScript(c, m.setup, [`LAB_SECRET=${secret}`], 60000);
     if (r.exitCode !== 0) {
-      console.error(`Setup ${m.id} für Team ${team.name} fehlgeschlagen (${r.exitCode}): ${r.output}`);
+      console.error(`Setup ${m.id} für ${ws.name} fehlgeschlagen (${r.exitCode}): ${r.output}`);
     }
   }
   return c;
 }
 
 // Container sicherstellen: anlegen, falls nicht vorhanden; starten, falls gestoppt
-async function ensureContainer(team, missions) {
-  if (locks.has(team.id)) return locks.get(team.id);
+async function ensureContainer(ws, missions) {
+  touch(ws.id);
+  if (locks.has(ws.id)) return locks.get(ws.id);
   const p = (async () => {
-    const found = await getContainer(team.id);
-    if (!found) return createContainer(team, missions);
-    if (!found.info.State.Running) await found.container.start();
+    const found = await getContainer(ws.id);
+    if (!found) return createContainer(ws, missions);
+    if (!found.info.State.Running) {
+      await found.container.start();
+      await fixHosts(found.container);
+    }
     return found.container;
   })();
-  locks.set(team.id, p);
+  locks.set(ws.id, p);
   try {
     return await p;
   } finally {
-    locks.delete(team.id);
+    locks.delete(ws.id);
   }
 }
 
-async function removeContainer(teamId) {
-  const found = await getContainer(teamId);
+async function removeContainer(wsId) {
+  lastActive.delete(wsId);
+  const found = await getContainer(wsId);
   if (found) await found.container.remove({ force: true });
 }
 
-async function resetContainer(team, missions) {
-  await removeContainer(team.id);
-  return ensureContainer(team, missions);
+async function stopContainer(wsId) {
+  const found = await getContainer(wsId);
+  if (found && found.info.State.Running) await found.container.stop({ t: 2 });
 }
 
-async function listManaged() {
-  return docker.listContainers({ all: true, filters: { label: ['lab.managed=1'] } });
+async function resetContainer(ws, missions) {
+  await removeContainer(ws.id);
+  return ensureContainer(ws, missions);
 }
 
-async function checkMission(team, mission, missions) {
-  const c = await ensureContainer(team, missions);
-  return runScript(c, mission.check, [`LAB_SECRET=${team.secrets[mission.id] || ''}`], 15000);
+async function listManaged(classId) {
+  const label = ['lab.managed=1'];
+  if (classId) label.push(`lab.class=${classId}`);
+  return docker.listContainers({ all: true, filters: { label } });
+}
+
+async function checkMission(ws, mission, missions) {
+  const c = await ensureContainer(ws, missions);
+  return runScript(c, mission.check, [`LAB_SECRET=${ws.secrets[mission.id] || ''}`], 15000);
 }
 
 // Interaktive Shell als Benutzer "azubi" für das Browser-Terminal
-async function openShell(team, missions) {
-  const c = await ensureContainer(team, missions);
+async function openShell(ws, missions, lang = 'de') {
+  const c = await ensureContainer(ws, missions);
   const exec = await c.exec({
     Cmd: ['bash', '-l'],
     User: 'azubi',
     WorkingDir: '/home/azubi',
-    Env: ['TERM=xterm-256color', 'LANG=C.UTF-8', 'LC_ALL=C.UTF-8', 'HOME=/home/azubi', 'USER=azubi'],
+    Env: ['TERM=xterm-256color', 'LANG=C.UTF-8', 'LC_ALL=C.UTF-8', 'HOME=/home/azubi', 'USER=azubi', `LAB_LANG=${lang}`],
     AttachStdin: true,
     AttachStdout: true,
     AttachStderr: true,
@@ -155,7 +175,28 @@ async function imageExists() {
   }
 }
 
+// Server, die länger nicht benutzt wurden, anhalten (Dateien bleiben erhalten)
+const IDLE_MIN = parseInt(process.env.LAB_IDLE_MINUTES || '45', 10);
+let openShells = new Map(); // wsId -> Anzahl offener Terminals
+function shellOpened(wsId) { openShells.set(wsId, (openShells.get(wsId) || 0) + 1); touch(wsId); }
+function shellClosed(wsId) { openShells.set(wsId, Math.max(0, (openShells.get(wsId) || 1) - 1)); touch(wsId); }
+async function stopIdle() {
+  if (!IDLE_MIN) return;
+  const list = await listManaged().catch(() => []);
+  const now = Date.now();
+  for (const c of list) {
+    const ws = c.Labels['lab.ws'];
+    if (c.State !== 'running' || openShells.get(ws)) continue;
+    if (!lastActive.has(ws)) { lastActive.set(ws, now); continue; } // nach Neustart des Lab-Servers erst mal Zeit geben
+    const last = lastActive.get(ws);
+    if (now - last > IDLE_MIN * 60000) {
+      try { await docker.getContainer(c.Id).stop({ t: 2 }); console.log(`Server ${ws} angehalten (unbenutzt)`); } catch { /* egal */ }
+    }
+  }
+}
+setInterval(stopIdle, 5 * 60000).unref();
+
 module.exports = {
-  ensureContainer, resetContainer, removeContainer, listManaged,
-  checkMission, openShell, imageExists, LAB_IMAGE,
+  ensureContainer, resetContainer, removeContainer, stopContainer, listManaged,
+  checkMission, openShell, imageExists, shellOpened, shellClosed, touch, LAB_IMAGE,
 };

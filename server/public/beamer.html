@@ -7,8 +7,9 @@
 </head>
 <body>
   <div class="beamer">
-    <div class="row"><h1>🏆 Live-<span style="color:var(--green)">Lab</span> – Rangliste</h1><div class="spacer"></div>
+    <div class="row"><h1>🏆 Live-<span style="color:var(--green)">Lab</span> – <span id="cls">Rangliste</span></h1><div class="spacer"></div>
       <div class="small" id="url"></div></div>
+    <p class="err" id="err"></p>
     <table>
       <thead><tr id="head"></tr></thead>
       <tbody id="body"></tbody>
@@ -17,20 +18,25 @@
 <script src="common.js"></script>
 <script>
   document.getElementById('url').textContent = location.host;
+  const cid = new URLSearchParams(location.search).get('class');
   async function refresh() {
     try {
-      const d = await api('GET', '/api/scoreboard');
+      const d = await api('GET', `/api/t/class/${encodeURIComponent(cid)}/scoreboard`);
+      document.getElementById('err').textContent = '';
+      document.getElementById('cls').textContent = d.class;
       document.getElementById('head').innerHTML = '<th>#</th><th>Team</th>'
         + d.missions.map((m, i) => `<th title="${esc(m.title.de)}">${i + 1}</th>`).join('')
         + '<th style="text-align:right">Punkte</th>';
       let rank = 0; let prev = null;
-      document.getElementById('body').innerHTML = d.teams.map((t, i) => {
+      document.getElementById('body').innerHTML = d.entries.map((t, i) => {
         if (t.score !== prev) { rank = i + 1; prev = t.score; }
-        return `<tr><td class="rank">${rank}</td><td>${esc(t.name)}</td>`
+        return `<tr><td class="rank">${rank}</td><td>${t.kind === 'team' ? '👥 ' : ''}${esc(t.name)}</td>`
           + t.solved.map((s) => `<td><span class="ok-dot ${s ? 'yes' : ''}"></span></td>`).join('')
           + `<td class="score">${t.score}</td></tr>`;
-      }).join('') || '<tr><td colspan="9" class="small">Noch keine Teams angemeldet …</td></tr>';
-    } catch { /* nächster Versuch */ }
+      }).join('') || '<tr><td colspan="9" class="small">Noch niemand angemeldet …</td></tr>';
+    } catch (e) {
+      document.getElementById('err').textContent = e.status === 401 ? 'Bitte zuerst unter /admin als Lehrkraft anmelden.' : e.message;
+    }
   }
   refresh();
   setInterval(refresh, 3000);
