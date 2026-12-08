@@ -1,0 +1,106 @@
+{
+  "block": 9,
+  "points": 20,
+  "title": {
+    "de": "Das Protokoll",
+    "uk": "Журнал",
+    "tr": "Kayıt dosyası"
+  },
+  "story": {
+    "de": "Heute Nacht war jemand am Server zugange. Der Server schreibt alles in sein **Protokoll** (Log): **/var/log/pizza/server.log**. Zeit für Detektivarbeit!",
+    "uk": "Сьогодні вночі хтось вовтузився з сервером. Сервер записує все у свій **журнал** (log): **/var/log/pizza/server.log**. Час для детективної роботи!",
+    "tr": "Bu gece biri sunucuyla uğraşmış. Sunucu her şeyi **kayıt dosyasına** (log) yazar: **/var/log/pizza/server.log**. Dedektiflik zamanı!"
+  },
+  "task": {
+    "de": "Werte das Protokoll mit `sudo`, `tail`, `grep`, `sort` und `uniq` aus.",
+    "uk": "Проаналізуй журнал за допомогою `sudo`, `tail`, `grep`, `sort` і `uniq`.",
+    "tr": "Kayıt dosyasını `sudo`, `tail`, `grep`, `sort` ve `uniq` ile incele."
+  },
+  "commands": [
+    "sudo tail -n 5",
+    "sudo grep -c",
+    "sort",
+    "uniq -c",
+    "sort -n"
+  ],
+  "learn": {
+    "intro": {
+      "de": "Logs liegen unter **/var/log**. Viele davon darf nur root lesen. Die neuesten Einträge stehen immer **unten** – darum ist `tail` der Lieblingsbefehl jedes Admins.",
+      "uk": "Журнали лежать у **/var/log**. Багато з них може читати лише root. Найновіші записи завжди **внизу** – тому `tail` – улюблена команда кожного адміна.",
+      "tr": "Kayıtlar **/var/log** altında. Çoğunu sadece root okuyabilir. En yeni girişler her zaman **en altta** – bu yüzden `tail` her yöneticinin favori komutu."
+    },
+    "items": [
+      {
+        "cmd": "sudo tail -n 5 datei",
+        "abbr": "tail",
+        "what": {
+          "de": "Die letzten 5 Zeilen. Mit -f läuft die Anzeige live mit (Strg+C beendet).",
+          "uk": "Останні 5 рядків. З -f показ іде наживо (Ctrl+C – вихід).",
+          "tr": "Son 5 satır. -f ile canlı izlenir (Ctrl+C çıkış)."
+        },
+        "ex": "sudo tail -n 5 /var/log/pizza/server.log"
+      },
+      {
+        "cmd": "grep -c wort datei",
+        "abbr": "count",
+        "what": {
+          "de": "Zählt die Zeilen, in denen das Wort vorkommt.",
+          "uk": "Рахує рядки, в яких є слово.",
+          "tr": "Kelimenin geçtiği satırları sayar."
+        }
+      },
+      {
+        "cmd": "… | sort | uniq -c | sort -n",
+        "abbr": "count unique",
+        "what": {
+          "de": "Gleiche Zeilen zählen und nach Anzahl sortieren – der Größte steht unten.",
+          "uk": "Порахувати однакові рядки й відсортувати за кількістю – найбільше внизу.",
+          "tr": "Aynı satırları say ve sayıya göre sırala – en büyük en altta."
+        },
+        "ex": "sudo grep 'fehlgeschlagen' /var/log/pizza/server.log | awk '{print $NF}' | sort | uniq -c | sort -n"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "input": true,
+      "text": {
+        "de": "Versuche `cat /var/log/pizza/server.log`. **Was meldet Linux?** (ein Wort reicht)",
+        "uk": "Спробуй `cat /var/log/pizza/server.log`. **Що повідомляє Linux?** (достатньо одного слова)",
+        "tr": "`cat /var/log/pizza/server.log` dene. **Linux ne diyor?** (bir kelime yeter)"
+      }
+    },
+    {
+      "input": true,
+      "text": {
+        "de": "Zeige mit `sudo tail` die letzten Zeilen. **Zu welcher Uhrzeit war der letzte Eintrag?** (z. B. 23:59:01)",
+        "uk": "Покажи через `sudo tail` останні рядки. **О котрій був останній запис?** (напр. 23:59:01)",
+        "tr": "`sudo tail` ile son satırları göster. **Son giriş saat kaçta?** (örn. 23:59:01)"
+      }
+    },
+    {
+      "input": true,
+      "text": {
+        "de": "**Wie viele Zeilen enthalten das Wort FEHLER?**",
+        "uk": "**Скільки рядків містять слово FEHLER?**",
+        "tr": "**Kaç satırda FEHLER kelimesi geçiyor?**"
+      }
+    },
+    {
+      "input": true,
+      "text": {
+        "de": "Bei „Anmeldung fehlgeschlagen“ steht am Ende die IP-Adresse. **Von welcher IP kamen die meisten Fehlversuche?**",
+        "uk": "У рядках «Anmeldung fehlgeschlagen» в кінці стоїть IP-адреса. **З якої IP було найбільше невдалих спроб?**",
+        "tr": "„Anmeldung fehlgeschlagen“ satırlarının sonunda IP adresi var. **En çok başarısız deneme hangi IP’den geldi?**"
+      }
+    }
+  ],
+  "hints": [
+    {
+      "cost": 4,
+      "de": "sudo grep 'fehlgeschlagen' /var/log/pizza/server.log | awk '{print $NF}' | sort | uniq -c | sort -n",
+      "uk": "sudo grep 'fehlgeschlagen' /var/log/pizza/server.log | awk '{print $NF}' | sort | uniq -c | sort -n",
+      "tr": "sudo grep 'fehlgeschlagen' /var/log/pizza/server.log | awk '{print $NF}' | sort | uniq -c | sort -n"
+    }
+  ]
+}

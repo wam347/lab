@@ -50,7 +50,8 @@ Ein Schüler-Server braucht im Leerlauf ca. 20–50 MB RAM, höchstens `LAB_MEMO
 
 ## Sicherheit
 
-- Schüler-Server haben **kein Netzwerk** (nur `localhost`), CPU-, RAM- und Prozess-Limits und nur wenige Linux-Rechte. Der Benutzer `azubi` hat `sudo`, aber nur in seinem eigenen Container (kein `mount`, keine Netzwerkänderungen, kein Docker).
+- Schüler-Server haben **kein Netzwerk nach außen**, CPU-, RAM- und Prozess-Limits und nur wenige Linux-Rechte. Der Benutzer `azubi` hat `sudo`, aber nur in seinem eigenen Container (kein `mount`, kein Docker).
+- Für Block 10 bekommt jeder Container ein **simuliertes Firmennetz**: Netzwerkkarte `eth0` mit 192.168.10.20/24, Gateway 192.168.10.1 (antwortet absichtlich nicht) und einen eigenen DNS-Server (dnsmasq) für `marios.pizza` auf 127.0.0.53. Dafür haben die Container die Rechte `NET_ADMIN` und `NET_RAW` – sie wirken nur im eigenen, abgeschotteten Netz des Containers.
 - Der Lab-Server selbst hat Zugriff auf den Docker-Socket und darf damit den Host steuern. **Deshalb nur im Schulnetz betreiben, nicht ins Internet freigeben.**
 - Passwörter werden gehasht gespeichert (scrypt), Anmeldung per Cookie getrennt für Schüler und Lehrkräfte.
 
@@ -69,6 +70,7 @@ missions/06-meine-mission/
 - `$LAB_SECRET` enthält einen zufälligen Code je Schüler/Team und Mission (z. B. `BERG-4821`), damit niemand abschreibt.
 - Die Skripte liegen nicht im Container; Schüler können sie also auch mit `sudo` nicht lesen.
 - In `mission.json` funktionieren `**fett**` und `` `code` ``. Vorlage: eine vorhandene Mission kopieren.
+- `missions/boot.sh` läuft nach **jedem** Start eines Containers (auch nach dem Aufwachen aus dem Leerlauf): simuliertes Netz, DNS-Server, nginx starten, wenn seine Konfiguration stimmt.
 
 ## Missionen – Szenario „Marios Pizza“, gegliedert in Blöcke
 
@@ -100,6 +102,13 @@ Die Missionen sind nach den Blöcken des Linux-Kurses gegliedert (Namen in `miss
 | 8.2 | Sichern | Hoppla, gelöscht! | `tar -x … -C`, `gzip` |
 | 8.3 | Sichern | Challenge: Das Log-Archiv | `tar -cvf` ohne Pfade, `-tvf`, `-xvf -C` (wie Challenge C) |
 | 9.1 | System und Dienste | Die Bestellseite ist down! | `curl`, `nginx -t`, `service` |
+| 9.2 | System und Dienste | Der heiße Ofen | `&`, `jobs`, `ps aux`, `top`, `kill` |
+| 9.3 | System und Dienste | Der Systemcheck | `lscpu`, `free -h`, `df -h`, `uname -r` |
+| 9.4 | System und Dienste | Das Protokoll | `sudo tail`, `grep -c`, `sort`, `uniq -c` |
+| 10.1 | Netzwerk | Mein Platz im Netz | `ip a`, `ip r`, `/etc/resolv.conf` |
+| 10.2 | Netzwerk | Kein Internet! | `ping -c`, Fehlersuche von innen nach außen, `/etc/hosts` |
+| 10.3 | Netzwerk | Wer ist shop? | `dig`, MX, NXDOMAIN |
+| 10.4 | Netzwerk | Challenge: Der Netzwerk-Steckbrief | alles aus Block 10 plus `ss -tln` |
 
 Neue Mission anlegen: Ordner `bNN-K-name` (z. B. `b04-1-kassenbericht`), darin `mission.json` mit `"block": 4`.
 

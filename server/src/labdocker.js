@@ -1,6 +1,8 @@
 // Alles, was mit den Team-Containern zu tun hat
 const Docker = require('dockerode');
 const { PassThrough } = require('stream');
+const fs = require('fs');
+const path = require('path');
 
 const docker = new Docker({ socketPath: process.env.DOCKER_SOCKET || '/var/run/docker.sock' });
 
@@ -12,6 +14,7 @@ const CPUS = parseFloat(process.env.LAB_CPUS || '0.5');
 const CAP_ADD = [
   'CHOWN', 'DAC_OVERRIDE', 'FOWNER', 'FSETID', 'SETUID', 'SETGID',
   'NET_BIND_SERVICE', 'KILL', 'AUDIT_WRITE',
+  'NET_ADMIN', 'NET_RAW', // nur fürs eigene, abgeschottete Netz des Containers (Block 10: ip, ping)
 ];
 
 const locks = new Map(); // verhindert doppeltes Anlegen, wenn beide Teammitglieder gleichzeitig starten
@@ -67,6 +70,15 @@ function fixHosts(c) {
   return runScript(c, 'grep -q " server$" /etc/hosts || echo "127.0.1.1 server" >> /etc/hosts');
 }
 
+// missions/boot.sh läuft nach jedem Start: simuliertes Netz, DNS-Server, Dienste
+const BOOT_FILE = path.join(process.env.MISSIONS_DIR || path.join(__dirname, '..', '..', 'missions'), 'boot.sh');
+async function afterStart(c) {
+  await fixHosts(c);
+  if (!fs.existsSync(BOOT_FILE)) return;
+  const r = await runScript(c, fs.readFileSync(BOOT_FILE, 'utf8'), [], 30000);
+  if (r.exitCode !== 0) console.error(`boot.sh fehlgeschlagen (${r.exitCode}): ${r.output}`);
+}
+
 async function createContainer(ws, missions) {
   const c = await docker.createContainer({
     Image: LAB_IMAGE,
@@ -87,7 +99,7 @@ async function createContainer(ws, missions) {
     },
   });
   await c.start();
-  await fixHosts(c);
+  await afterStart(c);
 
   // Startzustand jeder Mission herstellen
   for (const m of missions) {
@@ -110,7 +122,7 @@ async function ensureContainer(ws, missions) {
     if (!found) return createContainer(ws, missions);
     if (!found.info.State.Running) {
       await found.container.start();
-      await fixHosts(found.container);
+      await afterStart(found.container);
     }
     return found.container;
   })();

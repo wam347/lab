@@ -1,0 +1,107 @@
+{
+  "block": 10,
+  "points": 20,
+  "title": {
+    "de": "Kein Internet!",
+    "uk": "Немає інтернету!",
+    "tr": "İnternet yok!"
+  },
+  "story": {
+    "de": "Rosa ruft: „Das Internet geht nicht!“ Ein Admin sucht Schritt für Schritt von innen nach außen: Funktioniert der Rechner selbst? Die Netzwerkkarte? Das Gateway?",
+    "uk": "Роза кричить: «Інтернет не працює!» Адмін шукає крок за кроком зсередини назовні: чи працює сам комп’ютер? Мережева карта? Шлюз?",
+    "tr": "Rosa bağırıyor: „İnternet çalışmıyor!“ Bir yönetici içeriden dışarıya adım adım arar: Bilgisayarın kendisi çalışıyor mu? Ağ kartı? Ağ geçidi?"
+  },
+  "task": {
+    "de": "Prüfe mit `ping -c 3` von innen nach außen. Gib danach dem Ofen-Rechner einen Namen in **/etc/hosts**.",
+    "uk": "Перевір через `ping -c 3` зсередини назовні. Потім дай комп’ютеру печі ім’я в **/etc/hosts**.",
+    "tr": "`ping -c 3` ile içeriden dışarıya kontrol et. Sonra fırın bilgisayarına **/etc/hosts** içinde bir ad ver."
+  },
+  "commands": [
+    "ping -c 3 127.0.0.1",
+    "ping -c 3 192.168.10.20",
+    "ping -c 3 192.168.10.1",
+    "sudo nano /etc/hosts",
+    "getent hosts"
+  ],
+  "learn": {
+    "intro": {
+      "de": "`ping` schickt kleine Pakete los und wartet auf Antwort. **0% packet loss** = alles kommt an, **100% packet loss** = keine Antwort. Ohne `-c` pingt Linux endlos – dann hilft Strg+C.",
+      "uk": "`ping` надсилає маленькі пакети й чекає відповіді. **0% packet loss** = усе доходить, **100% packet loss** = відповіді немає. Без `-c` Linux пінгує безкінечно – тоді допоможе Ctrl+C.",
+      "tr": "`ping` küçük paketler gönderir ve cevap bekler. **0% packet loss** = hepsi ulaşıyor, **100% packet loss** = cevap yok. `-c` olmadan Linux sonsuza kadar pingler – o zaman Ctrl+C."
+    },
+    "items": [
+      {
+        "cmd": "ping -c 3 ziel",
+        "abbr": "count",
+        "what": {
+          "de": "Genau 3 Pakete senden.",
+          "uk": "Надіслати рівно 3 пакети.",
+          "tr": "Tam 3 paket gönder."
+        },
+        "ex": "ping -c 3 127.0.0.1"
+      },
+      {
+        "cmd": "/etc/hosts",
+        "abbr": "hosts file",
+        "what": {
+          "de": "Eigene Namensliste: IP-Adresse, Leerzeichen, Name. Wird vor DNS gefragt.",
+          "uk": "Власний список імен: IP-адреса, пробіл, ім’я. Запитується перед DNS.",
+          "tr": "Kendi isim listesi: IP adresi, boşluk, ad. DNS’ten önce sorulur."
+        },
+        "ex": "127.0.0.20   ofen"
+      },
+      {
+        "cmd": "getent hosts name",
+        "abbr": "get entries",
+        "what": {
+          "de": "Zeigt, welche Adresse zu einem Namen gehört.",
+          "uk": "Показує, яка адреса належить імені.",
+          "tr": "Bir ada hangi adresin ait olduğunu gösterir."
+        },
+        "ex": "getent hosts ofen"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "input": true,
+      "text": {
+        "de": "Schritt 1 – der Rechner selbst: `ping -c 3 127.0.0.1`. **Wie viel Prozent packet loss?**",
+        "uk": "Крок 1 – сам комп’ютер: `ping -c 3 127.0.0.1`. **Скільки відсотків packet loss?**",
+        "tr": "Adım 1 – bilgisayarın kendisi: `ping -c 3 127.0.0.1`. **Yüzde kaç packet loss?**"
+      }
+    },
+    {
+      "input": true,
+      "text": {
+        "de": "Schritt 2 – das Gateway: `ping -c 3 192.168.10.1`. **Wie viel Prozent packet loss?**",
+        "uk": "Крок 2 – шлюз: `ping -c 3 192.168.10.1`. **Скільки відсотків packet loss?**",
+        "tr": "Adım 2 – ağ geçidi: `ping -c 3 192.168.10.1`. **Yüzde kaç packet loss?**"
+      }
+    },
+    {
+      "input": true,
+      "text": {
+        "de": "**Wo liegt das Problem?** a) im Server selbst  b) beim Gateway (Router)  c) bei Rosas Bildschirm",
+        "uk": "**Де проблема?** a) у самому сервері  b) у шлюзі (роутері)  c) в моніторі Рози",
+        "tr": "**Sorun nerede?** a) sunucunun kendisinde  b) ağ geçidinde (router)  c) Rosa’nın ekranında"
+      }
+    },
+    {
+      "input": false,
+      "text": {
+        "de": "Der Ofen-Rechner hat die Adresse **127.0.0.20**. Trage in **/etc/hosts** den Namen **ofen** dafür ein und teste mit `ping -c 2 ofen`.",
+        "uk": "Комп’ютер печі має адресу **127.0.0.20**. Додай у **/etc/hosts** для неї ім’я **ofen** і перевір через `ping -c 2 ofen`.",
+        "tr": "Fırın bilgisayarının adresi **127.0.0.20**. **/etc/hosts** içine bunun için **ofen** adını ekle ve `ping -c 2 ofen` ile test et."
+      }
+    }
+  ],
+  "hints": [
+    {
+      "cost": 3,
+      "de": "echo '127.0.0.20   ofen' | sudo tee -a /etc/hosts",
+      "uk": "echo '127.0.0.20   ofen' | sudo tee -a /etc/hosts",
+      "tr": "echo '127.0.0.20   ofen' | sudo tee -a /etc/hosts"
+    }
+  ]
+}

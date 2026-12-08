@@ -1,0 +1,114 @@
+{
+  "block": 10,
+  "points": 15,
+  "title": {
+    "de": "Mein Platz im Netz",
+    "uk": "Моє місце в мережі",
+    "tr": "Ağdaki yerim"
+  },
+  "story": {
+    "de": "Marios Server hängt im Firmennetz **192.168.10.0/24**. Bevor du Fehler suchst, musst du wissen: Welche Adresse hat der Server, wer ist das Tor nach draußen, wer übersetzt Namen?",
+    "uk": "Сервер Маріо підключений до мережі фірми **192.168.10.0/24**. Перш ніж шукати помилки, треба знати: яка адреса в сервера, хто є воротами назовні, хто перекладає імена?",
+    "tr": "Mario’nun sunucusu **192.168.10.0/24** şirket ağında. Hata aramadan önce bilmelisin: Sunucunun adresi ne, dışarıya kapı kim, isimleri kim çeviriyor?"
+  },
+  "task": {
+    "de": "Finde die Netzwerkdaten mit `ip a`, `ip r` und `cat /etc/resolv.conf`.",
+    "uk": "Знайди мережеві дані через `ip a`, `ip r` і `cat /etc/resolv.conf`.",
+    "tr": "Ağ bilgilerini `ip a`, `ip r` ve `cat /etc/resolv.conf` ile bul."
+  },
+  "commands": [
+    "ip a",
+    "ip r",
+    "cat /etc/resolv.conf",
+    "hostname"
+  ],
+  "learn": {
+    "intro": {
+      "de": "Jedes Gerät im Netz braucht drei Dinge: eine eigene **IP-Adresse** mit Netzmaske, ein **Gateway** (den Router ins Internet) und einen **DNS-Server**, der Namen in Adressen übersetzt.",
+      "uk": "Кожному пристрою в мережі потрібні три речі: власна **IP-адреса** з маскою, **шлюз** (роутер в інтернет) і **DNS-сервер**, що перекладає імена в адреси.",
+      "tr": "Ağdaki her cihazın üç şeye ihtiyacı var: maskeli kendi **IP adresi**, bir **ağ geçidi** (internete giden router) ve isimleri adrese çeviren bir **DNS sunucusu**."
+    },
+    "items": [
+      {
+        "cmd": "ip a",
+        "abbr": "ip address",
+        "what": {
+          "de": "Zeigt die Netzwerkkarten und ihre Adressen (inet = IPv4). lo ist die Schleife zu dir selbst.",
+          "uk": "Показує мережеві карти та їхні адреси (inet = IPv4). lo – петля до себе самого.",
+          "tr": "Ağ kartlarını ve adreslerini gösterir (inet = IPv4). lo kendine dönen döngüdür."
+        },
+        "ex": "ip a"
+      },
+      {
+        "cmd": "ip r",
+        "abbr": "ip route",
+        "what": {
+          "de": "Zeigt die Wege ins Netz. default via … ist das Gateway.",
+          "uk": "Показує маршрути. default via … – це шлюз.",
+          "tr": "Ağdaki yolları gösterir. default via … ağ geçididir."
+        },
+        "ex": "ip r"
+      },
+      {
+        "cmd": "/24",
+        "abbr": "prefix",
+        "what": {
+          "de": "Die ersten 24 Bit sind das Netz = Maske 255.255.255.0.",
+          "uk": "Перші 24 біти – мережа = маска 255.255.255.0.",
+          "tr": "İlk 24 bit ağdır = maske 255.255.255.0."
+        }
+      },
+      {
+        "cmd": "/etc/resolv.conf",
+        "abbr": "resolver",
+        "what": {
+          "de": "Hier steht, welcher DNS-Server gefragt wird (nameserver).",
+          "uk": "Тут вказано, який DNS-сервер запитується (nameserver).",
+          "tr": "Hangi DNS sunucusuna sorulacağı burada yazar (nameserver)."
+        }
+      }
+    ]
+  },
+  "steps": [
+    {
+      "input": true,
+      "text": {
+        "de": "Tippe `ip a`. **Welche IPv4-Adresse hat eth0?**",
+        "uk": "Введи `ip a`. **Яка IPv4-адреса в eth0?**",
+        "tr": "`ip a` yaz. **eth0’ın IPv4 adresi ne?**"
+      }
+    },
+    {
+      "input": true,
+      "text": {
+        "de": "Hinter der Adresse steht **/24**. **Wie lautet die Subnetzmaske?**",
+        "uk": "Після адреси стоїть **/24**. **Яка маска підмережі?**",
+        "tr": "Adresin arkasında **/24** var. **Alt ağ maskesi nedir?**"
+      }
+    },
+    {
+      "input": true,
+      "text": {
+        "de": "Tippe `ip r`. **Welche Adresse hat das Gateway?**",
+        "uk": "Введи `ip r`. **Яка адреса шлюзу?**",
+        "tr": "`ip r` yaz. **Ağ geçidinin adresi ne?**"
+      }
+    },
+    {
+      "input": true,
+      "text": {
+        "de": "Tippe `cat /etc/resolv.conf`. **Welcher DNS-Server wird gefragt?**",
+        "uk": "Введи `cat /etc/resolv.conf`. **Який DNS-сервер запитується?**",
+        "tr": "`cat /etc/resolv.conf` yaz. **Hangi DNS sunucusuna soruluyor?**"
+      }
+    }
+  ],
+  "hints": [
+    {
+      "cost": 2,
+      "de": "IPv4 steht bei eth0 hinter inet. Das Gateway steht bei ip r hinter default via.",
+      "uk": "IPv4 – в eth0 після inet. Шлюз – в ip r після default via.",
+      "tr": "IPv4, eth0 altında inet’ten sonra. Ağ geçidi, ip r içinde default via’dan sonra."
+    }
+  ]
+}

@@ -1,0 +1,115 @@
+{
+  "block": 10,
+  "points": 20,
+  "title": {
+    "de": "Wer ist shop?",
+    "uk": "Хто такий shop?",
+    "tr": "shop kim?"
+  },
+  "story": {
+    "de": "Niemand merkt sich IP-Adressen. Darum gibt es **DNS** – das Telefonbuch des Netzes. Marios Firmennetz hat einen eigenen DNS-Server für alle Namen unter **marios.pizza**.",
+    "uk": "Ніхто не запам’ятовує IP-адреси. Тому існує **DNS** – телефонна книга мережі. У мережі фірми Маріо є власний DNS-сервер для всіх імен у **marios.pizza**.",
+    "tr": "Kimse IP adreslerini ezberlemez. Bu yüzden **DNS** var – ağın telefon rehberi. Mario’nun şirket ağında **marios.pizza** altındaki tüm adlar için kendi DNS sunucusu var."
+  },
+  "task": {
+    "de": "Frage den DNS-Server mit `dig` nach Adressen und dem Mailserver.",
+    "uk": "Запитай DNS-сервер через `dig` про адреси і поштовий сервер.",
+    "tr": "DNS sunucusuna `dig` ile adresleri ve posta sunucusunu sor."
+  },
+  "commands": [
+    "dig shop.marios.pizza",
+    "dig +short",
+    "dig marios.pizza MX",
+    "getent hosts"
+  ],
+  "learn": {
+    "intro": {
+      "de": "`dig` (domain information groper) fragt direkt beim DNS-Server nach. Wichtig in der Ausgabe: **status** (NOERROR = gefunden, NXDOMAIN = gibt es nicht), die **ANSWER SECTION** und **SERVER** (wer geantwortet hat).",
+      "uk": "`dig` (domain information groper) запитує безпосередньо DNS-сервер. Важливо у виводі: **status** (NOERROR = знайдено, NXDOMAIN = не існує), **ANSWER SECTION** і **SERVER** (хто відповів).",
+      "tr": "`dig` (domain information groper) doğrudan DNS sunucusuna sorar. Çıktıda önemli olanlar: **status** (NOERROR = bulundu, NXDOMAIN = yok), **ANSWER SECTION** ve **SERVER** (kim cevap verdi)."
+    },
+    "items": [
+      {
+        "cmd": "dig name",
+        "abbr": "A record",
+        "what": {
+          "de": "Fragt nach der IPv4-Adresse (A-Eintrag).",
+          "uk": "Запитує IPv4-адресу (запис A).",
+          "tr": "IPv4 adresini sorar (A kaydı)."
+        },
+        "ex": "dig shop.marios.pizza"
+      },
+      {
+        "cmd": "dig +short name",
+        "abbr": "short",
+        "what": {
+          "de": "Nur die Antwort, ohne den Rest.",
+          "uk": "Лише відповідь, без решти.",
+          "tr": "Sadece cevap, gerisi yok."
+        },
+        "ex": "dig +short kasse.marios.pizza"
+      },
+      {
+        "cmd": "dig domain MX",
+        "abbr": "mail exchanger",
+        "what": {
+          "de": "Fragt nach dem Mailserver einer Domain.",
+          "uk": "Запитує поштовий сервер домену.",
+          "tr": "Bir alan adının posta sunucusunu sorar."
+        },
+        "ex": "dig marios.pizza MX"
+      },
+      {
+        "cmd": "/etc/hosts vs. DNS",
+        "abbr": "lookup order",
+        "what": {
+          "de": "Linux schaut erst in /etc/hosts, dann beim DNS. dig fragt nur den DNS-Server.",
+          "uk": "Linux спочатку дивиться в /etc/hosts, потім у DNS. dig запитує лише DNS-сервер.",
+          "tr": "Linux önce /etc/hosts’a, sonra DNS’e bakar. dig sadece DNS sunucusuna sorar."
+        }
+      }
+    ]
+  },
+  "steps": [
+    {
+      "input": true,
+      "text": {
+        "de": "Tippe `dig shop.marios.pizza`. **Welche IP-Adresse hat der Shop?**",
+        "uk": "Введи `dig shop.marios.pizza`. **Яка IP-адреса в магазину?**",
+        "tr": "`dig shop.marios.pizza` yaz. **Mağazanın IP adresi ne?**"
+      }
+    },
+    {
+      "input": true,
+      "text": {
+        "de": "**Welcher Server hat geantwortet?** (Zeile SERVER, nur die IP)",
+        "uk": "**Який сервер відповів?** (рядок SERVER, лише IP)",
+        "tr": "**Hangi sunucu cevap verdi?** (SERVER satırı, sadece IP)"
+      }
+    },
+    {
+      "input": true,
+      "text": {
+        "de": "Tippe `dig marios.pizza MX`. **Wie heißt der Mailserver?**",
+        "uk": "Введи `dig marios.pizza MX`. **Як називається поштовий сервер?**",
+        "tr": "`dig marios.pizza MX` yaz. **Posta sunucusunun adı ne?**"
+      }
+    },
+    {
+      "input": true,
+      "text": {
+        "de": "Tippe `dig ofen.marios.pizza`. **Welcher status steht im Kopf der Antwort?**",
+        "uk": "Введи `dig ofen.marios.pizza`. **Який status у заголовку відповіді?**",
+        "tr": "`dig ofen.marios.pizza` yaz. **Cevabın başlığında hangi status var?**"
+      }
+    }
+  ],
+  "hints": [
+    {
+      "cost": 2,
+      "de": "Mit dig +short bekommst du nur die Antwort.",
+      "uk": "З dig +short отримаєш лише відповідь.",
+      "tr": "dig +short ile sadece cevabı alırsın."
+    }
+  ]
+}

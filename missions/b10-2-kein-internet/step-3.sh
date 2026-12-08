@@ -1,0 +1,3 @@
+a=$(echo "$LAB_ANSWER" | tr -d ' "' | tr 'A-Z' 'a-z')
+case "$a" in b|b\)*|*gateway*|*router*|*шлюз*|*роутер*|*geçid*|*gecid*) echo "Richtig! Der Server ist in Ordnung, aber der Router antwortet nicht. Nächster Schritt: Router prüfen (Strom? Kabel?).|Правильно! Сервер у порядку, але роутер не відповідає. Наступний крок: перевірити роутер (живлення? кабель?).|Doğru! Sunucu sağlam ama router cevap vermiyor. Sonraki adım: router’ı kontrol et (elektrik? kablo?)."; exit 0;; esac
+echo "Der Server selbst antwortet (0 %), das Gateway nicht (100 %). Wo hakt es also?|Сам сервер відповідає (0 %), шлюз – ні (100 %). Де ж проблема?|Sunucu cevap veriyor (%0), ağ geçidi vermiyor (%100). Sorun nerede?"; exit 1

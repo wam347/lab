@@ -1,0 +1,124 @@
+{
+  "block": 9,
+  "points": 20,
+  "title": {
+    "de": "Der heiße Ofen",
+    "uk": "Гаряча піч",
+    "tr": "Sıcak fırın"
+  },
+  "story": {
+    "de": "Das Programm **ofen.sh** steuert den Pizzaofen. Seit dem letzten Update heizt es ohne Pause und frisst Rechenzeit. Finde den Prozess und schalte ihn ab!",
+    "uk": "Програма **ofen.sh** керує піччю для піци. Після останнього оновлення вона гріє без перерви і з’їдає процесорний час. Знайди процес і вимкни його!",
+    "tr": "**ofen.sh** programı pizza fırınını yönetiyor. Son güncellemeden beri durmadan ısıtıyor ve işlemci zamanını yiyor. Süreci bul ve kapat!"
+  },
+  "task": {
+    "de": "Starte den Ofen im Hintergrund, finde ihn mit `ps` und `top` und beende ihn mit `kill`.",
+    "uk": "Запусти піч у фоні, знайди її через `ps` і `top` і заверши через `kill`.",
+    "tr": "Fırını arka planda başlat, `ps` ve `top` ile bul ve `kill` ile sonlandır."
+  },
+  "commands": [
+    "./ofen.sh &",
+    "jobs",
+    "ps aux",
+    "top",
+    "kill PID"
+  ],
+  "learn": {
+    "intro": {
+      "de": "Jedes laufende Programm ist ein **Prozess** mit einer eigenen Nummer, der **PID** (process ID). Mit `&` am Ende läuft ein Programm im Hintergrund weiter – du kannst trotzdem tippen.",
+      "uk": "Кожна запущена програма – це **процес** зі своїм номером, **PID** (process ID). З `&` у кінці програма працює у фоні – ти можеш далі вводити команди.",
+      "tr": "Çalışan her program kendi numarası olan bir **süreçtir**: **PID** (process ID). Sonuna `&` koyarsan program arka planda çalışır – yine de yazmaya devam edebilirsin."
+    },
+    "items": [
+      {
+        "cmd": "befehl &",
+        "abbr": "background",
+        "what": {
+          "de": "Startet im Hintergrund und zeigt [Jobnummer] PID.",
+          "uk": "Запускає у фоні й показує [номер завдання] PID.",
+          "tr": "Arka planda başlatır ve [iş numarası] PID gösterir."
+        },
+        "ex": "./ofen.sh &"
+      },
+      {
+        "cmd": "jobs",
+        "abbr": "jobs",
+        "what": {
+          "de": "Zeigt deine Hintergrund-Jobs.",
+          "uk": "Показує твої фонові завдання.",
+          "tr": "Arka plan işlerini gösterir."
+        }
+      },
+      {
+        "cmd": "ps aux",
+        "abbr": "process status",
+        "what": {
+          "de": "Alle Prozesse mit PID, Benutzer, %CPU und Befehl.",
+          "uk": "Усі процеси з PID, користувачем, %CPU і командою.",
+          "tr": "Tüm süreçler: PID, kullanıcı, %CPU ve komut."
+        },
+        "ex": "ps aux | grep ofen"
+      },
+      {
+        "cmd": "top",
+        "abbr": "table of processes",
+        "what": {
+          "de": "Live-Ansicht, die größten Verbraucher oben. Beenden mit q.",
+          "uk": "Живий перегляд, найбільші споживачі вгорі. Вихід – q.",
+          "tr": "Canlı görünüm, en çok tüketenler üstte. Çıkış: q."
+        }
+      },
+      {
+        "cmd": "kill PID",
+        "abbr": "kill",
+        "what": {
+          "de": "Bittet den Prozess, sich zu beenden. Hilft das nicht: kill -9 PID.",
+          "uk": "Просить процес завершитися. Не допомагає – kill -9 PID.",
+          "tr": "Sürece kapanmasını söyler. İşe yaramazsa: kill -9 PID."
+        }
+      }
+    ]
+  },
+  "steps": [
+    {
+      "input": false,
+      "text": {
+        "de": "Starte den Ofen im Hintergrund: `./ofen.sh &`. Prüfe mit `jobs`, ob er läuft.",
+        "uk": "Запусти піч у фоні: `./ofen.sh &`. Перевір через `jobs`, чи вона працює.",
+        "tr": "Fırını arka planda başlat: `./ofen.sh &`. Çalışıp çalışmadığını `jobs` ile kontrol et."
+      }
+    },
+    {
+      "input": true,
+      "text": {
+        "de": "Suche den Prozess mit `ps aux | grep ofen`. **Welche PID hat der Ofen?**",
+        "uk": "Знайди процес через `ps aux | grep ofen`. **Який PID у печі?**",
+        "tr": "Süreci `ps aux | grep ofen` ile ara. **Fırının PID’i ne?**"
+      }
+    },
+    {
+      "input": true,
+      "text": {
+        "de": "Öffne `top` (beenden mit q). **Wie viel Prozent CPU braucht der Ofen ungefähr?** (Spalte %CPU)",
+        "uk": "Відкрий `top` (вихід – q). **Скільки приблизно відсотків CPU використовує піч?** (стовпець %CPU)",
+        "tr": "`top` aç (çıkış q). **Fırın yaklaşık yüzde kaç CPU kullanıyor?** (%CPU sütunu)"
+      }
+    },
+    {
+      "input": false,
+      "text": {
+        "de": "Schalte den Ofen mit `kill PID` ab.",
+        "uk": "Вимкни піч через `kill PID`.",
+        "tr": "Fırını `kill PID` ile kapat."
+      }
+    }
+  ],
+  "hints": [
+    {
+      "cost": 2,
+      "de": "Die PID steht in der zweiten Spalte von ps aux. Die Zeile mit grep ofen ist nur deine Suche selbst.",
+      "uk": "PID – у другому стовпці ps aux. Рядок з grep ofen – це лише твій пошук.",
+      "tr": "PID, ps aux çıktısının ikinci sütunundadır. grep ofen satırı sadece senin aramandır."
+    }
+  ]
+}

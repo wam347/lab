@@ -1,0 +1,78 @@
+{
+  "block": 10,
+  "points": 30,
+  "title": {
+    "de": "Challenge: Der Netzwerk-Steckbrief",
+    "uk": "Челендж: Мережевий паспорт",
+    "tr": "Görev: Ağ kimlik kartı"
+  },
+  "story": {
+    "de": "Ein externer Techniker soll Marios Kassensystem einrichten. Er braucht einen **Steckbrief** des Servers – ohne dass er selbst nachschauen muss.",
+    "uk": "Зовнішній технік має налаштувати касову систему Маріо. Йому потрібен **паспорт** сервера – так, щоб не перевіряти самому.",
+    "tr": "Dışarıdan bir teknisyen Mario’nun kasa sistemini kuracak. Sunucunun **kimlik kartına** ihtiyacı var – kendisi bakmak zorunda kalmadan."
+  },
+  "task": {
+    "de": "Ohne Anleitung: Lege **~/steckbrief.txt** an, genau in diesem Format (eine Angabe pro Zeile):\n`IP=adresse/präfix` (von eth0)\n`GATEWAY=adresse`\n`DNS=adresse`\n`KASSE=IP von kasse.marios.pizza`\n`MAIL=IP des Mailservers von marios.pizza`\n`PORTS=alle TCP-Ports, auf denen der Server lauscht, durch Komma getrennt`",
+    "uk": "Без інструкції: створи **~/steckbrief.txt** саме в такому форматі (по одному запису в рядку):\n`IP=адреса/префікс` (eth0)\n`GATEWAY=адреса`\n`DNS=адреса`\n`KASSE=IP kasse.marios.pizza`\n`MAIL=IP поштового сервера marios.pizza`\n`PORTS=усі TCP-порти, які слухає сервер, через кому`",
+    "tr": "Talimatsız: **~/steckbrief.txt** dosyasını tam bu biçimde oluştur (her satırda bir bilgi):\n`IP=adres/önek` (eth0)\n`GATEWAY=adres`\n`DNS=adres`\n`KASSE=kasse.marios.pizza IP’si`\n`MAIL=marios.pizza posta sunucusunun IP’si`\n`PORTS=sunucunun dinlediği tüm TCP portları, virgülle ayrılmış`"
+  },
+  "commands": [
+    "ip a",
+    "ip r",
+    "cat /etc/resolv.conf",
+    "dig +short",
+    "ss -tln",
+    "nano steckbrief.txt"
+  ],
+  "learn": {
+    "intro": {
+      "de": "Fast alles kennst du schon aus 10.1 bis 10.3. Neu ist **ss**: Es zeigt, auf welchen Ports Dienste auf Verbindungen warten (LISTEN).",
+      "uk": "Майже все ти вже знаєш з 10.1–10.3. Нове – **ss**: показує, на яких портах служби чекають з’єднань (LISTEN).",
+      "tr": "Neredeyse her şeyi 10.1–10.3’ten biliyorsun. Yeni olan **ss**: Servislerin hangi portlarda bağlantı beklediğini (LISTEN) gösterir."
+    },
+    "items": [
+      {
+        "cmd": "ss -tln",
+        "abbr": "socket statistics: tcp, listening, numeric",
+        "what": {
+          "de": "Zeigt lauschende TCP-Ports. Die Zahl hinter dem letzten : ist der Port.",
+          "uk": "Показує TCP-порти, що слухають. Число після останньої : – порт.",
+          "tr": "Dinleyen TCP portlarını gösterir. Son : işaretinden sonraki sayı porttur."
+        },
+        "ex": "ss -tln"
+      },
+      {
+        "cmd": "Port 53 / 80",
+        "abbr": "well-known ports",
+        "what": {
+          "de": "53 = DNS, 80 = Webserver (HTTP), 443 = HTTPS, 22 = SSH.",
+          "uk": "53 = DNS, 80 = вебсервер (HTTP), 443 = HTTPS, 22 = SSH.",
+          "tr": "53 = DNS, 80 = web sunucusu (HTTP), 443 = HTTPS, 22 = SSH."
+        }
+      },
+      {
+        "cmd": "dig +short name",
+        "abbr": "short",
+        "what": {
+          "de": "Nur die Adresse – praktisch für den Steckbrief.",
+          "uk": "Лише адреса – зручно для паспорта.",
+          "tr": "Sadece adres – kimlik kartı için pratik."
+        }
+      }
+    ]
+  },
+  "hints": [
+    {
+      "cost": 3,
+      "de": "Für MAIL zweimal fragen: erst dig marios.pizza MX, dann die Adresse dieses Namens.",
+      "uk": "Для MAIL запитай двічі: спочатку dig marios.pizza MX, потім адресу цього імені.",
+      "tr": "MAIL için iki kez sor: önce dig marios.pizza MX, sonra bu adın adresi."
+    },
+    {
+      "cost": 3,
+      "de": "Bei ss -tln zählt jeder Port nur einmal, auch wenn er doppelt auftaucht (IPv4 und IPv6).",
+      "uk": "У ss -tln кожен порт рахується один раз, навіть якщо з’являється двічі (IPv4 і IPv6).",
+      "tr": "ss -tln’de her port bir kez sayılır, iki kez görünse bile (IPv4 ve IPv6)."
+    }
+  ]
+}

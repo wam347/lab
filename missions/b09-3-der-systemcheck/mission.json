@@ -1,0 +1,126 @@
+{
+  "block": 9,
+  "points": 15,
+  "title": {
+    "de": "Der Systemcheck",
+    "uk": "Перевірка системи",
+    "tr": "Sistem kontrolü"
+  },
+  "story": {
+    "de": "Mario überlegt, ob der Server für den Online-Shop reicht. Er braucht einen Steckbrief: Prozessor, Arbeitsspeicher, Festplatte, Linux-Version.",
+    "uk": "Маріо думає, чи вистачить сервера для онлайн-магазину. Йому потрібна характеристика: процесор, оперативна пам’ять, диск, версія Linux.",
+    "tr": "Mario sunucunun online mağaza için yeterli olup olmadığını düşünüyor. Bir özet istiyor: işlemci, bellek, disk, Linux sürümü."
+  },
+  "task": {
+    "de": "Finde die Werte mit `lscpu`, `free -h`, `df -h` und `uname -r`.",
+    "uk": "Знайди значення через `lscpu`, `free -h`, `df -h` і `uname -r`.",
+    "tr": "Değerleri `lscpu`, `free -h`, `df -h` ve `uname -r` ile bul."
+  },
+  "commands": [
+    "lscpu",
+    "nproc",
+    "free -h",
+    "df -h /",
+    "uname -r",
+    "uptime"
+  ],
+  "learn": {
+    "intro": {
+      "de": "Dein Server läuft als Container auf einem echten Rechner im Schul-Lab. Prozessor, Speicher und Linux-Kern (Kernel) teilt er sich mit diesem Rechner – deshalb siehst du dessen Werte.",
+      "uk": "Твій сервер працює як контейнер на справжньому комп’ютері в шкільній лабораторії. Процесор, пам’ять і ядро Linux (kernel) він ділить з цим комп’ютером – тому ти бачиш його значення.",
+      "tr": "Sunucun okul laboratuvarındaki gerçek bir bilgisayarda konteyner olarak çalışıyor. İşlemciyi, belleği ve Linux çekirdeğini (kernel) bu bilgisayarla paylaşıyor – bu yüzden onun değerlerini görüyorsun."
+    },
+    "items": [
+      {
+        "cmd": "lscpu",
+        "abbr": "list CPU",
+        "what": {
+          "de": "Prozessor: Modell und Anzahl der CPUs (Kerne).",
+          "uk": "Процесор: модель і кількість CPU (ядер).",
+          "tr": "İşlemci: model ve CPU (çekirdek) sayısı."
+        },
+        "ex": "lscpu | grep '^CPU(s)'"
+      },
+      {
+        "cmd": "free -h",
+        "abbr": "free memory, human readable",
+        "what": {
+          "de": "Arbeitsspeicher (RAM): total = gesamt, available = noch frei.",
+          "uk": "Оперативна пам’ять (RAM): total = усього, available = вільно.",
+          "tr": "Bellek (RAM): total = toplam, available = boş."
+        },
+        "ex": "free -h"
+      },
+      {
+        "cmd": "df -h /",
+        "abbr": "disk free",
+        "what": {
+          "de": "Festplatte: Größe, belegt und Use% (Füllstand).",
+          "uk": "Диск: розмір, зайнято і Use% (заповнення).",
+          "tr": "Disk: boyut, kullanılan ve Use% (doluluk)."
+        },
+        "ex": "df -h /"
+      },
+      {
+        "cmd": "uname -r",
+        "abbr": "unix name, release",
+        "what": {
+          "de": "Version des Linux-Kernels.",
+          "uk": "Версія ядра Linux.",
+          "tr": "Linux çekirdeğinin sürümü."
+        }
+      },
+      {
+        "cmd": "uptime",
+        "abbr": "up time",
+        "what": {
+          "de": "Wie lange läuft der Rechner schon, wie stark ist er ausgelastet?",
+          "uk": "Скільки вже працює комп’ютер і наскільки він навантажений?",
+          "tr": "Bilgisayar ne zamandır çalışıyor, ne kadar yüklü?"
+        }
+      }
+    ]
+  },
+  "steps": [
+    {
+      "input": true,
+      "text": {
+        "de": "**Wie viele CPUs (Kerne) hat der Rechner?** (`lscpu` oder `nproc`)",
+        "uk": "**Скільки CPU (ядер) має комп’ютер?** (`lscpu` або `nproc`)",
+        "tr": "**Bilgisayarın kaç CPU’su (çekirdeği) var?** (`lscpu` veya `nproc`)"
+      }
+    },
+    {
+      "input": true,
+      "text": {
+        "de": "**Wie viel Arbeitsspeicher hat er insgesamt?** (`free -h`, Zeile Mem, Spalte total – mit Einheit, z. B. 15Gi)",
+        "uk": "**Скільки всього оперативної пам’яті?** (`free -h`, рядок Mem, стовпець total – з одиницею, напр. 15Gi)",
+        "tr": "**Toplam ne kadar belleği var?** (`free -h`, Mem satırı, total sütunu – birimle, örn. 15Gi)"
+      }
+    },
+    {
+      "input": true,
+      "text": {
+        "de": "**Zu wie viel Prozent ist die Festplatte / belegt?** (`df -h /`, Spalte Use%)",
+        "uk": "**На скільки відсотків заповнений диск /?** (`df -h /`, стовпець Use%)",
+        "tr": "**/ diski yüzde kaç dolu?** (`df -h /`, Use% sütunu)"
+      }
+    },
+    {
+      "input": true,
+      "text": {
+        "de": "**Welche Kernel-Version läuft?** (`uname -r`)",
+        "uk": "**Яка версія ядра працює?** (`uname -r`)",
+        "tr": "**Hangi çekirdek sürümü çalışıyor?** (`uname -r`)"
+      }
+    }
+  ],
+  "hints": [
+    {
+      "cost": 2,
+      "de": "Bei free -h: Gi heißt Gibibyte, also etwa Gigabyte.",
+      "uk": "У free -h: Gi – це гібібайт, тобто приблизно гігабайт.",
+      "tr": "free -h içinde: Gi gibibayt demek, yani yaklaşık gigabayt."
+    }
+  ]
+}
