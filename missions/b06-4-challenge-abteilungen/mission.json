@@ -1,0 +1,103 @@
+{
+  "block": 6,
+  "points": 30,
+  "title": {
+    "de": "Challenge: Neue Abteilungen",
+    "uk": "Челендж: Нові відділи",
+    "tr": "Görev: Yeni departmanlar"
+  },
+  "story": {
+    "de": "Marios Pizza wächst! Es gibt jetzt die Abteilungen **Einkauf** und **Marketing**. Jede Abteilung bekommt einen eigenen, geschützten Ordner auf dem Server.",
+    "uk": "Marios Pizza росте! Тепер є відділи **Einkauf** (закупівлі) і **Marketing**. Кожен відділ отримує власну захищену папку на сервері.",
+    "tr": "Marios Pizza büyüyor! Artık **Einkauf** (satın alma) ve **Marketing** departmanları var. Her departman sunucuda kendi korumalı klasörünü alıyor."
+  },
+  "task": {
+    "de": "Ohne Anleitung:\n• Gruppen **einkauf** und **marketing**\n• Einkauf: **lena** (Leitung) und **paul**; Marketing: **aylin** (Leitung) und **olek** – Hauptgruppe ist jeweils die Abteilung, Shell /bin/bash, mit Home-Ordner\n• Ordner **/pizza/einkauf** und **/pizza/marketing**: Besitzer = Leitung, Gruppe = Abteilung\n• Ordner: Besitzer und Gruppe dürfen alles, Andere nichts – und nur der Besitzer einer Datei darf sie löschen (Sticky Bit)\n• In jedem Ordner eine Datei **info.txt** mit dem Text **Vertraulich: nur für die Abteilung.** – Besitzer und Gruppe wie der Ordner, die Gruppe darf nur lesen, Andere nichts",
+    "uk": "Без інструкції:\n• Групи **einkauf** і **marketing**\n• Einkauf: **lena** (керівниця) і **paul**; Marketing: **aylin** (керівниця) і **olek** – основна група – відповідний відділ, оболонка /bin/bash, з домашньою папкою\n• Папки **/pizza/einkauf** і **/pizza/marketing**: власник = керівниця, група = відділ\n• Папки: власник і група можуть усе, інші – нічого; видаляти файл може лише його власник (sticky bit)\n• У кожній папці файл **info.txt** з текстом **Vertraulich: nur für die Abteilung.** – власник і група як у папки, група може лише читати, інші – нічого",
+    "tr": "Talimatsız:\n• **einkauf** ve **marketing** grupları\n• Einkauf: **lena** (yönetici) ve **paul**; Marketing: **aylin** (yönetici) ve **olek** – ana grup her zaman departman, kabuk /bin/bash, ev klasörüyle\n• **/pizza/einkauf** ve **/pizza/marketing** klasörleri: sahip = yönetici, grup = departman\n• Klasörler: sahip ve grup her şeyi yapabilir, diğerleri hiçbir şey; bir dosyayı sadece sahibi silebilir (sticky bit)\n• Her klasörde **Vertraulich: nur für die Abteilung.** metinli bir **info.txt** – sahip ve grup klasörle aynı, grup sadece okuyabilir, diğerleri hiçbir şey"
+  },
+  "commands": [
+    "sudo groupadd",
+    "sudo useradd -m -s /bin/bash -g",
+    "sudo mkdir -p",
+    "sudo chown user:gruppe",
+    "sudo chmod 1770",
+    "sudo chmod 640",
+    "ls -ld"
+  ],
+  "learn": {
+    "intro": {
+      "de": "Diese Challenge verbindet Block 5 und 6. Prüfe nach jedem Schritt mit `id`, `ls -ld` und `ls -l`, ob alles stimmt.",
+      "uk": "Цей челендж поєднує блоки 5 і 6. Після кожного кроку перевіряй через `id`, `ls -ld` і `ls -l`.",
+      "tr": "Bu görev 5. ve 6. blokları birleştirir. Her adımdan sonra `id`, `ls -ld` ve `ls -l` ile kontrol et."
+    },
+    "items": [
+      {
+        "cmd": "useradd -g gruppe",
+        "abbr": "primary group",
+        "what": {
+          "de": "Setzt die Hauptgruppe (klein g). -G (groß) sind Zusatzgruppen.",
+          "uk": "Задає основну групу (мале g). -G (велике) – додаткові групи.",
+          "tr": "Ana grubu belirler (küçük g). -G (büyük) ek gruplardır."
+        }
+      },
+      {
+        "cmd": "chown user:gruppe pfad",
+        "abbr": "change owner",
+        "what": {
+          "de": "Ändert Besitzer und Gruppe.",
+          "uk": "Змінює власника і групу.",
+          "tr": "Sahibi ve grubu değiştirir."
+        },
+        "ex": "sudo chown lena:einkauf /pizza/einkauf"
+      },
+      {
+        "cmd": "chmod 1770 ordner",
+        "abbr": "sticky bit",
+        "what": {
+          "de": "Die 1 vorne ist das Sticky Bit: Nur der Besitzer einer Datei darf sie löschen. In ls -l sichtbar als t.",
+          "uk": "1 спереду – sticky bit: видаляти файл може лише його власник. У ls -l видно як t.",
+          "tr": "Öndeki 1 sticky bit'tir: Bir dosyayı sadece sahibi silebilir. ls -l içinde t olarak görünür."
+        }
+      },
+      {
+        "cmd": "ls -ld ordner",
+        "abbr": "list directory",
+        "what": {
+          "de": "Zeigt die Rechte des Ordners selbst (nicht seines Inhalts).",
+          "uk": "Показує права самої папки (а не її вмісту).",
+          "tr": "Klasörün kendi izinlerini gösterir (içeriğini değil)."
+        }
+      },
+      {
+        "cmd": "Achtung: *",
+        "abbr": "globbing",
+        "what": {
+          "de": "Platzhalter ersetzt deine eigene Shell – in Ordnern, die du nicht lesen darfst, funktioniert `sudo chmod … /pizza/*/info.txt` deshalb nicht. Schreibe die Pfade aus.",
+          "uk": "Шаблони розгортає твоя власна оболонка – тому в папках, які ти не можеш читати, `sudo chmod … /pizza/*/info.txt` не працює. Пиши шляхи повністю.",
+          "tr": "Joker karakterleri senin kabuğun çözer – okuyamadığın klasörlerde `sudo chmod … /pizza/*/info.txt` bu yüzden çalışmaz. Yolları tam yaz."
+        }
+      }
+    ]
+  },
+  "hints": [
+    {
+      "cost": 4,
+      "de": "Beispiel Einkauf: `sudo groupadd einkauf`, `sudo useradd -m -s /bin/bash -g einkauf lena`",
+      "uk": "Приклад Einkauf: `sudo groupadd einkauf`, `sudo useradd -m -s /bin/bash -g einkauf lena`",
+      "tr": "Einkauf örneği: `sudo groupadd einkauf`, `sudo useradd -m -s /bin/bash -g einkauf lena`"
+    },
+    {
+      "cost": 4,
+      "de": "`sudo mkdir -p /pizza/einkauf`, `sudo chown lena:einkauf /pizza/einkauf`, `sudo chmod 1770 /pizza/einkauf`",
+      "uk": "`sudo mkdir -p /pizza/einkauf`, `sudo chown lena:einkauf /pizza/einkauf`, `sudo chmod 1770 /pizza/einkauf`",
+      "tr": "`sudo mkdir -p /pizza/einkauf`, `sudo chown lena:einkauf /pizza/einkauf`, `sudo chmod 1770 /pizza/einkauf`"
+    },
+    {
+      "cost": 4,
+      "de": "info.txt: `echo 'Vertraulich: nur für die Abteilung.' | sudo tee /pizza/einkauf/info.txt`, dann `sudo chown lena:einkauf …` und `sudo chmod 640 …`",
+      "uk": "info.txt: `echo 'Vertraulich: nur für die Abteilung.' | sudo tee /pizza/einkauf/info.txt`, потім `sudo chown lena:einkauf …` і `sudo chmod 640 …`",
+      "tr": "info.txt: `echo 'Vertraulich: nur für die Abteilung.' | sudo tee /pizza/einkauf/info.txt`, sonra `sudo chown lena:einkauf …` ve `sudo chmod 640 …`"
+    }
+  ]
+}

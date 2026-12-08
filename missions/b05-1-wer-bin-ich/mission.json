@@ -1,0 +1,125 @@
+{
+  "block": 5,
+  "points": 10,
+  "title": {
+    "de": "Wer bin ich?",
+    "uk": "Хто я?",
+    "tr": "Ben kimim?"
+  },
+  "story": {
+    "de": "Auf Marios Server arbeiten mehrere Leute. Bevor du neue Konten anlegst, schaust du dir an, wie Linux Benutzer speichert – und wer hier eigentlich der Chef ist.",
+    "uk": "На сервері Маріо працюють кілька людей. Перш ніж створювати нові облікові записи, подивись, як Linux зберігає користувачів – і хто тут насправді головний.",
+    "tr": "Mario'nun sunucusunda birkaç kişi çalışıyor. Yeni hesap açmadan önce Linux'un kullanıcıları nasıl sakladığına – ve burada asıl patronun kim olduğuna bak."
+  },
+  "task": {
+    "de": "Finde die Antworten mit `id`, `grep`, `getent` und `sudo`.",
+    "uk": "Знайди відповіді за допомогою `id`, `grep`, `getent` і `sudo`.",
+    "tr": "Cevapları `id`, `grep`, `getent` ve `sudo` ile bul."
+  },
+  "commands": [
+    "whoami",
+    "id",
+    "grep azubi /etc/passwd",
+    "getent passwd mario",
+    "cat /etc/shadow",
+    "sudo whoami"
+  ],
+  "learn": {
+    "intro": {
+      "de": "Jeder Benutzer hat eine Zeile in **/etc/passwd**: `name:x:UID:GID:Kommentar:Home-Ordner:Shell`. Die Passwörter liegen verschlüsselt in **/etc/shadow** – die darf nur root lesen.",
+      "uk": "Кожен користувач має рядок у **/etc/passwd**: `ім’я:x:UID:GID:коментар:домашня_папка:оболонка`. Паролі зашифровані в **/etc/shadow** – її може читати лише root.",
+      "tr": "Her kullanıcının **/etc/passwd** içinde bir satırı var: `ad:x:UID:GID:yorum:ev_klasörü:kabuk`. Şifreler şifreli olarak **/etc/shadow** içinde – onu sadece root okuyabilir."
+    },
+    "items": [
+      {
+        "cmd": "whoami",
+        "abbr": "who am I",
+        "what": {
+          "de": "Zeigt deinen Benutzernamen.",
+          "uk": "Показує твоє ім’я користувача.",
+          "tr": "Kullanıcı adını gösterir."
+        }
+      },
+      {
+        "cmd": "id",
+        "abbr": "identity",
+        "what": {
+          "de": "Zeigt Benutzernummer (uid), Hauptgruppe (gid) und alle Gruppen.",
+          "uk": "Показує номер користувача (uid), основну групу (gid) і всі групи.",
+          "tr": "Kullanıcı numarasını (uid), ana grubu (gid) ve tüm grupları gösterir."
+        },
+        "ex": "id"
+      },
+      {
+        "cmd": "getent passwd name",
+        "abbr": "get entries",
+        "what": {
+          "de": "Zeigt die passwd-Zeile eines Benutzers.",
+          "uk": "Показує рядок passwd користувача.",
+          "tr": "Bir kullanıcının passwd satırını gösterir."
+        },
+        "ex": "getent passwd mario"
+      },
+      {
+        "cmd": "sudo befehl",
+        "abbr": "superuser do",
+        "what": {
+          "de": "Führt einen Befehl als root (Administrator) aus.",
+          "uk": "Виконує команду як root (адміністратор).",
+          "tr": "Komutu root (yönetici) olarak çalıştırır."
+        },
+        "ex": "sudo whoami"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "input": true,
+      "text": {
+        "de": "Tippe `id`. **Welche Benutzernummer (uid) hast du?**",
+        "uk": "Введи `id`. **Який у тебе номер користувача (uid)?**",
+        "tr": "`id` yaz. **Kullanıcı numaran (uid) kaç?**"
+      }
+    },
+    {
+      "input": true,
+      "text": {
+        "de": "Tippe `grep azubi /etc/passwd`. **Welche Login-Shell hat azubi?** (letztes Feld)",
+        "uk": "Введи `grep azubi /etc/passwd`. **Яка оболонка входу в azubi?** (останнє поле)",
+        "tr": "`grep azubi /etc/passwd` yaz. **azubi'nin giriş kabuğu ne?** (son alan)"
+      }
+    },
+    {
+      "input": true,
+      "text": {
+        "de": "Tippe `getent passwd mario`. **Welchen Home-Ordner hat Mario?**",
+        "uk": "Введи `getent passwd mario`. **Яка домашня папка в Маріо?**",
+        "tr": "`getent passwd mario` yaz. **Mario'nun ev klasörü hangisi?**"
+      }
+    },
+    {
+      "input": true,
+      "text": {
+        "de": "Versuche `cat /etc/shadow`. **Was meldet Linux?** (ein Wort reicht)",
+        "uk": "Спробуй `cat /etc/shadow`. **Що повідомляє Linux?** (достатньо одного слова)",
+        "tr": "`cat /etc/shadow` dene. **Linux ne diyor?** (bir kelime yeter)"
+      }
+    },
+    {
+      "input": true,
+      "text": {
+        "de": "Tippe `sudo whoami`. **Wer bist du, wenn du sudo benutzt?**",
+        "uk": "Введи `sudo whoami`. **Хто ти, коли використовуєш sudo?**",
+        "tr": "`sudo whoami` yaz. **sudo kullandığında kimsin?**"
+      }
+    }
+  ],
+  "hints": [
+    {
+      "cost": 2,
+      "de": "Die Felder in /etc/passwd sind durch Doppelpunkte getrennt.",
+      "uk": "Поля в /etc/passwd розділені двокрапкою.",
+      "tr": "/etc/passwd içindeki alanlar iki nokta üst üste ile ayrılır."
+    }
+  ]
+}

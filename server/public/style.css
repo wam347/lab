@@ -83,7 +83,7 @@ body.gamepage .topbar { flex: 0 0 auto; flex-wrap: nowrap; overflow-x: auto; }
 .card h2 { margin: 0 0 4px; font-size: 1.35em; }
 .pts { display: inline-block; font-weight: 700; color: var(--amber); }
 .story { color: var(--muted); font-style: italic; margin: 12px 0; }
-.task { background: var(--panel2); border-left: 4px solid var(--blue); padding: 12px 14px; border-radius: 8px; }
+.task { white-space: pre-line; background: var(--panel2); border-left: 4px solid var(--blue); padding: 12px 14px; border-radius: 8px; }
 .task strong { color: #fff; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 4px; }
 .chip {

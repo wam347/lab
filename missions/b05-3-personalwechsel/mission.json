@@ -1,0 +1,85 @@
+{
+  "block": 5,
+  "points": 20,
+  "title": {
+    "de": "Personalwechsel",
+    "uk": "Зміна персоналу",
+    "tr": "Personel değişikliği"
+  },
+  "story": {
+    "de": "Pizzabote Tobi hat gekündigt. Dafür fängt Elif Kaya an: vormittags in der Küche, abends bei der Lieferung.",
+    "uk": "Кур’єр Тобі звільнився. Натомість починає Еліф Кая: зранку на кухні, увечері на доставці.",
+    "tr": "Kurye Tobi işten ayrıldı. Yerine Elif Kaya başlıyor: sabahları mutfakta, akşamları teslimatta."
+  },
+  "task": {
+    "de": "1. Lösche das Konto **tobi** samt Home-Ordner.\n2. Lege **elif** an: mit Home-Ordner, Shell **/bin/bash** und dem Kommentar **Elif Kaya**.\n3. Elif kommt zusätzlich in die Gruppen **kueche** und **lieferung**.\n4. Gib Elif ein Passwort.",
+    "uk": "1. Видали обліковий запис **tobi** разом з домашньою папкою.\n2. Створи **elif**: з домашньою папкою, оболонкою **/bin/bash** і коментарем **Elif Kaya**.\n3. Додай Еліф також до груп **kueche** і **lieferung**.\n4. Задай Еліф пароль.",
+    "tr": "1. **tobi** hesabını ev klasörüyle birlikte sil.\n2. **elif** oluştur: ev klasörü, **/bin/bash** kabuğu ve **Elif Kaya** yorumuyla.\n3. Elif'i ayrıca **kueche** ve **lieferung** gruplarına ekle.\n4. Elif'e bir şifre ver."
+  },
+  "commands": [
+    "sudo userdel -r",
+    "sudo useradd -m -s /bin/bash -c",
+    "sudo usermod -aG",
+    "sudo passwd",
+    "id elif"
+  ],
+  "learn": {
+    "intro": {
+      "de": "Benutzer verwalten darf nur root – deshalb steht vor jedem Befehl `sudo`. Optionen kannst du kombinieren.",
+      "uk": "Керувати користувачами може лише root – тому перед кожною командою стоїть `sudo`. Опції можна поєднувати.",
+      "tr": "Kullanıcıları sadece root yönetebilir – bu yüzden her komutun önünde `sudo` var. Seçenekleri birleştirebilirsin."
+    },
+    "items": [
+      {
+        "cmd": "useradd -m -s /bin/bash -c 'Name' user",
+        "abbr": "user add",
+        "what": {
+          "de": "-m Home-Ordner, -s Shell, -c Kommentar (voller Name).",
+          "uk": "-m домашня папка, -s оболонка, -c коментар (повне ім’я).",
+          "tr": "-m ev klasörü, -s kabuk, -c yorum (tam ad)."
+        }
+      },
+      {
+        "cmd": "usermod -aG gruppe1,gruppe2 user",
+        "abbr": "user modify, append Groups",
+        "what": {
+          "de": "Fügt Zusatzgruppen hinzu. Ohne -a werden alte Gruppen ersetzt!",
+          "uk": "Додає додаткові групи. Без -a старі групи замінюються!",
+          "tr": "Ek gruplar ekler. -a olmadan eski gruplar değiştirilir!"
+        }
+      },
+      {
+        "cmd": "passwd user",
+        "abbr": "password",
+        "what": {
+          "de": "Setzt ein Passwort. Beim Tippen siehst du nichts – das ist normal.",
+          "uk": "Задає пароль. Під час введення нічого не видно – це нормально.",
+          "tr": "Şifre belirler. Yazarken hiçbir şey görmezsin – bu normal."
+        }
+      },
+      {
+        "cmd": "userdel -r user",
+        "abbr": "user delete, remove home",
+        "what": {
+          "de": "Löscht den Benutzer und mit -r auch seinen Home-Ordner.",
+          "uk": "Видаляє користувача, а з -r – також його домашню папку.",
+          "tr": "Kullanıcıyı siler, -r ile ev klasörünü de."
+        }
+      }
+    ]
+  },
+  "hints": [
+    {
+      "cost": 3,
+      "de": "`sudo userdel -r tobi` und `sudo useradd -m -s /bin/bash -c 'Elif Kaya' elif`",
+      "uk": "`sudo userdel -r tobi` і `sudo useradd -m -s /bin/bash -c 'Elif Kaya' elif`",
+      "tr": "`sudo userdel -r tobi` ve `sudo useradd -m -s /bin/bash -c 'Elif Kaya' elif`"
+    },
+    {
+      "cost": 3,
+      "de": "`sudo usermod -aG kueche,lieferung elif` und `sudo passwd elif`",
+      "uk": "`sudo usermod -aG kueche,lieferung elif` і `sudo passwd elif`",
+      "tr": "`sudo usermod -aG kueche,lieferung elif` ve `sudo passwd elif`"
+    }
+  ]
+}

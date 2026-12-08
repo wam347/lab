@@ -1,0 +1,111 @@
+{
+  "block": 6,
+  "points": 15,
+  "title": {
+    "de": "Rechte lesen",
+    "uk": "Читаємо права",
+    "tr": "İzinleri okumak"
+  },
+  "story": {
+    "de": "Im Büro liegen verschiedene Dateien: die Speisekarte für alle, ein Kassenskript und eine geheime Datei vom Chef. Wer darf was? `ls -l` verrät es.",
+    "uk": "В офісі лежать різні файли: меню для всіх, касовий скрипт і секретний файл шефа. Хто що може? `ls -l` це покаже.",
+    "tr": "Ofiste farklı dosyalar var: herkes için menü, bir kasa betiği ve patronun gizli dosyası. Kim ne yapabilir? `ls -l` söyler."
+  },
+  "task": {
+    "de": "Lies die Rechte mit `ls -l buero` und beantworte die Fragen. Ändere zum Schluss ein Recht selbst.",
+    "uk": "Прочитай права через `ls -l buero` і дай відповіді. Наостанок зміни одне право сам.",
+    "tr": "İzinleri `ls -l buero` ile oku ve soruları cevapla. Sonunda bir izni kendin değiştir."
+  },
+  "commands": [
+    "ls -l buero",
+    "chmod o-rx",
+    "ls -l"
+  ],
+  "learn": {
+    "intro": {
+      "de": "`-rwxr-x---` liest du so: 1. Zeichen = Typ (`-` Datei, `d` Ordner), dann je drei Zeichen für **Besitzer**, **Gruppe**, **Andere**. r = lesen (4), w = schreiben (2), x = ausführen (1).",
+      "uk": "`-rwxr-x---` читається так: 1-й символ = тип (`-` файл, `d` папка), далі по три символи для **власника**, **групи**, **інших**. r = читати (4), w = писати (2), x = виконувати (1).",
+      "tr": "`-rwxr-x---` şöyle okunur: 1. karakter = tür (`-` dosya, `d` klasör), sonra **sahip**, **grup**, **diğerleri** için üçer karakter. r = okuma (4), w = yazma (2), x = çalıştırma (1)."
+    },
+    "items": [
+      {
+        "cmd": "ls -l",
+        "abbr": "list long",
+        "what": {
+          "de": "Zeigt Rechte, Besitzer und Gruppe.",
+          "uk": "Показує права, власника і групу.",
+          "tr": "İzinleri, sahibi ve grubu gösterir."
+        },
+        "ex": "ls -l buero"
+      },
+      {
+        "cmd": "chmod u+x datei",
+        "abbr": "change mode",
+        "what": {
+          "de": "Symbolisch: u/g/o/a (Besitzer/Gruppe/Andere/alle) + oder - oder = und r/w/x.",
+          "uk": "Символьно: u/g/o/a (власник/група/інші/всі) + або - або = і r/w/x.",
+          "tr": "Sembolik: u/g/o/a (sahip/grup/diğer/hepsi) + veya - veya = ve r/w/x."
+        }
+      },
+      {
+        "cmd": "chmod 750 datei",
+        "abbr": "change mode",
+        "what": {
+          "de": "Mit Zahlen: 7 = rwx, 5 = r-x, 0 = ---.",
+          "uk": "Числами: 7 = rwx, 5 = r-x, 0 = ---.",
+          "tr": "Sayılarla: 7 = rwx, 5 = r-x, 0 = ---."
+        }
+      }
+    ]
+  },
+  "steps": [
+    {
+      "input": true,
+      "text": {
+        "de": "**Welche Rechte hat die Gruppe bei speisekarte.txt?** (drei Zeichen, z. B. rw-)",
+        "uk": "**Які права має група на speisekarte.txt?** (три символи, напр. rw-)",
+        "tr": "**Grubun speisekarte.txt üzerinde hangi izinleri var?** (üç karakter, örn. rw-)"
+      }
+    },
+    {
+      "input": true,
+      "text": {
+        "de": "**Welche Datei dürfen alle ausführen?**",
+        "uk": "**Який файл можуть виконувати всі?**",
+        "tr": "**Hangi dosyayı herkes çalıştırabilir?**"
+      }
+    },
+    {
+      "input": true,
+      "text": {
+        "de": "**Wem gehört geheim.txt?**",
+        "uk": "**Кому належить geheim.txt?**",
+        "tr": "**geheim.txt kime ait?**"
+      }
+    },
+    {
+      "input": true,
+      "text": {
+        "de": "**Welche Zahl gehört zu den Rechten von kasse.sh?** (z. B. 644)",
+        "uk": "**Яке число відповідає правам kasse.sh?** (напр. 644)",
+        "tr": "**kasse.sh izinlerine hangi sayı karşılık gelir?** (örn. 644)"
+      }
+    },
+    {
+      "input": false,
+      "text": {
+        "de": "Nimm den **Anderen** alle Rechte an **buero/kasse.sh** – mit der **symbolischen** Schreibweise (`chmod o-…`).",
+        "uk": "Забери в **інших** усі права на **buero/kasse.sh** – **символьним** записом (`chmod o-…`).",
+        "tr": "**Diğerlerinin** **buero/kasse.sh** üzerindeki tüm izinlerini kaldır – **sembolik** yazımla (`chmod o-…`)."
+      }
+    }
+  ],
+  "hints": [
+    {
+      "cost": 3,
+      "de": "Zahl: Besitzer rwx = 4+2+1 = 7, Gruppe r-x = 4+1 = 5 …",
+      "uk": "Число: власник rwx = 4+2+1 = 7, група r-x = 4+1 = 5 …",
+      "tr": "Sayı: sahip rwx = 4+2+1 = 7, grup r-x = 4+1 = 5 …"
+    }
+  ]
+}

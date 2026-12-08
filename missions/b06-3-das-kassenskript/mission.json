@@ -1,0 +1,62 @@
+{
+  "block": 6,
+  "points": 10,
+  "title": {
+    "de": "Das Kassenskript",
+    "uk": "Касовий скрипт",
+    "tr": "Kasa betiği"
+  },
+  "story": {
+    "de": "Mario hat ein kleines Programm geschrieben, das den Kassenabschluss macht. Aber es startet nicht: „Permission denied“!",
+    "uk": "Маріо написав маленьку програму для закриття каси. Але вона не запускається: «Permission denied»!",
+    "tr": "Mario kasa kapanışını yapan küçük bir program yazdı. Ama başlamıyor: „Permission denied“!"
+  },
+  "task": {
+    "de": "Mach **~/abschluss.sh** für dich (den Besitzer) ausführbar und starte es mit `./abschluss.sh`. Das Skript legt dann die Datei **kassenabschluss.txt** an.",
+    "uk": "Зроби **~/abschluss.sh** виконуваним для себе (власника) і запусти через `./abschluss.sh`. Тоді скрипт створить файл **kassenabschluss.txt**.",
+    "tr": "**~/abschluss.sh** dosyasını kendin (sahip) için çalıştırılabilir yap ve `./abschluss.sh` ile başlat. Betik sonra **kassenabschluss.txt** dosyasını oluşturur."
+  },
+  "commands": [
+    "./abschluss.sh",
+    "ls -l abschluss.sh",
+    "chmod u+x abschluss.sh",
+    "cat kassenabschluss.txt"
+  ],
+  "learn": {
+    "intro": {
+      "de": "Ein Programm darf nur gestartet werden, wenn es das Recht **x** (execute) hat. `./` heißt: das Programm im aktuellen Ordner.",
+      "uk": "Програму можна запустити лише тоді, коли вона має право **x** (execute). `./` означає: програма в поточній папці.",
+      "tr": "Bir program ancak **x** (execute) iznine sahipse başlatılabilir. `./` şu demek: bulunduğun klasördeki program."
+    },
+    "items": [
+      {
+        "cmd": "chmod u+x datei",
+        "abbr": "user + execute",
+        "what": {
+          "de": "Gibt dem Besitzer das Ausführungsrecht.",
+          "uk": "Дає власнику право виконання.",
+          "tr": "Sahibine çalıştırma izni verir."
+        },
+        "ex": "chmod u+x abschluss.sh"
+      },
+      {
+        "cmd": "./programm",
+        "abbr": "run",
+        "what": {
+          "de": "Startet ein Programm aus dem aktuellen Ordner.",
+          "uk": "Запускає програму з поточної папки.",
+          "tr": "Bulunduğun klasördeki bir programı başlatır."
+        },
+        "ex": "./abschluss.sh"
+      }
+    ]
+  },
+  "hints": [
+    {
+      "cost": 3,
+      "de": "`chmod u+x abschluss.sh` – dann `./abschluss.sh`",
+      "uk": "`chmod u+x abschluss.sh` – потім `./abschluss.sh`",
+      "tr": "`chmod u+x abschluss.sh` – sonra `./abschluss.sh`"
+    }
+  ]
+}

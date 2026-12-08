@@ -85,8 +85,13 @@ Die Missionen sind nach den Blöcken des Linux-Kurses gegliedert (Namen in `miss
 | 4.1 | Texte auswerten | Der Kassenbericht (geführt) | `head`, `tail`, `wc`, `grep`, `cut`, `sort`, `uniq`, Pipes |
 | 4.2 | Texte auswerten | Fehler sammeln | Umleitung `>` und `2>` |
 | 4.3 | Texte auswerten | Challenge: Die Sortenliste | Pipes ohne Zwischendatei, `&&` (wie Challenge D) |
-| 5.1 | Benutzer und Gruppen | Neue Kollegin an der Kasse | `sudo`, `useradd`, `groupadd`, `usermod` |
-| 6.1 | Rechte und Besitz | Die Lohnliste | `ls -l`, `chmod` |
+| 5.1 | Benutzer und Gruppen | Wer bin ich? (geführt) | `id`, /etc/passwd, /etc/shadow, `sudo` |
+| 5.2 | Benutzer und Gruppen | Neue Kollegin an der Kasse | `useradd`, `groupadd`, `usermod -aG` |
+| 5.3 | Benutzer und Gruppen | Personalwechsel | `userdel -r`, `useradd -m -s -c`, `passwd` |
+| 6.1 | Rechte und Besitz | Rechte lesen (geführt) | `ls -l` lesen, Zahlen, `chmod o-rx` |
+| 6.2 | Rechte und Besitz | Die Lohnliste | `chmod 600` |
+| 6.3 | Rechte und Besitz | Das Kassenskript | Ausführungsrecht `x`, `./programm` |
+| 6.4 | Rechte und Besitz | Challenge: Neue Abteilungen | Gruppen, Benutzer, `chown`, Sticky Bit (wie Challenge A) |
 | 9.1 | System und Dienste | Die Bestellseite ist down! | `curl`, `nginx -t`, `service` |
 
 Neue Mission anlegen: Ordner `bNN-K-name` (z. B. `b04-1-kassenbericht`), darin `mission.json` mit `"block": 4`.
