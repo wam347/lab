@@ -9,6 +9,7 @@ const store = require('./db');
 const lab = require('./labdocker');
 const G = require('./game');
 const teacherRouter = require('./teacher');
+const exam = require('./exam');
 
 const PORT = parseInt(process.env.PORT || '3000', 10);
 const { norm, hashPw, checkPw, id, code } = store;
@@ -91,13 +92,15 @@ function meView(user) {
     maxScore: G.maxScore(),
     missions: missions.map((m) => G.publicMission(m, ws.prog, cls)),
     blocks: G.blocks,
+    exam: (({ active, state }) => ({ active, state }))(exam.studentView(user)),
   };
 }
 
 app.get('/api/me', requireUser, (req, res) => res.json(meView(req.user)));
+exam.studentRoutes(app, requireUser);
 
 // ---------- Team (optional) ----------
-app.post('/api/team/create', requireUser, async (req, res) => {
+app.post('/api/team/create', requireUser, exam.blockDuringExam, async (req, res) => {
   const u = req.user;
   if (u.teamId) return fail(res, 400, 'Du bist schon in einem Team.', 'Ти вже в команді.', 'Zaten bir takımdasın.');
   const name = String((req.body || {}).name || '').trim().slice(0, 24);
@@ -113,7 +116,7 @@ app.post('/api/team/create', requireUser, async (req, res) => {
   res.json(meView(u));
 });
 
-app.post('/api/team/join', requireUser, async (req, res) => {
+app.post('/api/team/join', requireUser, exam.blockDuringExam, async (req, res) => {
   const u = req.user;
   if (u.teamId) return fail(res, 400, 'Du bist schon in einem Team.', 'Ти вже в команді.', 'Zaten bir takımdasın.');
   const t = db().teams.find((x) => x.code === String((req.body || {}).code || '').trim().toUpperCase() && x.classId === u.classId);
@@ -125,7 +128,7 @@ app.post('/api/team/join', requireUser, async (req, res) => {
   res.json(meView(u));
 });
 
-app.post('/api/team/leave', requireUser, async (req, res) => {
+app.post('/api/team/leave', requireUser, exam.blockDuringExam, async (req, res) => {
   const u = req.user;
   const t = G.teamOf(u);
   if (!t) return fail(res, 400, 'Du bist in keinem Team.', 'Ти не в команді.', 'Bir takımda değilsin.');
@@ -194,10 +197,10 @@ async function runCheck(req, res, stepMode) {
     res.status(500).json({ ok: false, message: 'Prüfung fehlgeschlagen – Lehrkraft fragen.', messageUk: 'Перевірка не вдалася – зверніться до вчителя.', messageTr: 'Kontrol başarısız – öğretmene sor.' });
   }
 }
-app.post('/api/check/:mid', requireUser, (req, res) => runCheck(req, res, false));
-app.post('/api/step/:mid', requireUser, (req, res) => runCheck(req, res, true));
+app.post('/api/check/:mid', requireUser, exam.blockDuringExam, (req, res) => runCheck(req, res, false));
+app.post('/api/step/:mid', requireUser, exam.blockDuringExam, (req, res) => runCheck(req, res, true));
 
-app.post('/api/hint/:mid', requireUser, (req, res) => {
+app.post('/api/hint/:mid', requireUser, exam.blockDuringExam, (req, res) => {
   const m = missions.find((x) => x.id === req.params.mid);
   if (!m) return res.status(404).json({ error: 'Mission unbekannt.' });
   const ws = G.workspaceOf(req.user);
@@ -207,7 +210,7 @@ app.post('/api/hint/:mid', requireUser, (req, res) => {
   res.json(meView(req.user));
 });
 
-app.post('/api/reset', requireUser, async (req, res) => {
+app.post('/api/reset', requireUser, exam.blockDuringExam, async (req, res) => {
   try {
     await lab.resetContainer(G.workspaceOf(req.user), missions);
     res.json({ ok: true });
@@ -217,7 +220,7 @@ app.post('/api/reset', requireUser, async (req, res) => {
   }
 });
 
-app.get('/api/ranking', requireUser, (req, res) => {
+app.get('/api/ranking', requireUser, exam.blockDuringExam, (req, res) => {
   const r = G.ranking(req.user.classId, true);
   const mine = G.workspaceOf(req.user).id;
   r.entries = r.entries.map(({ id: wsId, ...e }) => ({ ...e, me: wsId === mine }));
@@ -238,7 +241,15 @@ wss.on('connection', async (sock, req) => {
   const cols = Math.min(300, parseInt(url.searchParams.get('cols') || '100', 10) || 100);
   const rows = Math.min(120, parseInt(url.searchParams.get('rows') || '30', 10) || 30);
   const lang = ['de', 'uk', 'tr'].includes(url.searchParams.get('lang')) ? url.searchParams.get('lang') : 'de';
-  const ws = G.workspaceOf(user);
+  // Während einer Prüfung: eigener Prüfungs-Server statt des normalen Lab-Servers
+  const target = exam.shellTarget(user);
+  if (target && target.refuse) {
+    sock.send(`\r\n\x1b[33m${target.refuse}\x1b[0m\r\n`);
+    return sock.close();
+  }
+  const ws = target ? target.ws : G.workspaceOf(user);
+  const wsMissions = target ? target.missions : missions;
+  if (target) exam.trackSocket(user.id, sock);
   // Eingaben, die kommen, bevor der Server bereit ist, zwischenspeichern
   const early = [];
   const earlyHandler = (msg) => early.push(msg);
@@ -247,7 +258,7 @@ wss.on('connection', async (sock, req) => {
   let shell;
   try {
     sock.send('\x1b[90mVerbinde mit deinem Server …\x1b[0m\r\n');
-    shell = await lab.openShell(ws, missions, lang);
+    shell = await lab.openShell(ws, wsMissions, lang);
   } catch (e) {
     console.error('Shell:', e.message);
     sock.send(`\r\n\x1b[31mServer nicht erreichbar: ${e.message}\x1b[0m\r\n`);

@@ -1,0 +1,264 @@
+{
+  "title": {
+    "de": "Praktische Schulaufgabe: Filiale Memmingen",
+    "uk": "Практична контрольна: філія Меммінген",
+    "tr": "Uygulamalı yazılı sınav: Memmingen şubesi"
+  },
+  "minutes": 60,
+  "intro": {
+    "de": "Marios Pizza eröffnet eine Filiale in Memmingen. Du richtest den Filial-Server ein. Arbeite im Terminal rechts und notiere deine Befehle auf dem Arbeitsblatt. Erlaubt: `man`, `--help` und dein Spickzettel. Wenn du fertig bist: **Abgeben**.",
+    "uk": "Marios Pizza відкриває філію в Меммінгені. Ти налаштовуєш сервер філії. Працюй у терміналі праворуч і записуй свої команди на аркуші. Дозволено: `man`, `--help` і твоя шпаргалка. Коли закінчиш: **Abgeben** (здати).",
+    "tr": "Marios Pizza, Memmingen'de bir şube açıyor. Şube sunucusunu sen kuruyorsun. Sağdaki terminalde çalış ve komutlarını çalışma kâğıdına yaz. İzinli: `man`, `--help` ve kopya kâğıdın. Bitirince: **Abgeben** (teslim et)."
+  },
+  "grades": [
+    [
+      92,
+      1
+    ],
+    [
+      81,
+      2
+    ],
+    [
+      67,
+      3
+    ],
+    [
+      50,
+      4
+    ],
+    [
+      30,
+      5
+    ],
+    [
+      0,
+      6
+    ]
+  ],
+  "manualMax": 8,
+  "manualLabel": "Arbeitsblatt",
+  "tasks": [
+    {
+      "nr": 1,
+      "title": {
+        "de": "Ordner und Dateien",
+        "uk": "Папки та файли",
+        "tr": "Klasörler ve dosyalar"
+      },
+      "items": [
+        {
+          "id": "1a",
+          "points": 2,
+          "text": {
+            "de": "Lege in deinem Home-Ordner den Ordner **filiale** mit den Unterordnern **kueche**, **kasse** und **lager** an.",
+            "uk": "Створи в домашній папці папку **filiale** з підпапками **kueche**, **kasse** і **lager**.",
+            "tr": "Ev klasöründe **kueche**, **kasse** ve **lager** alt klasörleriyle **filiale** klasörünü oluştur."
+          }
+        },
+        {
+          "id": "1b",
+          "points": 2,
+          "text": {
+            "de": "**Kopiere** `speisekarte.txt` und `preise.txt` aus `~/eingang` nach `~/filiale/kasse`.",
+            "uk": "**Скопіюй** `speisekarte.txt` і `preise.txt` з `~/eingang` у `~/filiale/kasse`.",
+            "tr": "`speisekarte.txt` ve `preise.txt` dosyalarını `~/eingang` klasöründen `~/filiale/kasse` klasörüne **kopyala**."
+          }
+        },
+        {
+          "id": "1c",
+          "points": 2,
+          "text": {
+            "de": "**Verschiebe** alle Rezepte (`rezept_*.txt`) aus `~/eingang` nach `~/filiale/kueche`.",
+            "uk": "**Перенеси** всі рецепти (`rezept_*.txt`) з `~/eingang` у `~/filiale/kueche`.",
+            "tr": "Tüm tarifleri (`rezept_*.txt`) `~/eingang` klasöründen `~/filiale/kueche` klasörüne **taşı**."
+          }
+        },
+        {
+          "id": "1d",
+          "points": 1,
+          "text": {
+            "de": "Lösche alle Dateien mit der Endung `.tmp` in `~/eingang` – nur diese!",
+            "uk": "Видали всі файли із закінченням `.tmp` у `~/eingang` – лише їх!",
+            "tr": "`~/eingang` içindeki `.tmp` uzantılı tüm dosyaları sil – sadece onları!"
+          }
+        },
+        {
+          "id": "1e",
+          "points": 1,
+          "text": {
+            "de": "Erstelle `~/filiale/lager/inventur.txt` mit dem Inhalt **Inventur Filiale Memmingen**.",
+            "uk": "Створи `~/filiale/lager/inventur.txt` з умістом **Inventur Filiale Memmingen**.",
+            "tr": "**Inventur Filiale Memmingen** içerikli `~/filiale/lager/inventur.txt` dosyasını oluştur."
+          }
+        }
+      ]
+    },
+    {
+      "nr": 2,
+      "title": {
+        "de": "Benutzer und Gruppen",
+        "uk": "Користувачі та групи",
+        "tr": "Kullanıcılar ve gruplar"
+      },
+      "items": [
+        {
+          "id": "2a",
+          "points": 2,
+          "text": {
+            "de": "Lege die Gruppen **kueche** und **kasse** an.",
+            "uk": "Створи групи **kueche** і **kasse**.",
+            "tr": "**kueche** ve **kasse** gruplarını oluştur."
+          }
+        },
+        {
+          "id": "2b",
+          "points": 2,
+          "text": {
+            "de": "Lege den Benutzer **marco** an: mit Home-Ordner, Shell `/bin/bash`, Hauptgruppe **kueche**.",
+            "uk": "Створи користувача **marco**: з домашньою папкою, оболонкою `/bin/bash`, основна група **kueche**.",
+            "tr": "**marco** kullanıcısını oluştur: ev klasörü, `/bin/bash` kabuğu, ana grup **kueche**."
+          }
+        },
+        {
+          "id": "2c",
+          "points": 1,
+          "text": {
+            "de": "Gib **marco** ein Passwort.",
+            "uk": "Задай **marco** пароль.",
+            "tr": "**marco** için bir şifre belirle."
+          }
+        },
+        {
+          "id": "2d",
+          "points": 2,
+          "text": {
+            "de": "Lege die Benutzerin **sofia** an: mit Home-Ordner, Shell `/bin/bash`, zusätzlich in der Gruppe **kasse**.",
+            "uk": "Створи користувачку **sofia**: з домашньою папкою, оболонкою `/bin/bash`, додатково в групі **kasse**.",
+            "tr": "**sofia** kullanıcısını oluştur: ev klasörü, `/bin/bash` kabuğu, ayrıca **kasse** grubunda."
+          }
+        },
+        {
+          "id": "2e",
+          "points": 2,
+          "text": {
+            "de": "Der **praktikant** hat sein Praktikum beendet. Lösche sein Konto **samt Home-Ordner**.",
+            "uk": "**praktikant** закінчив практику. Видали його обліковий запис **разом із домашньою папкою**.",
+            "tr": "**praktikant** stajını bitirdi. Hesabını **ev klasörüyle birlikte** sil."
+          }
+        }
+      ]
+    },
+    {
+      "nr": 3,
+      "title": {
+        "de": "Rechte und Besitz",
+        "uk": "Права та власність",
+        "tr": "İzinler ve sahiplik"
+      },
+      "items": [
+        {
+          "id": "3a",
+          "points": 3,
+          "text": {
+            "de": "Der Ordner `/srv/kasse` soll **sofia** gehören, Gruppe **kasse**. Besitzer und Gruppe dürfen alles, Andere nichts.",
+            "uk": "Папка `/srv/kasse` має належати **sofia**, група **kasse**. Власник і група можуть усе, інші – нічого.",
+            "tr": "`/srv/kasse` klasörünün sahibi **sofia**, grubu **kasse** olmalı. Sahip ve grup her şeyi yapabilir, diğerleri hiçbir şey."
+          }
+        },
+        {
+          "id": "3b",
+          "points": 2,
+          "text": {
+            "de": "Der Ordner `/srv/kueche` bekommt die Gruppe **kueche**. Besitzer darf alles, die Gruppe nur lesen und hineinwechseln, Andere nichts.",
+            "uk": "Папка `/srv/kueche` отримує групу **kueche**. Власник може все, група – лише читати й заходити, інші – нічого.",
+            "tr": "`/srv/kueche` klasörünün grubu **kueche** olsun. Sahip her şeyi yapabilir, grup sadece okuyup girebilir, diğerleri hiçbir şey."
+          }
+        },
+        {
+          "id": "3c",
+          "points": 1,
+          "text": {
+            "de": "`~/filiale/kasse/preise.txt`: Besitzer lesen und schreiben, Gruppe nur lesen, Andere nichts.",
+            "uk": "`~/filiale/kasse/preise.txt`: власник читає й пише, група лише читає, інші нічого.",
+            "tr": "`~/filiale/kasse/preise.txt`: sahip okur ve yazar, grup sadece okur, diğerleri hiçbir şey."
+          }
+        },
+        {
+          "id": "3d",
+          "points": 1,
+          "text": {
+            "de": "`~/eingang/geheim.txt` darf nur noch der Besitzer lesen und schreiben.",
+            "uk": "`~/eingang/geheim.txt` може читати й писати лише власник.",
+            "tr": "`~/eingang/geheim.txt` dosyasını artık sadece sahibi okuyup yazabilir."
+          }
+        },
+        {
+          "id": "3e",
+          "points": 1,
+          "text": {
+            "de": "`~/filiale/lager/inventur.txt` bekommt die Gruppe **kueche**.",
+            "uk": "`~/filiale/lager/inventur.txt` отримує групу **kueche**.",
+            "tr": "`~/filiale/lager/inventur.txt` dosyasının grubu **kueche** olsun."
+          }
+        }
+      ]
+    },
+    {
+      "nr": 4,
+      "title": {
+        "de": "Texte und Prozesse",
+        "uk": "Тексти та процеси",
+        "tr": "Metinler ve süreçler"
+      },
+      "items": [
+        {
+          "id": "4a",
+          "points": 2,
+          "text": {
+            "de": "Speichere alle Zeilen aus `~/eingang/bestellungen.csv`, die **Lieferung** enthalten, in `~/filiale/kasse/lieferungen.txt`.",
+            "uk": "Збережи всі рядки з `~/eingang/bestellungen.csv`, що містять **Lieferung**, у `~/filiale/kasse/lieferungen.txt`.",
+            "tr": "`~/eingang/bestellungen.csv` içinde **Lieferung** geçen tüm satırları `~/filiale/kasse/lieferungen.txt` dosyasına kaydet."
+          }
+        },
+        {
+          "id": "4b",
+          "points": 2,
+          "text": {
+            "de": "Auf dem Server läuft ein Prozess **fritteuse**, der nie aufhört zu heizen. Finde ihn und beende ihn.",
+            "uk": "На сервері працює процес **fritteuse**, який ніколи не перестає гріти. Знайди і заверши його.",
+            "tr": "Sunucuda hiç durmadan ısıtan **fritteuse** adlı bir süreç çalışıyor. Onu bul ve sonlandır."
+          }
+        }
+      ]
+    },
+    {
+      "nr": 5,
+      "title": {
+        "de": "Skript",
+        "uk": "Скрипт",
+        "tr": "Betik"
+      },
+      "items": [
+        {
+          "id": "5a",
+          "points": 1,
+          "text": {
+            "de": "Schreibe das Skript `~/filiale/oeffnen.sh` (richtige erste Zeile, ausführbar).",
+            "uk": "Напиши скрипт `~/filiale/oeffnen.sh` (правильний перший рядок, виконуваний).",
+            "tr": "`~/filiale/oeffnen.sh` betiğini yaz (doğru ilk satır, çalıştırılabilir)."
+          }
+        },
+        {
+          "id": "5b",
+          "points": 2,
+          "text": {
+            "de": "`./oeffnen.sh Memmingen` gibt **Filiale Memmingen ist geöffnet** aus – mit jedem anderen Ortsnamen entsprechend.",
+            "uk": "`./oeffnen.sh Memmingen` виводить **Filiale Memmingen ist geöffnet** – з будь-якою іншою назвою міста відповідно.",
+            "tr": "`./oeffnen.sh Memmingen` çıktısı **Filiale Memmingen ist geöffnet** olmalı – başka bir şehir adıyla da aynı şekilde."
+          }
+        }
+      ]
+    }
+  ]
+}

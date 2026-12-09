@@ -146,7 +146,7 @@ async function renderClass() {
   const c = d.class; const P = `/class/${c.id}`;
   const canDelete = me.admin || c.ownerId === me.id;
   const running = d.matrix.filter((w) => w.server === 'running').length;
-  const tabs = [['matrix', 'Übersicht'], ['stats', 'Missions-Analyse'], ['teams', 'Teams'], ['students', 'Schüler'], ['settings', 'Einstellungen']];
+  const tabs = [['matrix', 'Übersicht'], ['stats', 'Missions-Analyse'], ['teams', 'Teams'], ['students', 'Schüler'], ['exam', '📝 Prüfung'], ['settings', 'Einstellungen']];
   let body = '';
 
   if (st.tab === 'matrix') {
@@ -176,6 +176,8 @@ async function renderClass() {
       ${d.students.map((s) => `<tr><td>${esc(s.name)}</td><td>${esc(s.login)}</td><td>${esc(s.team) || '<span class="mute">–</span>'}</td><td class="n">${s.score}</td><td class="n">${s.solvedBy}</td><td class="mute">${srv(s.server)}</td><td class="mute">${dateTime(s.created)}</td>
         <td><button class="btn small ghost" data-upw="${s.id}">Passwort</button>${s.team ? `<button class="btn small ghost" data-kick="${s.id}">aus Team</button>` : `<button class="btn small ghost" data-srv="u-${s.id}">Server neu</button>`}<button class="btn small red" data-udel="${s.id}">Löschen</button></td></tr>`).join('') || '<tr><td colspan="8" class="mute">Noch niemand registriert.</td></tr>'}</table></div>`;
   }
+  let examBind = null;
+  if (st.tab === 'exam') { const x = await examTab(c, P); body = x.html; examBind = x.bind; }
   if (st.tab === 'settings') {
     const all = await api('/teachers');
     const rel = c.release;
@@ -219,8 +221,9 @@ async function renderClass() {
   if ($('#svR')) $('#svR').onclick = () => act(async () => { await api(`${P}/rename`, { name: $('#rn').value, year: $('#ry').value }); render(); });
   if ($('#dl')) $('#dl').onclick = () => act(async () => { if (prompt(`Zum Löschen den Klassennamen „${c.name}“ eintippen:`) === c.name) { await api(`${P}/delete`, {}); go('classes'); } });
 
+  if (examBind) examBind();
   // Übersicht live halten (nicht in den Einstellungen, da stören Neuzeichnungen beim Ankreuzen)
-  if (st.tab !== 'settings') refreshTimer = setInterval(() => { if (!$('#modal').innerHTML && st.view === 'class') render(); }, 10000);
+  if (st.tab !== 'settings') refreshTimer = setInterval(() => { const a = document.activeElement; if (!$('#modal').innerHTML && st.view === 'class' && !(a && a.tagName === 'INPUT')) render(); }, 10000);
 }
 
 // Details eines Teams / Schülers: je Mission Stand, Wiederholen freigeben, Server neu
@@ -244,3 +247,91 @@ function wsDetail(d, wsId) {
 }
 
 boot();
+
+
+// ---------- Praktische Prüfung ----------
+const STATE = { open: ['läuft', ''], busy: ['wird bewertet', ''], submitted: ['abgegeben', 'ok'], timeout: ['Zeit um', 'ok'], absent: ['nicht angetreten', 'mute'], error: ['Fehler', 'bad'] };
+const num = (v) => (v === null || v === undefined ? '' : String(v).replace('.', ','));
+function left(ms) { const s = Math.round(ms / 1000); if (s <= 0) return '0:00'; return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; }
+
+async function examTab(c, P) {
+  const d = await api(`${P}/exam`);
+  if (!d.session) {
+    const html = `<div class="box"><h2>Praktische Prüfung starten</h2>
+      <p>Jeder Schüler bekommt einen <b>eigenen, frischen Prüfungs-Server</b>. Während der Prüfung gibt es keine Lernkarten, keine Hinweise, keine Rückmeldung „richtig/falsch“ und keine Rangliste. Der Befehl <code>hilfe</code> ist entfernt, <code>man</code> und <code>--help</code> funktionieren.</p>
+      <p>Mit „Abgeben“ (oder wenn die Zeit um ist) wird der Server automatisch bewertet. Du siehst danach die Punkte je Teilaufgabe, den Befehlsverlauf mit Uhrzeit und kannst die Punkte vom Arbeitsblatt eintragen.</p>
+      ${d.exams.length ? `<label>Prüfung</label><select id="exId">${d.exams.map((e) => `<option value="${esc(e.id)}" data-min="${e.minutes}">${esc(e.title)} – ${e.labMax} P. Lab + ${e.manualMax} P. Arbeitsblatt</option>`).join('')}</select>
+      <label>Dauer in Minuten</label><input id="exMin" type="number" min="5" max="240" value="${d.exams[0].minutes}" style="max-width:120px">
+      <div class="row" style="margin-top:12px"><button class="btn" id="exStart">▶ Prüfung jetzt starten</button></div>
+      <p class="mute">Erst starten, wenn alle Schüler angemeldet sind und die Arbeitsblätter ausgeteilt sind – die Zeit läuft ab dem Klick. Die normalen Lab-Server bleiben unverändert.</p>` : '<p class="err">Keine Prüfungen gefunden (Ordner exams/).</p>'}</div>`;
+    return { html, bind: () => {
+      if ($('#exId')) $('#exId').onchange = () => { $('#exMin').value = $('#exId').selectedOptions[0].dataset.min; };
+      if ($('#exStart')) $('#exStart').onclick = () => act(async () => {
+        if (!confirm(`Prüfung für ${c.name} jetzt starten? Alle Schüler der Klasse werden beim nächsten Seitenaufruf in den Prüfungsmodus geschickt.`)) return;
+        await api(`${P}/exam/start`, { examId: $('#exId').value, minutes: $('#exMin').value }); render();
+      });
+    } };
+  }
+  const s = d.session, e = d.exam;
+  const elapsed = Date.now() - s.startedAt;
+  const done = d.rows.filter((r) => r.state !== 'open').length;
+  const head = `<div class="box"><div class="row"><div class="grow"><h2 style="margin:0">${esc(s.title)}</h2>
+      <div class="mute">gestartet ${dateTime(s.startedAt)} · ${s.minutes} Min. · ${s.ended ? `<b>beendet ${dateTime(s.endedAt)}</b>` : `noch <b>${left(s.startedAt + s.minutes * 60000 - Date.now())}</b>`} · ${done} von ${d.rows.length} fertig</div></div>
+      ${s.ended ? '' : '<button class="btn small ghost" id="exPlus">+5 Min. für alle</button><button class="btn amber" id="exEnd">⏹ Prüfung beenden (alle abgeben)</button>'}
+      <a class="btn small" href="/api/t/class/${c.id}/exam/export">⬇ Ergebnisse (CSV)</a>
+      ${s.ended ? '<button class="btn small red" id="exDel">Prüfung löschen</button>' : ''}</div>
+      <p class="mute">Punkte je Teilaufgabe: <span class="cell-ok">voll</span> <span style="background:rgba(242,177,52,.3);padding:0 4px">teilweise</span> <span class="cell-try">0</span> · Klick auf den Namen: Details, Befehlsverlauf, Punkte von Hand ändern. ${e.manualLabel}: Punkte direkt eintragen (Enter). Notenschlüssel: ${e.grades.map(([p, g]) => `${g} ab ${p} %`).join(', ')}.</p></div>`;
+  const cell = (r, i) => {
+    if (!r.items) return '<td class="mute">·</td>';
+    const x = r.items[i.id]; if (!x) return '<td class="mute">–</td>';
+    const cls = x.p >= i.points ? 'cell-ok' : x.p > 0 ? '' : 'cell-try';
+    return `<td class="${cls}" ${x.p > 0 && x.p < i.points ? 'style="background:rgba(242,177,52,.3)"' : ''} title="${esc(x.note)}">${num(x.p)}</td>`;
+  };
+  const table = `<div class="box matrix examtbl"><table><tr><th style="text-align:left">Schüler</th><th>Status</th><th>Zeit</th>
+      ${e.items.map((i) => `<th title="${esc(i.text)}">${esc(i.id)}<div class="mute">${i.points}</div></th>`).join('')}
+      <th>Lab<div class="mute">${e.labMax}</div></th><th>${esc(e.manualLabel)}<div class="mute">${e.manualMax}</div></th><th>Gesamt<div class="mute">${e.max}</div></th><th>%</th><th>Note</th><th></th></tr>
+      ${d.rows.map((r) => {
+        const [lbl, cls] = STATE[r.state] || [r.state, ''];
+        const zeit = r.state === 'open' ? (r.started ? `noch ${left(r.endsAt - Date.now())}` : '<span class="mute">noch nicht geöffnet</span>') : r.submittedAt ? time(r.submittedAt) : '';
+        return `<tr><td class="name"><a href="#" data-exd="${r.id}">${esc(r.name)}</a>${r.extra ? `<div class="mute">+${r.extra} Min.</div>` : ''}</td>
+          <td class="${cls === 'ok' ? 'cell-ok' : cls === 'bad' ? 'cell-try' : 'mute'}">${lbl}</td><td class="mute">${zeit}</td>
+          ${e.items.map((i) => cell(r, i)).join('')}
+          <td><b>${num(r.lab)}</b></td><td><input data-man="${r.id}" value="${num(r.manual)}" style="width:52px;padding:3px" ${r.items ? '' : 'disabled'}></td>
+          <td><b>${num(r.total)}</b></td><td>${r.pct ?? ''}</td><td><b>${r.grade ?? ''}</b></td>
+          <td style="white-space:nowrap">${r.state === 'open' && !s.ended ? `<button class="btn small ghost" data-exx="${r.id}">+10 Min.</button><button class="btn small ghost" data-exs="${r.id}">abgeben</button>` : ''}
+            ${['submitted', 'timeout'].includes(r.state) && !s.ended ? `<button class="btn small ghost" data-exo="${r.id}" title="z. B. nach versehentlicher Abgabe">wieder öffnen</button>` : ''}
+            ${r.state !== 'open' ? `<button class="btn small ghost" data-exr="${r.id}" title="Server erneut bewerten">neu prüfen</button>` : ''}</td></tr>`;
+      }).join('') || `<tr><td colspan="${e.items.length + 9}" class="mute">Keine Schüler in der Klasse.</td></tr>`}</table></div>`;
+  const U = (uid, a, body = {}) => api(`${P}/exam/user/${uid}/${a}`, body);
+  return { html: head + table, bind: () => {
+    if ($('#exEnd')) $('#exEnd').onclick = () => act(async () => { if (confirm('Prüfung beenden? Alle, die noch arbeiten, geben automatisch ab und werden bewertet.')) { await api(`${P}/exam/end`, {}); render(); } });
+    if ($('#exPlus')) $('#exPlus').onclick = () => act(async () => { await api(`${P}/exam/extend`, { minutes: 5 }); render(); });
+    if ($('#exDel')) $('#exDel').onclick = () => act(async () => { if (confirm('Prüfung und alle Prüfungs-Server löschen? Vorher die CSV-Datei sichern!')) { await api(`${P}/exam/delete`, {}); render(); } });
+    app.querySelectorAll('[data-exx]').forEach((b) => { b.onclick = () => act(async () => { await api(`${P}/exam/extend`, { uid: b.dataset.exx, minutes: 10 }); render(); }); });
+    app.querySelectorAll('[data-exs]').forEach((b) => { b.onclick = () => act(async () => { if (confirm('Für diesen Schüler jetzt abgeben?')) { await U(b.dataset.exs, 'submit'); render(); } }); });
+    app.querySelectorAll('[data-exo]').forEach((b) => { b.onclick = () => act(async () => { if (confirm('Prüfung für diesen Schüler wieder öffnen? Ist seine Zeit schon um, gib ihm zusätzlich Minuten.')) { await U(b.dataset.exo, 'reopen'); render(); } }); });
+    app.querySelectorAll('[data-exr]').forEach((b) => { b.onclick = () => act(async () => { await U(b.dataset.exr, 'recheck'); render(); }); });
+    app.querySelectorAll('[data-man]').forEach((inp) => {
+      const save = () => act(async () => { await U(inp.dataset.man, 'manual', { points: inp.value.trim() }); render(); });
+      inp.onkeydown = (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); save(); } };
+      inp.onchange = save;
+    });
+    app.querySelectorAll('[data-exd]').forEach((a) => { a.onclick = (ev) => { ev.preventDefault(); examDetail(P, d, a.dataset.exd, U); }; });
+  } };
+}
+
+async function examDetail(P, d, uid, U) {
+  const r = d.rows.find((x) => x.id === uid); const e = d.exam;
+  const h = await U(uid, 'history');
+  const rows = e.items.map((i) => { const x = (h.items || {})[i.id]; return `<tr><td><b>${esc(i.id)}</b></td><td>${esc(i.text.replace(/\*\*|`/g, ''))}</td><td class="mute">${esc(x ? x.note : '')}</td>
+    <td>${x ? `<input data-ov="${i.id}" value="${num(x.p)}" style="width:48px;padding:3px">` : '–'}</td><td class="mute">/ ${i.points}</td></tr>`; }).join('');
+  modal(`<h2>${esc(r.name)}</h2>
+    <p class="mute">${(h.info || []).map(esc).join('<br>')}</p>
+    ${h.items ? `<table class="rank"><tr><th>Nr.</th><th>Teilaufgabe</th><th>Automatische Prüfung</th><th colspan="2">Punkte</th></tr>${rows}</table>
+    <p class="mute">Punkte ändern und Enter drücken – die Änderung wird mit „von Hand“ vermerkt.</p>` : '<p class="mute">Noch nicht bewertet.</p>'}
+    <h3>Befehlsverlauf</h3><pre style="max-height:40vh;overflow:auto;background:#0b141c;color:#e8eef3;padding:10px;border-radius:8px;font-size:12px">${esc(h.history || '(leer)')}</pre>
+    <div style="text-align:right"><button class="btn ghost" id="cx">Schließen</button></div>`, null, true);
+  document.querySelectorAll('[data-ov]').forEach((inp) => {
+    inp.onkeydown = (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); act(async () => { await U(uid, 'override', { item: inp.dataset.ov, points: inp.value }); $('#modal').innerHTML = ''; render(); }); } };
+  });
+}

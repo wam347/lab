@@ -40,3 +40,6 @@ td.n, th.n { text-align: right; }
 .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: .88em; margin: 6px 0 10px; }
 .legend span { padding: 2px 8px; border-radius: 6px; }
 .tabsrow { display: flex; gap: 4px; flex-wrap: wrap; margin: 12px 0; }
+/* Prüfungstabelle kompakt: viele Teilaufgaben nebeneinander */
+.examtbl th, .examtbl td { min-width: 0 !important; width: auto !important; padding: 6px 5px !important; white-space: nowrap; }
+.examtbl td.name { white-space: normal; min-width: 120px !important; }

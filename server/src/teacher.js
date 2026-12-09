@@ -207,6 +207,7 @@ r.post('/class/:cid/delete', wrap(async (req, res) => {
   db().teams = db().teams.filter((t) => t.classId !== cls.id);
   db().users = db().users.filter((u) => u.classId !== cls.id);
   store.dropSessions((v) => uIds.includes(v.userId));
+  if (db().exams) delete db().exams[cls.id];
   db().classes = db().classes.filter((c) => c.id !== cls.id);
   store.save(); send(res, 200, { ok: true });
 }));
@@ -217,10 +218,11 @@ r.post('/class/:cid/servers/:action', wrap(async (req, res) => {
   const list = await lab.listManaged(req.cls.id).catch(() => []);
   for (const c of list) {
     const wsId = c.Labels['lab.ws'];
+    if (String(wsId).startsWith('x-')) continue; // Prüfungs-Server nur über die Prüfung verwalten
     if (req.params.action === 'stop') await lab.stopContainer(wsId).catch(() => {});
     else await lab.removeContainer(wsId).catch(() => {});
   }
-  send(res, 200, { ok: true, count: list.length });
+  send(res, 200, { ok: true, count: list.filter((c) => !String(c.Labels['lab.ws']).startsWith('x-')).length });
 }));
 
 r.get('/class/:cid/export', (req, res) => {
@@ -286,6 +288,8 @@ r.get('/status', wrap(async (req, res) => {
   const list = await lab.listManaged().catch(() => []);
   send(res, 200, { image: lab.LAB_IMAGE, imageOk: await lab.imageExists(), running: list.filter((c) => c.State === 'running').length, total: list.length });
 }));
+
+require('./exam').teacherRoutes(r, send, wrap, sendCsv);
 
 r.use((req, res) => send(res, 404, { error: 'Unbekannte Anfrage.' }));
 // eslint-disable-next-line no-unused-vars

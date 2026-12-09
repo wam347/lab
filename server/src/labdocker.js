@@ -199,7 +199,7 @@ async function stopIdle() {
   const now = Date.now();
   for (const c of list) {
     const ws = c.Labels['lab.ws'];
-    if (c.State !== 'running' || openShells.get(ws)) continue;
+    if (c.State !== 'running' || openShells.get(ws) || String(ws).startsWith('x-')) continue; // Prüfungs-Server laufen durch
     if (!lastActive.has(ws)) { lastActive.set(ws, now); continue; } // nach Neustart des Lab-Servers erst mal Zeit geben
     const last = lastActive.get(ws);
     if (now - last > IDLE_MIN * 60000) {
@@ -209,7 +209,15 @@ async function stopIdle() {
 }
 setInterval(stopIdle, 5 * 60000).unref();
 
+// Skript in einem vorhandenen Server ausführen, ohne ihn anzulegen (null, wenn es ihn nicht gibt)
+async function runIn(wsId, script, timeoutMs = 30000) {
+  const found = await getContainer(wsId);
+  if (!found) return null;
+  if (!found.info.State.Running) { await found.container.start(); await afterStart(found.container); }
+  return runScript(found.container, script, [], timeoutMs);
+}
+
 module.exports = {
-  ensureContainer, resetContainer, removeContainer, stopContainer, listManaged,
+  ensureContainer, resetContainer, removeContainer, stopContainer, listManaged, runIn,
   checkMission, openShell, imageExists, shellOpened, shellClosed, touch, LAB_IMAGE,
 };

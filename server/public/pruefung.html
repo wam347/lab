@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Live-Lab · Prüfung</title>
+  <link rel="stylesheet" href="/vendor/xterm/css/xterm.css">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .examtimer { font-size: 1.5em; font-weight: 700; font-variant-numeric: tabular-nums; padding: 2px 12px; border-radius: 8px; background: #1e3346; }
+    .examtimer.soon { background: #8a5a00; } .examtimer.over { background: #8a1c1c; }
+    .examtask { margin: 14px 0; } .examtask h3 { margin: 0 0 6px; font-size: 1.05em; }
+    .examitem { display: grid; grid-template-columns: 2.2em 1fr auto; gap: 6px; padding: 6px 0; border-top: 1px solid rgba(255,255,255,.07); }
+    .examitem .id { font-weight: 700; color: var(--accent, #4fd18b); } .examitem .pt { color: #9fb3c4; white-space: nowrap; }
+    .examcenter { max-width: 620px; margin: 10vh auto; text-align: center; }
+    .examnote { font-size: .9em; color: #9fb3c4; margin-top: 10px; }
+    .tr2 { color: #9fb3c4; font-size: .92em; margin-top: 2px; }
+  </style>
+</head>
+<body class="gamepage">
+  <div class="topbar">
+    <div class="brand">Live-<span>Lab</span> · Prüfung</div>
+    <div class="teamtag" id="who"></div>
+    <div class="spacer"></div>
+    <div class="examtimer" id="timer">--:--</div>
+    <div class="langswitch" id="langswitch"></div>
+    <button class="warn small" id="submit">Abgeben</button>
+  </div>
+  <div class="game" id="game">
+    <div class="side"><div class="card" id="tasks"></div></div>
+    <div class="termwrap">
+      <div class="termbar">
+        <span class="dot" id="dot"></span><span class="termtitle">Prüfungs-Server</span>
+        <div class="spacer"></div>
+        <span class="fontctl"><button class="secondary small" id="fminus">A−</button><button class="secondary small" id="fplus">A+</button></span>
+        <button class="secondary small" id="reconnect">⟳ Neu verbinden</button>
+      </div>
+      <div id="terminal"></div>
+    </div>
+  </div>
+  <div id="done" class="hidden"></div>
+
+<script src="/vendor/xterm/lib/xterm.js"></script>
+<script src="/vendor/addon-fit/lib/addon-fit.js"></script>
+<script src="common.js"></script>
+<script>
+(() => {
+  const $ = (s) => document.querySelector(s);
+  let lang = getLang();
+  let ex = null, offset = 0, connected = false;
+  const T = {
+    de: { submit: 'Abgeben', confirm: 'Wirklich abgeben? Danach kannst du nichts mehr ändern.', done: 'Abgegeben', doneText: 'Deine Arbeit ist abgegeben. Bitte bleib ruhig sitzen, bis die Lehrkraft die Prüfung beendet.', over: 'Die Zeit ist abgelaufen.', points: 'P.', lab: 'im Lab', sheet: 'auf dem Arbeitsblatt' },
+    uk: { submit: 'Здати', confirm: 'Справді здати? Після цього нічого не можна змінити.', done: 'Здано', doneText: 'Твою роботу здано. Будь ласка, сиди тихо, доки вчитель не завершить контрольну.', over: 'Час вийшов.', points: 'б.', lab: 'у лабораторії', sheet: 'на аркуші' },
+    tr: { submit: 'Teslim et', confirm: 'Gerçekten teslim etmek istiyor musun? Sonra hiçbir şey değiştiremezsin.', done: 'Teslim edildi', doneText: 'Çalışman teslim edildi. Öğretmen sınavı bitirene kadar lütfen sessizce otur.', over: 'Süre doldu.', points: 'P.', lab: 'laboratuvarda', sheet: 'çalışma kâğıdında' },
+  };
+  const t2 = (k) => T.de[k] + (lang !== 'de' ? ` · ${T[lang][k]}` : '');
+
+  // ---------- Terminal ----------
+  const FONT_KEY = 'lab-font';
+  let fontSize = parseInt(localStorage.getItem(FONT_KEY) || '15', 10);
+  const TermCls = window.Terminal.Terminal || window.Terminal;
+  const FitCls = window.FitAddon.FitAddon || window.FitAddon;
+  const term = new TermCls({ fontSize, cursorBlink: true, scrollback: 3000,
+    fontFamily: '"Cascadia Mono", Consolas, "DejaVu Sans Mono", monospace',
+    theme: { background: '#0b141c', foreground: '#e8eef3', cursor: '#4fd18b', selectionBackground: '#2b4256' } });
+  const fit = new FitCls(); term.loadAddon(fit); term.open($('#terminal'));
+  let sock = null;
+  const sendResize = () => { if (sock && sock.readyState === 1) sock.send('\x00' + JSON.stringify({ type: 'resize', cols: term.cols, rows: term.rows })); };
+  const refit = () => { try { fit.fit(); sendResize(); } catch { /* egal */ } };
+  function connect() {
+    if (sock) { try { sock.onclose = null; sock.close(); } catch { /* egal */ } }
+    term.reset(); refit();
+    const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+    sock = new WebSocket(`${proto}//${location.host}/ws/term?cols=${term.cols}&rows=${term.rows}&lang=${lang}`);
+    sock.binaryType = 'arraybuffer';
+    sock.onopen = () => { $('#dot').classList.add('on'); sendResize(); term.focus(); };
+    sock.onclose = () => $('#dot').classList.remove('on');
+    sock.onmessage = (e) => term.write(typeof e.data === 'string' ? e.data : new Uint8Array(e.data));
+  }
+  term.onData((d) => { if (sock && sock.readyState === 1) sock.send(d); });
+  let rt = null; new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(refit, 60); }).observe($('#terminal'));
+  const setFont = (n) => { fontSize = Math.max(11, Math.min(24, n)); localStorage.setItem(FONT_KEY, fontSize); term.options.fontSize = fontSize; refit(); };
+  $('#fminus').onclick = () => setFont(fontSize - 1);
+  $('#fplus').onclick = () => setFont(fontSize + 1);
+  $('#reconnect').onclick = connect;
+
+  // ---------- Anzeige ----------
+  const both = (o) => `<div>${tr({ de: o.de }, 'de')}</div>${lang !== 'de' && o[lang] ? `<div class="tr2">${tr({ de: o[lang] }, 'de')}</div>` : ''}`;
+  function render() {
+    langSwitch($('#langswitch'), lang, (l) => { lang = l; render(); });
+    $('#submit').textContent = t2('submit');
+    if (ex.state !== 'open') {
+      $('#game').classList.add('hidden'); $('#submit').classList.add('hidden'); $('#timer').classList.add('hidden');
+      $('#done').classList.remove('hidden');
+      $('#done').innerHTML = `<div class="card examcenter"><h2>✅ ${esc(t2('done'))}</h2><p>${esc(T.de.doneText)}</p>${lang !== 'de' ? `<p class="tr2">${esc(T[lang].doneText)}</p>` : ''}</div>`;
+      if (sock) { try { sock.onclose = null; sock.close(); } catch { /* egal */ } }
+      return;
+    }
+    $('#tasks').innerHTML = `<h2>${esc(ex.title.de)}</h2>${lang !== 'de' ? `<div class="tr2">${esc(ex.title[lang] || '')}</div>` : ''}
+      <div class="story">${both(ex.intro)}</div>
+      ${ex.tasks.map((t) => `<div class="examtask"><h3>Aufgabe ${t.nr}: ${esc(t.title.de)}${lang !== 'de' ? ` <span class="tr2">· ${esc(t.title[lang] || '')}</span>` : ''} <span class="pt small">(${t.points} ${T.de.points})</span></h3>
+        ${t.items.map((i) => `<div class="examitem"><span class="id">${esc(i.id)}</span><div>${both(i.text)}</div><span class="pt">${i.points} ${T.de.points}</span></div>`).join('')}</div>`).join('')}
+      <div class="examnote">${ex.labMax} ${T.de.points} ${T.de.lab}${ex.manualMax ? ` + ${ex.manualMax} ${T.de.points} ${T.de.sheet}` : ''}</div>`;
+    if (!connected) { connected = true; connect(); }
+  }
+  function tick() {
+    if (!ex || ex.state !== 'open') return;
+    const left = Math.round((ex.endsAt - (Date.now() + offset)) / 1000);
+    const el = $('#timer');
+    if (left <= 0) { el.textContent = '0:00'; el.className = 'examtimer over'; el.title = t2('over'); return; }
+    el.textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+    el.className = 'examtimer' + (left < 300 ? ' soon' : '');
+  }
+  async function load() {
+    try {
+      const d = await api('GET', '/api/exam');
+      if (!d.active) { location.href = 'spiel.html'; return; }
+      offset = d.now - Date.now();
+      const first = !ex; const changed = !ex || ex.state !== d.state;
+      ex = d;
+      $('#who').textContent = (await api('GET', '/api/me')).user.name;
+      if (first || changed) render();
+      tick();
+    } catch (e) { if (e.status === 401) location.href = 'index.html'; }
+  }
+  $('#submit').onclick = async () => {
+    if (!confirm(T.de.confirm + (lang !== 'de' ? '\n\n' + T[lang].confirm : ''))) return;
+    $('#submit').disabled = true;
+    try { ex = await api('POST', '/api/exam/submit'); render(); } catch (e) { alert(e.message); $('#submit').disabled = false; }
+  };
+  load();
+  setInterval(load, 15000);
+  setInterval(tick, 1000);
+})();
+</script>
+</body>
+</html>

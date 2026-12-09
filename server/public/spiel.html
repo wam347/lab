@@ -210,6 +210,7 @@
   }
 
   function setMe(d) {
+    if (d.exam && d.exam.active) { location.href = 'pruefung.html'; return; }
     me = d;
     const key = me.team ? `t:${me.team.name}` : 'solo';
     if (wsKey !== null && key !== wsKey) connect(); // Team gewechselt -> anderer Server

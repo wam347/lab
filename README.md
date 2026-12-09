@@ -130,3 +130,20 @@ docker build -t lab-azubi:latest lab-image
 cd server && npm install
 node src/server.js   # http://localhost:3000, Lehrer: /admin (admin / lehrer)
 ```
+
+## Praktische Prüfung (Schulaufgabe)
+
+Im Lehrerbereich gibt es je Klasse den Tab **📝 Prüfung**.
+
+1. Prüfung und Dauer wählen, **Prüfung jetzt starten** – die Zeit läuft ab dem Klick.
+2. Jeder Schüler bekommt einen **eigenen, frischen Prüfungs-Server** (`lab-x-…`). Die normalen Lab-Server bleiben unverändert.
+3. Während der Prüfung: keine Lernkarten, keine Hinweise, keine Rückmeldung, keine Rangliste, kein `hilfe`. Erlaubt sind `man` und `--help`. Der Timer läuft oben rechts.
+4. **Abgeben** (oder Zeit um) → der Server wird automatisch bewertet und angehalten. Die Dateien bleiben zur Kontrolle erhalten.
+5. Die Lehrkraft sieht die Punkte je Teilaufgabe und trägt die Punkte vom Arbeitsblatt ein. Die Note wird nach dem Notenschlüssel aus `exam.json` berechnet. Ein Klick auf den Namen zeigt den Befehlsverlauf mit Uhrzeit und erlaubt Korrekturen von Hand.
+6. Einzelnen Schülern Zeit geben (+10 Min.), versehentliche Abgabe wieder öffnen, neu prüfen, CSV exportieren. **Prüfung beenden** gibt für alle ab; **Prüfung löschen** entfernt die Prüfungs-Server.
+
+Eine Prüfung ist ein Ordner unter `exams/` mit `exam.json` (Aufgaben, Punkte, Notenschlüssel), `setup.sh` (Startzustand, läuft einmal als root) und `check.sh` (gibt je Teilaufgabe eine Zeile `ID|Punkte|Kommentar` aus, dazu `INFO|…`).
+
+| Prüfung | Dauer | Punkte | Themen |
+| --- | --- | --- | --- |
+| `sa1-filiale-memmingen` | 60 Min. | 32 Lab + 8 Arbeitsblatt | Dateien und Ordner, Benutzer und Gruppen, Rechte und Besitz, grep mit Umleitung, Prozess beenden, Skript mit Parameter |
