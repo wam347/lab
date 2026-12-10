@@ -45,7 +45,7 @@ Lokal bauen statt laden (Entwicklung): `docker compose -f docker-compose.build.y
 ## Ablauf im Unterricht
 
 1. Lehrkraft legt unter `/admin` eine Klasse an und gibt den Klassencode weiter.
-2. Schüler registrieren sich (Klassencode, Vor- und Nachname, Benutzername, Passwort) und legen los.
+2. Schüler registrieren sich mit Klassencode, Vor- und Nachname und Passwort. Den Benutzernamen bildet das Lab selbst: `vorname.n`, ist er vergeben, kommt der nächste Buchstabe des Nachnamens dazu (`vorname.na` …). Vom Nachnamen wird nur dieser Anfang gespeichert.
 3. Wer will, gründet ein Team und gibt den Teamcode an den Partner weiter (max. `TEAM_MAX` Personen). Ein Team arbeitet auf einem gemeinsamen Server; die Einzel-Punkte bleiben gespeichert.
 4. Stundenende: Klasse → Einstellungen → „Alle anhalten“ (Dateien bleiben) oder „Alle löschen“ (alles auf Anfang, Punkte bleiben). Unbenutzte Server werden nach `LAB_IDLE_MINUTES` ohnehin angehalten.
 

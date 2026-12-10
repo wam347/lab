@@ -32,11 +32,17 @@
           <div><label id="lFirst"></label><input name="first" autocomplete="given-name" required></div>
           <div><label id="lLast"></label><input name="last" autocomplete="family-name" required></div>
         </div>
-        <label id="lUser2"></label><input name="login" autocomplete="username" autocapitalize="off" required>
         <div class="small" id="hUser"></div>
         <label id="lPw2"></label><input name="password" type="password" autocomplete="new-password" required>
         <div style="margin-top:18px"><button style="width:100%" id="bReg"></button></div>
       </form>
+
+      <div id="done" class="hidden" style="text-align:center">
+        <p id="dTxt"></p>
+        <p><span class="code" id="dLogin" style="font-size:1.6em"></span></p>
+        <p class="small" id="dHint"></p>
+        <button style="width:100%" id="bGo"></button>
+      </div>
 
       <div class="err" id="err"></div>
       <p class="small" style="margin-top:18px;text-align:right"><a href="/admin">Lehrkräfte →</a></p>
@@ -54,7 +60,10 @@
     code: { de: 'Klassencode (von deiner Lehrkraft)', uk: 'Код класу (від учителя)', tr: 'Sınıf kodu (öğretmeninden)' },
     first: { de: 'Vorname', uk: 'Ім’я', tr: 'Ad' },
     last: { de: 'Nachname', uk: 'Прізвище', tr: 'Soyad' },
-    hUser: { de: 'Nur Kleinbuchstaben ohne Umlaute, z. B. max.muster', uk: 'Лише латинські малі літери, напр. max.muster', tr: 'Sadece küçük Latin harfleri, örn. max.muster' },
+    hUser: { de: 'Deinen Benutzernamen bildet das Lab selbst: vorname.n (z. B. max.m). Gespeichert wird nur der Anfang deines Nachnamens.', uk: 'Ім’я користувача створюється автоматично: ім’я.п (напр. max.m). Зберігається лише початок прізвища.', tr: 'Kullanıcı adın otomatik oluşur: ad.s (örn. max.m). Soyadının sadece başı kaydedilir.' },
+    dTxt: { de: 'Geschafft! Dein Benutzername:', uk: 'Готово! Твоє ім’я користувача:', tr: 'Tamam! Kullanıcı adın:' },
+    dHint: { de: 'Schreib ihn dir auf – du brauchst ihn bei jeder Anmeldung.', uk: 'Запиши його – він потрібен для кожного входу.', tr: 'Bir yere yaz – her girişte lazım.' },
+    next: { de: 'Weiter', uk: 'Далі', tr: 'Devam' },
     go: { de: "Los geht's!", uk: 'Почнімо!', tr: 'Başlayalım!' },
   };
   let lang = getLang();
@@ -64,11 +73,12 @@
     langSwitch($('#ls'), lang, (l) => { lang = l; render(); });
     $('#intro').innerHTML = tr(T.intro, lang, esc);
     $('#tLogin').innerHTML = both(T.login); $('#tReg').innerHTML = both(T.reg);
-    $('#lUser1').innerHTML = both(T.user); $('#lUser2').innerHTML = both(T.user);
+    $('#lUser1').innerHTML = both(T.user);
     $('#lPw1').innerHTML = both(T.pw); $('#lPw2').innerHTML = both(T.pw2);
     $('#lCode').innerHTML = both(T.code); $('#lFirst').innerHTML = both(T.first); $('#lLast').innerHTML = both(T.last);
     $('#hUser').innerHTML = tr(T.hUser, lang, esc);
     $('#bLogin').innerHTML = both(T.login); $('#bReg').innerHTML = both(T.go);
+    $('#dTxt').innerHTML = both(T.dTxt); $('#dHint').innerHTML = both(T.dHint); $('#bGo').innerHTML = both(T.next);
   }
   function tab(reg) {
     $('#fLogin').classList.toggle('hidden', reg); $('#fReg').classList.toggle('hidden', !reg);
@@ -81,12 +91,18 @@
     e.preventDefault();
     $('#err').innerHTML = '';
     try {
-      await api('POST', url, Object.fromEntries(new FormData(e.target)));
+      const r = await api('POST', url, Object.fromEntries(new FormData(e.target)));
+      if (r && r.login) {
+        $('#fReg').classList.add('hidden'); document.querySelector('.tabs2').classList.add('hidden');
+        $('#dLogin').textContent = r.login; $('#done').classList.remove('hidden');
+        return;
+      }
       location.href = 'spiel.html';
     } catch (ex) { $('#err').innerHTML = errText(ex, lang); }
   }
   $('#fLogin').onsubmit = (e) => submit(e, '/api/login');
   $('#fReg').onsubmit = (e) => submit(e, '/api/register');
+  $('#bGo').onclick = () => { location.href = 'spiel.html'; };
   render();
   api('GET', '/api/me').then(() => { location.href = 'spiel.html'; }).catch(() => {});
 </script>

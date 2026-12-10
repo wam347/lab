@@ -32,30 +32,53 @@ app.use('/api/t', teacherRouter);
 // ---------- Schüler: Konto ----------
 const fail = (res, status, de, uk, tr) => res.status(status).json({ error: de, errorUk: uk, errorTr: tr });
 
+// Namen in Benutzernamen-Buchstaben umwandeln (Umlaute, Türkisch, Ukrainisch -> a–z)
+const TRANS = {
+  ä: 'ae', ö: 'oe', ü: 'ue', ß: 'ss', ç: 'c', ş: 's', ğ: 'g', ı: 'i', â: 'a', î: 'i', û: 'u',
+  а: 'a', б: 'b', в: 'v', г: 'h', ґ: 'g', д: 'd', е: 'e', є: 'ie', ж: 'zh', з: 'z', и: 'y', і: 'i', ї: 'i', й: 'i',
+  к: 'k', л: 'l', м: 'm', н: 'n', о: 'o', п: 'p', р: 'r', с: 's', т: 't', у: 'u', ф: 'f', х: 'kh', ц: 'ts',
+  ч: 'ch', ш: 'sh', щ: 'shch', ь: '', ю: 'iu', я: 'ia', ы: 'y', э: 'e', ъ: '', ё: 'e',
+};
+const slug = (s) => [...String(s || '').toLowerCase()].map((c) => (c in TRANS ? TRANS[c] : c)).join('')
+  .normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9-]/g, '');
+
+// Benutzername: vorname.n – ist er vergeben, kommt der nächste Buchstabe des Nachnamens dazu (vorname.na …)
+function makeLogin(first, last) {
+  const f = slug(first).slice(0, 20), l = slug(last);
+  const taken = (x) => db().users.some((u) => u.login === x) || db().teachers.some((t) => norm(t.login) === x);
+  for (let i = 1; i <= l.length; i++) {
+    const login = `${f}.${l.slice(0, i)}`;
+    if (!taken(login)) return { login, used: i };
+  }
+  for (let n = 2; ; n++) if (!taken(`${f}.${l}${n}`)) return { login: `${f}.${l}${n}`, used: l.length };
+}
+
 app.post('/api/register', (req, res) => {
   const b = req.body || {};
   const cls = db().classes.find((c) => c.code === String(b.classCode || '').trim().toUpperCase());
   if (!cls) return fail(res, 400, 'Klassencode unbekannt.', 'Невідомий код класу.', 'Sınıf kodu bilinmiyor.');
   const first = String(b.first || '').trim().slice(0, 40), last = String(b.last || '').trim().slice(0, 40);
-  const login = norm(b.login).slice(0, 30), pw = String(b.password || '');
-  if (!first || !last || login.length < 3 || pw.length < 4) {
-    return fail(res, 400, 'Bitte alle Felder ausfüllen (Benutzername ab 3, Passwort ab 4 Zeichen).',
-      'Заповни всі поля (ім’я користувача від 3, пароль від 4 символів).',
-      'Lütfen tüm alanları doldur (kullanıcı adı en az 3, şifre en az 4 karakter).');
+  const pw = String(b.password || '');
+  if (!first || !last || pw.length < 4) {
+    return fail(res, 400, 'Bitte alle Felder ausfüllen (Passwort ab 4 Zeichen).',
+      'Заповни всі поля (пароль від 4 символів).',
+      'Lütfen tüm alanları doldur (şifre en az 4 karakter).');
   }
-  if (!/^[a-z0-9._-]+$/.test(login)) {
-    return fail(res, 400, 'Benutzername: nur Kleinbuchstaben, Ziffern, Punkt, Strich.',
-      'Ім’я користувача: лише латинські малі літери, цифри, крапка, дефіс.',
-      'Kullanıcı adı: sadece küçük harf, rakam, nokta, tire.');
+  if (!slug(first) || !slug(last)) {
+    return fail(res, 400, 'Vor- und Nachname brauchen mindestens einen Buchstaben.',
+      'Ім’я та прізвище мають містити хоча б одну літеру.',
+      'Ad ve soyad en az bir harf içermeli.');
   }
-  if (db().users.some((u) => u.login === login)) return fail(res, 400, 'Benutzername ist schon vergeben.', 'Це ім’я користувача вже зайняте.', 'Bu kullanıcı adı zaten alınmış.');
-  if (db().users.some((u) => u.classId === cls.id && norm(u.first) === norm(first) && norm(u.last) === norm(last))) {
-    return fail(res, 400, 'Du bist in der Klasse schon registriert. Bitte anmelden.', 'Ти вже зареєстрований у класі. Будь ласка, увійди.', 'Bu sınıfta zaten kayıtlısın. Lütfen giriş yap.');
-  }
-  const u = Object.assign({ id: id(), first, last, login, classId: cls.id, teamId: null, created: Date.now() }, hashPw(pw));
+  const { login, used } = makeLogin(first, last);
+  // Datensparsam: vom Nachnamen nur so viele Buchstaben speichern, wie im Benutzernamen stecken
+  const chars = [...last];
+  let k = 1;
+  while (k < chars.length && slug(chars.slice(0, k).join('')).length < used) k++;
+  const lastShort = chars.slice(0, k).join('');
+  const u = Object.assign({ id: id(), first, last: lastShort, login, classId: cls.id, teamId: null, created: Date.now() }, hashPw(pw));
   db().users.push(u); store.save();
   store.newSession(res, 'sid', { userId: u.id });
-  res.json({ ok: true });
+  res.json({ ok: true, login });
 });
 
 app.post('/api/login', (req, res) => {

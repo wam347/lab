@@ -13,7 +13,7 @@ const makeSecret = () => `${WORDS[crypto.randomInt(WORDS.length)]}-${crypto.rand
 
 const db = () => store.db;
 const userName = (u) => `${u.first} ${u.last.charAt(0)}.`;
-const fullName = (u) => `${u.first} ${u.last}`;
+const fullName = (u) => (u.last.length <= 3 ? `${u.first} ${u.last}.` : `${u.first} ${u.last}`);
 const teamOf = (u) => u && u.teamId && db().teams.find((t) => t.id === u.teamId);
 const membersOf = (team) => db().users.filter((u) => u.teamId === team.id);
 
