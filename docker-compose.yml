@@ -6,13 +6,13 @@
 services:
   # Lädt nur das Image für die Schüler-Server und beendet sich dann (Status "exited" ist normal)
   lab-image:
-    image: ghcr.io/wam347/lab-azubi:20261210-f0dcc21
+    image: ghcr.io/wam347/lab-azubi:20261210-6f94bc3
     pull_policy: always
     command: ["true"]
     restart: "no"
 
   lab:
-    image: ghcr.io/wam347/lab-server:20261210-f0dcc21
+    image: ghcr.io/wam347/lab-server:20261210-6f94bc3
     pull_policy: always
     container_name: live-lab
     depends_on:
@@ -22,7 +22,7 @@ services:
       - "${LAB_PORT:-8080}:3000"
     environment:
       TZ: Europe/Berlin
-      LAB_IMAGE: ghcr.io/wam347/lab-azubi:20261210-f0dcc21
+      LAB_IMAGE: ghcr.io/wam347/lab-azubi:20261210-6f94bc3
       TEAM_MAX: ${TEAM_MAX:-2}              # max. Personen pro Team
       LAB_MEMORY_MB: ${LAB_MEMORY_MB:-256}  # RAM-Grenze je Schüler-Server
       LAB_CPUS: ${LAB_CPUS:-0.5}            # CPU-Grenze je Schüler-Server
