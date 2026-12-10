@@ -1,0 +1,38 @@
+# Live-Lab – lokal bauen statt fertige Images laden (z. B. zum Entwickeln):
+#   docker compose -f docker-compose.build.yml up -d --build
+
+services:
+  # Baut nur das Image für die Schüler-Server und beendet sich dann (Status "exited" ist normal)
+  lab-image:
+    build: ./lab-image
+    image: lab-azubi:latest
+    pull_policy: build      # bei jedem Redeploy aus dem Git-Stand neu bauen
+    command: ["true"]
+    restart: "no"
+
+  lab:
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    image: lab-server:latest
+    pull_policy: build
+    container_name: live-lab
+    depends_on:
+      lab-image:
+        condition: service_completed_successfully
+    ports:
+      - "${LAB_PORT:-8080}:3000"
+    environment:
+      TZ: Europe/Berlin
+      LAB_IMAGE: lab-azubi:latest
+      TEAM_MAX: ${TEAM_MAX:-2}              # max. Personen pro Team
+      LAB_MEMORY_MB: ${LAB_MEMORY_MB:-256}  # RAM-Grenze je Schüler-Server
+      LAB_CPUS: ${LAB_CPUS:-0.5}            # CPU-Grenze je Schüler-Server
+      LAB_IDLE_MINUTES: ${LAB_IDLE_MINUTES:-45}  # unbenutzte Server nach X Minuten anhalten (0 = nie)
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - lab-data:/data
+    restart: unless-stopped
+
+volumes:
+  lab-data:

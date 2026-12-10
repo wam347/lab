@@ -18,12 +18,17 @@ Linux-Missionen im Browser für die Berufsschule. Jeder Schüler (oder jedes fre
 
 ## Installation mit Portainer
 
-1. Portainer → **Stacks → Add stack → Repository**
-2. Repository-URL `https://github.com/wam347/lab`, Branch `main`, Compose-Pfad `docker-compose.yml`
-3. Optionale Umgebungsvariablen: `LAB_PORT` (8080), `TEAM_MAX` (2), `LAB_MEMORY_MB` (256), `LAB_CPUS` (0.5), `LAB_IDLE_MINUTES` (45)
-4. **Deploy**. Der Dienst `lab-image` baut nur das Image für die Schüler-Server und beendet sich danach – Status „exited“ ist richtig so.
+Die Images baut GitHub Actions bei jedem Push auf `main` (`.github/workflows/images.yml`) und legt sie unter `ghcr.io/wam347/lab-server` und `ghcr.io/wam347/lab-azubi` ab. Danach trägt die Action die neue Version in `docker-compose.yml` ein. Portainer muss deshalb nichts bauen – das klappt auch über einen Portainer-Agent.
 
-Updates: „Pull and redeploy“ – beide Images werden aus dem Git-Stand neu gebaut (`pull_policy: build`). Die Daten liegen im Volume `lab-data` (`/data/db.json`) und bleiben erhalten. Laufende Schüler-Server nutzen das neue Image erst nach „Server neu“ bzw. „Alle löschen“.
+1. Portainer → **Stacks → Add stack → Repository**
+2. Repository-URL `https://github.com/wam347/lab`, Reference `refs/heads/main`, Compose-Pfad `docker-compose.yml`
+3. **GitOps updates** einschalten: Mechanism **Polling**, Intervall z. B. `5m`
+4. Optionale Umgebungsvariablen: `LAB_PORT` (8080), `TEAM_MAX` (2), `LAB_MEMORY_MB` (256), `LAB_CPUS` (0.5), `LAB_IDLE_MINUTES` (45)
+5. **Deploy**. Der Dienst `lab-image` lädt nur das Image für die Schüler-Server und beendet sich – Status „exited“ ist richtig so.
+
+Updates: Nach einem Push baut GitHub die Images (ca. 3–5 Minuten), danach holt Portainer sie beim nächsten Polling automatisch. Die Daten liegen im Volume `lab-data` (`/data/db.json`) und bleiben erhalten. Laufende Schüler-Server nutzen das neue Image erst nach „Server neu“ bzw. „Alle löschen“. Vor einer Prüfung das Polling ausschalten.
+
+Lokal bauen statt laden (Entwicklung): `docker compose -f docker-compose.build.yml up -d --build`
 
 ## Lehrkräfte
 

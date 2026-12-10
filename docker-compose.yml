@@ -1,21 +1,19 @@
 # Live-Lab – Stack für Portainer (Repository: wam347/lab)
-# Erste Anmeldung unter /admin: Benutzer admin, Passwort lehrer – danach muss ein eigenes Passwort festgelegt werden
+# Die Images baut GitHub Actions bei jedem Push und trägt die Version unten automatisch ein.
+# Portainer: Stack aus Repository + "GitOps updates" mit Polling -> Updates kommen von selbst.
+# Erste Anmeldung unter /admin: Benutzer admin, Passwort lehrer – danach eigenes Passwort festlegen.
 
 services:
-  # Baut nur das Image für die Schüler-Server und beendet sich dann (Status "exited" ist normal)
+  # Lädt nur das Image für die Schüler-Server und beendet sich dann (Status "exited" ist normal)
   lab-image:
-    build: ./lab-image
-    image: lab-azubi:latest
-    pull_policy: build      # bei jedem Redeploy aus dem Git-Stand neu bauen
+    image: ghcr.io/wam347/lab-azubi:latest
+    pull_policy: always
     command: ["true"]
     restart: "no"
 
   lab:
-    build:
-      context: .
-      dockerfile: server/Dockerfile
-    image: lab-server:latest
-    pull_policy: build
+    image: ghcr.io/wam347/lab-server:latest
+    pull_policy: always
     container_name: live-lab
     depends_on:
       lab-image:
@@ -24,7 +22,7 @@ services:
       - "${LAB_PORT:-8080}:3000"
     environment:
       TZ: Europe/Berlin
-      LAB_IMAGE: lab-azubi:latest
+      LAB_IMAGE: ghcr.io/wam347/lab-azubi:latest
       TEAM_MAX: ${TEAM_MAX:-2}              # max. Personen pro Team
       LAB_MEMORY_MB: ${LAB_MEMORY_MB:-256}  # RAM-Grenze je Schüler-Server
       LAB_CPUS: ${LAB_CPUS:-0.5}            # CPU-Grenze je Schüler-Server
