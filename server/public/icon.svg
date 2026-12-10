@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1e3040"/>
+      <stop offset="1" stop-color="#0f1a24"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <!-- Terminalfenster -->
+  <rect x="72" y="104" width="368" height="268" rx="30" fill="#0b141c" stroke="#2b4256" stroke-width="8"/>
+  <rect x="72" y="104" width="368" height="56" rx="30" fill="#172532"/>
+  <rect x="72" y="134" width="368" height="26" fill="#172532"/>
+  <circle cx="112" cy="132" r="11" fill="#ff6b6b"/>
+  <circle cx="146" cy="132" r="11" fill="#f5b942"/>
+  <circle cx="180" cy="132" r="11" fill="#4fd18b"/>
+  <!-- Prompt >_ -->
+  <path d="M128 214 L196 262 L128 310" fill="none" stroke="#4fd18b" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="222" y="292" width="96" height="26" rx="8" fill="#4fd18b"/>
+  <!-- Schriftzug -->
+  <text x="256" y="448" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-weight="bold" font-size="64" fill="#e8eef3">Live-<tspan fill="#4fd18b">Lab</tspan></text>
+</svg>
